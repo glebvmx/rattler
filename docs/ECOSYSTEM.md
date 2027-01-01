@@ -19,10 +19,10 @@ are covered. **Tested** records observed cases. **Implemented** identifies
 code without a confirmed check here.
 
 Six projects with verified properties pin **control A**, the preserved
-[Anthropic Rattle build](../VERIFICATION.md) used by Qedran. This catalogue
+[upstream compiler build](../VERIFICATION.md) used by Qedran. This catalogue
 reviews their published results. It does not repeat their builds or
 attribute older results to changes in this fork. The trusted base includes
-the specifications and contracts, Rattle lowering, the AnTT elaborator,
+the specifications and contracts, compiler lowering, the AnTT elaborator,
 kernel, enabled native operations and cached inputs. Running the resulting
 program also relies on code generation and the runtime. See the
 [threat model](../rattle/docs/THREAT_MODEL.md). No entry establishes
@@ -51,7 +51,7 @@ The host supplies the binding data. The [ledger](https://github.com/glebvmx/ratt
 a source check at `15aa47a1` and rejection controls.
 CI confirms the separate stand result against the [artifact digests](https://github.com/glebvmx/rattler-arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/ci/stand/proofs.sha256).
 
-#### [IPv4 and IPv6](https://github.com/glebvmx/rattler-ip)
+#### [IP Prefix](https://github.com/glebvmx/rattler-ip)
 
 [92bffb06](https://github.com/glebvmx/rattler-ip/commit/92bffb065af1026c4607e86fec30a546a857e6f4) · [CI](https://github.com/glebvmx/rattler-ip/actions/runs/52801650395) · [v0.5.0](https://github.com/glebvmx/rattler-ip/releases/tag/v0.5.0)
 
