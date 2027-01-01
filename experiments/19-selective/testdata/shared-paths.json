@@ -1,0 +1,265 @@
+{
+  "results": [
+    {
+      "target": {
+        "sourceFile": {
+          "name": "//tests/language/futures/tasks:src/lib.rt"
+        }
+      },
+      "configuration": {
+        "checksum": "null"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/tasks:no_allocator_test",
+          "ruleClass": "_imports_test",
+          "ruleInput": [
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/tasks:tasks",
+          "ruleClass": "_library",
+          "ruleInput": [
+            "//tests/language/futures/tasks:src/lib.rt",
+            "//tests/language/futures/tasks:tasks.tests"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/app:app_test",
+          "ruleClass": "_run_test",
+          "ruleInput": [
+            "//tests/language/futures/app:app"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/app:app",
+          "ruleClass": "_binary",
+          "ruleInput": [
+            "//tests/language/futures/app:app.tests",
+            "//tests/language/futures/app:src/main.rt",
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/app:app.baseline_test",
+          "ruleClass": "_run_test",
+          "ruleInput": [
+            "//tests/language/futures/app:app.baseline"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/app:app.baseline",
+          "ruleClass": "_binary",
+          "ruleInput": [
+            "//tests/language/futures/app:app.baseline.tests",
+            "//tests/language/futures/app:src/main.rt",
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/app:app_interpreter_test",
+          "ruleClass": "interpreter_test",
+          "ruleInput": [
+            "//tests/language/futures/app:app"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/returned:returned_test",
+          "ruleClass": "_run_test",
+          "ruleInput": [
+            "//tests/language/futures/returned:returned"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/returned:returned",
+          "ruleClass": "_binary",
+          "ruleInput": [
+            "//tests/language/futures/returned:returned.tests",
+            "//tests/language/futures/returned:src/main.rt",
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/returned:returned.baseline_test",
+          "ruleClass": "_run_test",
+          "ruleInput": [
+            "//tests/language/futures/returned:returned.baseline"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/returned:returned.baseline",
+          "ruleClass": "_binary",
+          "ruleInput": [
+            "//tests/language/futures/returned:returned.baseline.tests",
+            "//tests/language/futures/returned:src/main.rt",
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/returned:returned_interpreter_test",
+          "ruleClass": "interpreter_test",
+          "ruleInput": [
+            "//tests/language/futures/returned:returned"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/sizes:sizes_test",
+          "ruleClass": "_run_test",
+          "ruleInput": [
+            "//tests/language/futures/sizes:sizes"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/sizes:sizes",
+          "ruleClass": "_binary",
+          "ruleInput": [
+            "//tests/language/futures/sizes:sizes.tests",
+            "//tests/language/futures/sizes:src/main.rt",
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/sizes:sizes.baseline_test",
+          "ruleClass": "_run_test",
+          "ruleInput": [
+            "//tests/language/futures/sizes:sizes.baseline"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/sizes:sizes.baseline",
+          "ruleClass": "_binary",
+          "ruleInput": [
+            "//tests/language/futures/sizes:sizes.baseline.tests",
+            "//tests/language/futures/sizes:src/main.rt",
+            "//tests/language/futures/tasks:tasks"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/futures/sizes:sizes_interpreter_test",
+          "ruleClass": "interpreter_test",
+          "ruleInput": [
+            "//tests/language/futures/sizes:sizes"
+          ]
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    }
+  ]
+}
