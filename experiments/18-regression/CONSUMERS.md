@@ -6,11 +6,11 @@ client use the library as its publisher shipped it?
 
 | Library | Source | Targets | Release | Tag commit | Package files |
 |---|---|---:|---|---|---:|
-| ARP | [e361ca91](https://github.com/glebvmx/rattler-arp/tree/e361ca91321cf959c46e15acbadce9c2321b52b6) | 1 | [v1.4.0](https://github.com/glebvmx/rattler-arp/releases/tag/v1.4.0) | [e361ca91](https://github.com/glebvmx/rattler-arp/tree/e361ca91321cf959c46e15acbadce9c2321b52b6) | 173 |
-| IP | [e4432efd](https://github.com/glebvmx/rattler-ip/tree/e4432efdfe799a2938c18789167c57cde35edbb0) | 6 | [v0.6.5](https://github.com/glebvmx/rattler-ip/releases/tag/v0.6.5) | [e4432efd](https://github.com/glebvmx/rattler-ip/tree/e4432efdfe799a2938c18789167c57cde35edbb0) | 181 |
-| STP | [b8472dd3](https://github.com/glebvmx/rattler-stp/tree/b8472dd37f224a334d40cd59d39e02beace81ec2) | 14 | [v0.10.0](https://github.com/glebvmx/rattler-stp/releases/tag/v0.10.0) | [d36007bd](https://github.com/glebvmx/rattler-stp/tree/d36007bd3e5a797e890fcc9c6672adee6c872787) | 192 |
-| ACL | [9576cb7e](https://github.com/glebvmx/rattle-acl-engine/tree/9576cb7ea1ffe3f1bb0ff7f697ac4f4aa600e678) | 1 | [core-v0.0.4](https://github.com/glebvmx/rattle-acl-engine/releases/tag/core-v0.0.4) | [9576cb7e](https://github.com/glebvmx/rattle-acl-engine/tree/9576cb7ea1ffe3f1bb0ff7f697ac4f4aa600e678) | 13 |
-| Switch | [a5383bb1](https://github.com/glebvmx/rattler-switch/tree/a5383bb13274c3e40dfbdfea77b8f4fa2404b382) | 11 | [v0.1.11](https://github.com/glebvmx/rattler-switch/releases/tag/v0.1.11) | [fc489b89](https://github.com/glebvmx/rattler-switch/tree/fc489b89c1743c26d6d8993af1f19496a25aa110) | 144 |
+| ARP | [e361ca91](https://github.com/glebvmx/arp/tree/e361ca91321cf959c46e15acbadce9c2321b52b6) | 1 | [v1.4.0](https://github.com/glebvmx/arp/releases/tag/v1.4.0) | [e361ca91](https://github.com/glebvmx/arp/tree/e361ca91321cf959c46e15acbadce9c2321b52b6) | 173 |
+| IP | [e4432efd](https://github.com/glebvmx/ip-prefix/tree/e4432efdfe799a2938c18789167c57cde35edbb0) | 6 | [v0.6.5](https://github.com/glebvmx/ip-prefix/releases/tag/v0.6.5) | [e4432efd](https://github.com/glebvmx/ip-prefix/tree/e4432efdfe799a2938c18789167c57cde35edbb0) | 181 |
+| STP | [b8472dd3](https://github.com/glebvmx/stp/tree/b8472dd37f224a334d40cd59d39e02beace81ec2) | 14 | [v0.10.0](https://github.com/glebvmx/stp/releases/tag/v0.10.0) | [d36007bd](https://github.com/glebvmx/stp/tree/d36007bd3e5a797e890fcc9c6672adee6c872787) | 192 |
+| ACL | [9576cb7e](https://github.com/glebvmx/acl-engine/tree/9576cb7ea1ffe3f1bb0ff7f697ac4f4aa600e678) | 1 | [core-v0.0.4](https://github.com/glebvmx/acl-engine/releases/tag/core-v0.0.4) | [9576cb7e](https://github.com/glebvmx/acl-engine/tree/9576cb7ea1ffe3f1bb0ff7f697ac4f4aa600e678) | 13 |
+| Switch | [a5383bb1](https://github.com/glebvmx/l2-switch/tree/a5383bb13274c3e40dfbdfea77b8f4fa2404b382) | 11 | [v0.1.11](https://github.com/glebvmx/l2-switch/releases/tag/v0.1.11) | [fc489b89](https://github.com/glebvmx/l2-switch/tree/fc489b89c1743c26d6d8993af1f19496a25aa110) | 144 |
 | LZ4 | [c7f364ca](https://github.com/glebvmx/rattle-rnd/tree/c7f364cad6d2a035d8598826878709864da002af) | 3 | [v0.1.7](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.7) | [6f380435](https://github.com/glebvmx/rattle-rnd/tree/6f380435b3feea960158384f89211cbb3f9a83fe) | 16 |
 
 The [matrix](matrix_test.go) pins each full revision, tag, archive name,
@@ -43,7 +43,7 @@ Package labels use the module names declared by those clients.
   corresponding pairs in this run. These are same-host observations.
 * Within each compiler, five of six source entry points matched their
   packaged counterparts for both files. Switch differed. The
-  [source revision](https://github.com/glebvmx/rattler-switch/blob/a5383bb13274c3e40dfbdfea77b8f4fa2404b382/bridge/src/lib.rt#L218)
+  [source revision](https://github.com/glebvmx/l2-switch/blob/a5383bb13274c3e40dfbdfea77b8f4fa2404b382/bridge/src/lib.rt#L218)
   adds bridge operations including `flush_commands` beyond release v0.1.11.
 * Across compilers, all 36 source interfaces and all 36 source objects
   differed in bytes. Each consumer used its own profile's compiler and
@@ -112,8 +112,8 @@ Do not bootstrap a compiler to fill a missing input.
    `refs/tags/<tag>`. Obtain each named asset from the publisher's
    release. Place the original archives next to the bare repositories.
 2. Include the pinned Switch dependencies
-   [STP 0.1.0](https://github.com/glebvmx/rattler-stp/releases/tag/v0.1.0)
-   and [ACL 0.0.2](https://github.com/glebvmx/rattle-acl-engine/releases/tag/v0.0.2),
+   [STP 0.1.0](https://github.com/glebvmx/stp/releases/tag/v0.1.0)
+   and [ACL 0.0.2](https://github.com/glebvmx/acl-engine/releases/tag/v0.0.2),
    plus the [LZ4 0.1.4 model](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.4).
    The driver validates the three asset digests before use.
 3. Export the common consumer lock from the pinned LZ4 **source** as

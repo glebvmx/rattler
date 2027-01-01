@@ -43,11 +43,11 @@ A seventh checks the same STP theorem in standalone AnTT and Lean 4.
 
 | Project | Domain | Verified properties | Status |
 | --- | --- | --- | --- |
-| [ARP](https://github.com/glebvmx/rattler-arp) | LAN | [Codec round trip](https://github.com/glebvmx/rattler-arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/proofs/Codec.antt) | Verified |
+| [ARP](https://github.com/glebvmx/arp) | LAN | [Codec round trip](https://github.com/glebvmx/arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/proofs/Codec.antt) | Verified |
 | [IP Prefix](https://github.com/glebvmx/ip-prefix) | IPv4/IPv6 | [One fragment per byte](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/proofs/Unique.antt) | Verified |
-| [STP](https://github.com/glebvmx/rattler-stp) | Ports | [Classic delay bound](https://github.com/glebvmx/rattler-stp/blob/f26580f99f8ba3ce3cca2ad1e11f0ebc706ab719/gate/proofs/Safety.antt) | Verified |
+| [STP](https://github.com/glebvmx/stp) | Ports | [Classic delay bound](https://github.com/glebvmx/stp/blob/f26580f99f8ba3ce3cca2ad1e11f0ebc706ab719/gate/proofs/Safety.antt) | Verified |
 | [STP in Lean 4 and AnTT](https://github.com/glebvmx/stp-lean) | Static STP | Conditional convergence in [AnTT](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/antt/src/Proof.antt#L79) and [Lean 4](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/lean/STP/Proof.lean#L97) | Verified |
-| [Switch](https://github.com/glebvmx/rattler-switch) | Bridge | [One copy per eligible port](https://github.com/glebvmx/rattler-switch/blob/38358e2b5da18d66b04d6acbf65b1c9848c04977/bridge/proofs/Pipeline.antt) | Verified |
+| [Switch](https://github.com/glebvmx/l2-switch) | Bridge | [One copy per eligible port](https://github.com/glebvmx/l2-switch/blob/38358e2b5da18d66b04d6acbf65b1c9848c04977/bridge/proofs/Pipeline.antt) | Verified |
 | [ACL Engine](https://github.com/glebvmx/acl-engine) | Policy | [Policy coverage](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Coverage.antt) | Verified |
 | [LZ4](https://github.com/glebvmx/rattle-rnd) | Codec | [Strict block endings](https://github.com/glebvmx/rattle-rnd/blob/c7f364cad6d2a035d8598826878709864da002af/specs/Trace.antt) | Verified |
 
@@ -57,7 +57,7 @@ checked commits, tests and tools. No result establishes end-to-end correctness.
 
 ### Verification highlights
 
-- **ARP** replay from phase zero requires the model to credit [three probe actions](https://github.com/glebvmx/rattler-arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/proofs/Acd.antt)
+- **ARP** replay from phase zero requires the model to credit [three probe actions](https://github.com/glebvmx/arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/proofs/Acd.antt)
   before activation. The first announcement must wait at least 2 seconds
   after the last probe.
 - **IP Prefix** reassembles [up to 8,192 fragments in any order](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Transit.antt)
