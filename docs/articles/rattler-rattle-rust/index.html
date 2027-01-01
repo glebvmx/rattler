@@ -7,7 +7,6 @@
 <meta name="description" content="Read a two-branch maximum function through the eyes of a Rust developer. See what Rattle adds with contracts, where AnTT enters and what Rattler preserves.">
 <link rel="canonical" href="https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/">
 <link rel="alternate" hreflang="en" href="https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/">
-<link rel="alternate" hreflang="ru" href="https://glebvmx.github.io/rattler/ru/articles/rattler-rattle-rust/">
 <link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Rattler, Rattle and Rust — Language Design and Verification">
@@ -21,7 +20,7 @@
 </head>
 <body>
 <main>
-<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/rattler/">Rattler Lang</a><a lang="ru" hreflang="ru" href="/rattler/ru/articles/rattler-rattle-rust/">Русский</a></nav>
+<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/rattler/">Rattler Lang</a></nav>
 <header><div><span>Research notes</span><h1>Rattler, Rattle and Rust — Language Design and Verification</h1></div></header>
 <article><p>Suppose a function takes two unsigned bytes and returns an unsigned byte. You expect the larger input. An implementation that always returns the first argument still has the right return type. Try the pair 2 and 7 and the problem becomes obvious. How can a reviewer tell what the build checks about every pair?</p>
 <h2>Three names, one example</h2>
