@@ -81,6 +81,8 @@ Before adoption, demonstrate a short-lived, least-privilege grant on an approved
 
 The [standalone repository](docs/MIGRATION.md) keeps its GitHub identity during the Qedran rename. The [draft task plan](docs/ctx/project.yaml) preserves the RATTLER task IDs. The archived fork retains the RATTLE-FORK history and the original release assets.
 
+See the [networking projects](docs/ECOSYSTEM.md#networking-projects) for the scope of the seven new designs.
+
 #### Public repository names
 
 **QEDRAN ∎ — Quod Erat Demonstrandum.**
@@ -98,7 +100,6 @@ These are planned GitHub paths under `glebvmx`. Check the repository ID and the 
 | `rattler-ndp` | `ndp` | IPv6 Neighbor Discovery design |
 | `rattler-tcp` | `tcp` | TCP segment and option design |
 | `rattler-udp` | `udp` | UDP datagram and checksum design |
-| `rattler-bgp` | `bgp-policy` | BGP routing policy research |
 | `rattler-stp` | `stp` | Spanning Tree Protocol elections |
 | `rattler-switch` | `l2-switch` | Ethernet switching and VLAN forwarding |
 | `rattler-lean` | `stp-lean` | STP proofs in Lean 4 and AnTT |
