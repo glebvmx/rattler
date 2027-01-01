@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Check the documentation in a full Rattler checkout. Read Git objects, never
+// Check the documentation in a full Qedran checkout. Read Git objects, never
 // local files or symlinks supplied by the checkout under review.
 package main
 
@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -46,7 +47,7 @@ var archived = regexp.MustCompile(`\(https://github\.com/` + former +
 
 func archiveDoc(name string) bool {
 	switch name {
-	case "UPSTREAM.md", "README.md", "RECOVERY.md", "VERIFICATION.md", "ROADMAP.md":
+	case "UPSTREAM.md", "RECOVERY.md", "VERIFICATION.md", "ROADMAP.md":
 		return true
 	}
 	return false
@@ -214,9 +215,16 @@ func parse(data string) document {
 	return d
 }
 
-func checkREADME(data, original string, doc document) error {
+func checkAttribution(data, original string, doc document) error {
 	if doc.disclosure < 0 || original == "" || strings.Count(data, open) != 1 || !strings.HasPrefix(data[doc.disclosure:], open+original+"\n</details>\n") {
 		return fmt.Errorf("original README disclosure differs from %s", baseline)
+	}
+	return nil
+}
+
+func checkREADME(doc document) error {
+	if doc.disclosure >= 0 || !slices.Contains(doc.links, "UPSTREAM.md") {
+		return fmt.Errorf("link to UPSTREAM.md and keep the original README there")
 	}
 	if !doc.images[logo] || !doc.images[badge] || !doc.badgeLink {
 		return fmt.Errorf("missing Qedran logo or main push badge")
@@ -400,7 +408,7 @@ func main() {
 	rev := strings.TrimSpace(git("rev-parse", "--verify", "HEAD"))
 	original := git("show", baseline+":README.md")
 	t := tree{rev, map[string]bool{".": false}, make(map[string]document), make(map[string]bool), make(map[string]bool)}
-	var readme string
+	var upstream string
 	bad := false
 	for _, row := range strings.Split(git("ls-tree", "-rtz", "--full-tree", rev), "\x00") {
 		meta, name, ok := strings.Cut(row, "\t")
@@ -423,11 +431,15 @@ func main() {
 		if strings.HasSuffix(name, ".md") {
 			t.docs[name] = parse(data)
 		}
-		if name == "README.md" {
-			readme = data
+		if name == "UPSTREAM.md" {
+			upstream = data
 		}
 	}
-	if err := checkREADME(readme, original, t.docs["README.md"]); err != nil {
+	if err := checkAttribution(upstream, original, t.docs["UPSTREAM.md"]); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		bad = true
+	}
+	if err := checkREADME(t.docs["README.md"]); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		bad = true
 	}
