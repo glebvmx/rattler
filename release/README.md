@@ -4,7 +4,7 @@ The proposed v0.1.0 tag identifies a reviewed fork commit. Its automatic
 Git snapshot contains the preserved compiler. The separate source archive
 provides the [applied profile](../experiments/candidate/README.md) with three
 reversible modification notices in `payload/`. Run `restore.sh` before use. See the [release notes and distribution inventory](RELEASE.md).
-Keep the fork relationship, original ref and [recovery assets](../RECOVERY.md).
+Keep the historical fork, original ref and [recovery assets](../RECOVERY.md).
 
 ## Prepare once
 

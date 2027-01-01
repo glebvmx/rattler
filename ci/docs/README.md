@@ -11,7 +11,7 @@ go run ci/docs/main.go
 
 The Pages check resolves quoted local `href` and `src` values under `/rattler/` to tracked files in `docs/`, including directory index pages. It does not render HTML or validate external site links.
 
-The checker reads committed Git objects at HEAD. Untracked files cannot satisfy links. It checks the [fork README](../../README.md), including its logo, workflow badge and exact original text, and relative paths and heading fragments in fork Markdown. It also checks the former fork name in scripts, CI and other fork files. The historical rename and the two explicit negative test inputs are preserved.
+The checker reads committed Git objects at HEAD. Untracked files cannot satisfy links. It checks the [fork README](../../README.md), including its logo, workflow badge and exact original text, and relative paths and heading fragments in fork Markdown. It also checks the former fork name in scripts, CI and other fork files. Allow the historical rename, archived PR and Actions references, and the two published releases in their named documents. The former checkout URL remains invalid.
 
 Use simple ATX headings and single-line inline links or images with plain labels, including a linked image. Use quoted attributes on single-line HTML tags. Preserve the current badge markup and the upstream disclosure on their own lines. Use ordinary fenced examples for text that should not be treated as links.
 

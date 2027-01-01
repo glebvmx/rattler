@@ -13,7 +13,7 @@ const (
 	head      = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	evidence  = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 	header    = "repo\tid\thead\tevidence\trun\trelease\tstand\n"
-	self      = "rattler\t1515572435\tself\t-\t-\t-\t-\n"
+	self      = "rattler\t1520372976\tself\t-\t-\t-\t-\n"
 	row       = "sample\t42\t" + head + "\t" + evidence + "\t3\tv1@" + evidence + "\tsample/stand\n"
 	inventory = header + self + row
 	blob      = host + "sample/blob/" + evidence + "/proofs/x.antt"
@@ -23,7 +23,7 @@ const (
 func TestManifest(t *testing.T) {
 	for _, data := range []string{
 		header + row, inventory + row, inventory + "other\t42\tempty\t-\t-\t-\t-",
-		strings.Replace(inventory, "1515572435", "5", 1),
+		strings.Replace(inventory, "1520372976", "5", 1),
 		strings.Replace(inventory, "self", head, 1),
 		strings.Replace(inventory, head, "main", 1),
 		strings.Replace(inventory, evidence, "-", 1),
@@ -90,7 +90,7 @@ const (
 	profile     = "/users/glebvmx"
 	repos       = profile + "/repos?type=owner&sort=full_name&direction=asc&per_page=100&page="
 	accountJSON = `{"id":40228716,"login":"glebvmx"}`
-	selfJSON    = `{"id":1515572435,"name":"rattler","private":false,"owner":` + accountJSON + `}`
+	selfJSON    = `{"id":1520372976,"name":"rattler","private":false,"owner":` + accountJSON + `}`
 )
 
 func TestLive(t *testing.T) {

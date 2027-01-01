@@ -166,6 +166,9 @@ func TestStalePaths(t *testing.T) {
 	}{
 		{"README.md", "glebvmx/rattler glebvmx/rattle-rnd glebvmx/rattle-acl-engine", false},
 		{"README.md", "[old](https://github.com/" + former + "/issues)", true},
+		{"README.md", "[release](https://github.com/" + former + "/releases/tag/v0.1.0)", false},
+		{"README.md", "[unpublished](https://github.com/" + former + "/releases/tag/v9)", true},
+		{"README.md", "[review](https://github.com/" + former + "/pull/1) " + former, true},
 		{"ci/check.sh", "git clone https://github.com/" + former + ".git", true},
 		{"docs/plan.yaml", strings.Replace(former, "/", "%2F", 1), true},
 		{"UPSTREAM.md", record, false},
@@ -243,6 +246,24 @@ func TestPages(t *testing.T) {
 	for _, bad := range []string{"/rattler/missing/", "/site.css", "/rattler/../README.md", "/rattler/no.png"} {
 		if files.checkPage(`<img src="`+bad+`">`) == nil {
 			t.Fatal("accepted", bad)
+		}
+	}
+}
+
+func TestArchivedDestinations(t *testing.T) {
+	files := tree{external: map[string]bool{}}
+	root := "https://github.com/" + former
+	for _, link := range []string{"/pull/1#issuecomment-8164433080", "/actions/runs/52383975754", "/releases/tag/v0.1.0"} {
+		if err := files.checkLink("VERIFICATION.md", root+link); err != nil {
+			t.Fatal(err)
+		}
+		if files.checkLink("example.md", root+link) == nil {
+			t.Fatal("archive outside historical documents", link)
+		}
+	}
+	for _, link := range []string{"", ".git", "/pull/1/extra", "/releases/download/v0.1.0/..", "/releases/tag/v0.1.0?x"} {
+		if files.checkLink("README.md", root+link) == nil {
+			t.Fatal("unexpected archive destination", link)
 		}
 	}
 }
