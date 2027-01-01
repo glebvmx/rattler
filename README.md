@@ -16,7 +16,7 @@ It is derived from [Anthropic’s Rattle](UPSTREAM.md) and has no official affil
 An agent can propose code and a contract. [AnTT](antt/README.md) checks a proof against that contract.
 Each result depends on its specification, model and assumptions. **Full compiler correctness remains open.**
 
-[Русский](README.ru.md) · [Brand guide](BRAND.md) · [Quick start](#quick-start) · [Language guide](rattle/docs/GUIDE.md) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
+[Brand guide](BRAND.md) · [Quick start](#quick-start) · [Language guide](rattle/docs/GUIDE.md) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
 
 Earlier releases and research use the name **Rattler Lang**. The [migration plan](docs/MIGRATION.md#qedran-rename) preserves their original filenames, checksums and results.
 

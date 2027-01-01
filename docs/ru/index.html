@@ -1,66 +1,12 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qedran — системное программирование и формальные доказательства</title>
-<meta name="description" content="Designed for AI. Verified by mathematics. AnTT проверяет конкретные свойства программ. Корректность всего компилятора остаётся открытым вопросом.">
-<link rel="canonical" href="https://glebvmx.github.io/rattler/ru/">
-<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/rattler/">
-<link rel="alternate" hreflang="ru" href="https://glebvmx.github.io/rattler/ru/">
-<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/rattler/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Qedran — системное программирование и формальные доказательства">
-<meta property="og:description" content="Designed for AI. Verified by mathematics. AnTT проверяет конкретные свойства программ. Корректность всего компилятора остаётся открытым вопросом.">
-<meta property="og:url" content="https://glebvmx.github.io/rattler/ru/">
-<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png">
-<meta property="og:image:alt" content="Qedran. Designed for AI. Verified by mathematics. AnTT проверяет конкретные свойства программ. Корректность всего компилятора остаётся открытым вопросом.">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","url":"https://glebvmx.github.io/rattler/ru/","name":"Qedran","description":"Designed for AI. Verified by mathematics. AnTT проверяет конкретные свойства программ. Корректность всего компилятора остаётся открытым вопросом.","inLanguage":"ru","image":"https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png","codeRepository":"https://github.com/glebvmx/rattler","license":"https://github.com/glebvmx/rattler/blob/main/LICENSE","programmingLanguage":["Qedran","AnTT"],"isBasedOn":"https://github.com/anthropics/rattle"}</script>
-<link rel="icon" type="image/svg+xml" href="/rattler/brand/qedran/favicon.svg">
-<link rel="icon" sizes="32x32" href="/rattler/brand/qedran/icon-32.png">
-<link rel="apple-touch-icon" href="/rattler/brand/qedran/icon-180.png">
-<link rel="stylesheet" href="/rattler/site.css">
+<title>Article archive · Qedran</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://glebvmx.github.io/blog-ru/">
+<meta http-equiv="refresh" content="0; url=/blog-ru/">
 </head>
-<body>
-<main>
-<nav><a href="https://glebvmx.github.io/ru/">Глеб Орлиогло</a><a lang="en" hreflang="en" href="/rattler/">English</a></nav>
-<header class="identity">
-<picture>
-<source media="(max-width: 355px) and (prefers-color-scheme: dark)" srcset="/rattler/brand/qedran/svg/vertical-dark.svg">
-<source media="(max-width: 355px)" srcset="/rattler/brand/qedran/svg/vertical-light.svg">
-<source media="(prefers-color-scheme: dark)" srcset="/rattler/brand/qedran/svg/horizontal-dark.svg">
-<img src="/rattler/brand/qedran/svg/horizontal-light.svg" alt="QEDRAN — Quod Erat Demonstrandum." width="400" height="128"></picture>
-<h1 lang="en">Designed for AI. <strong>Verified by mathematics.</strong></h1>
-</header>
-<article><p>Qedran — исследовательский язык системного программирования для работы с ИИ-агентами. Агент предлагает код и контракт. AnTT проверяет доказательство конкретного свойства при заданных допущениях. <strong>Корректность всего компилятора остаётся открытым вопросом.</strong></p>
-<p><a href="https://github.com/glebvmx/rattler">Исходники на GitHub</a> · <a href="https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md">Руководство по языку</a> · <a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md#building-outside-the-project">Сборка</a></p>
-<h2>Как прочитать контракт</h2>
-<p>Функция, которая возвращает байт, может выдать любое число от 0 до 255. Как указать, что результат должен равняться большему из двух аргументов? В тестах Rattle для этого используют условие <code>ensures</code>.</p>
-<pre><code class="language-rattle">#[inline]
-#[total]
-pub fn max(x: u8, y: u8) -&gt; u8
-    ensures { result ≡ specs.larger x y }
-{
-    if x &lt; y { y } else { x }
-}
-</code></pre>
-<p>Пример © 2026 Anthropic PBC · <a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache-2.0</a> · <a href="https://github.com/glebvmx/rattler/blob/main/NOTICE">NOTICE</a></p>
-<p>Сравните <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/src/lib.rt#L23-L29">функцию</a> и <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9">спецификацию</a>. Для аргументов 9 и 4 функция выбирает вторую ветвь и возвращает 9. <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22">Доказательство на AnTT</a> охватывает обе ветви для всех пар байтов.</p>
-<h2>Происхождение Qedran</h2>
-<p>Qedran основан на <a href="https://github.com/glebvmx/rattler/blob/main/UPSTREAM.md">Rattle от Anthropic</a>. Это независимый проект без официальной связи с Anthropic. Команды <code>qedran</code> и <code>rattle</code> ведут к одному исполняемому файлу. В исторических статьях ниже сохранено прежнее имя Rattler Lang.</p>
-<h2>От исходного кода до свойств исполняемого файла</h2>
-<p>Компилятор переводит код в промежуточное представление. Для верифицируемых программ он формирует утверждения, которые нужно доказать. AnTT проверяет доказательства. <a href="https://github.com/glebvmx/rattler/tree/main/rattle/examples/exprc">Пример компилятора выражений</a> показывает, как задать ожидаемый вывод программы для Linux x86 в рамках модели машины.</p>
-<p>В <a href="https://github.com/glebvmx/rattler/blob/main/ci/stand/README.md#attesting-the-frozen-inputs">контрольном прогоне</a> прошли 4 092 обычных теста и 307 тестов доказательств и вердиктов. Три результата взяты из кеша. Проект также проверяет совместимость с зафиксированными версиями декодера LZ4 и движка ACL. В <a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">описании проверок</a> перечислены допущения, от которых зависят результаты.</p>
-<p><strong>Только для исследований.</strong> Готового компилятора в репозитории нет. Для сборки используйте доверенные исходники и изолированную среду Linux x86-64. Проект не гарантирует безопасность применения в рабочей среде.</p>
-</article>
-<section>
-<h2>Читайте дальше</h2>
-<a href="/rattler/ru/articles/what-is-rattler-lang/">Что такое Rattler Lang?</a>
-<a href="/rattler/ru/articles/rattler-rattle-rust/">Rattler, Rattle и Rust — устройство языка и проверка программ</a>
-<a href="/rattler/ru/articles/rattler-antt/">Как Rattler проверяет программы с помощью AnTT</a>
-</section>
-<footer><a href="https://github.com/glebvmx/rattler">glebvmx/rattler</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Лицензия Apache 2.0</a></footer>
-</main>
-</body>
+<body><main><p>This page has moved to the <a href="https://glebvmx.github.io/blog-ru/">author’s blog</a>.</p></main></body>
 </html>

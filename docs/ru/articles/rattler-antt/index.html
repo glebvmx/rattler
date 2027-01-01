@@ -1,47 +1,12 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Как Rattler проверяет программы с помощью AnTT</title>
-<meta name="description" content="На примере exprc проследим путь от арифметического выражения до четырёх байтов вывода в Linux и выясним, где заканчивается действие доказательства.">
-<link rel="canonical" href="https://glebvmx.github.io/rattler/ru/articles/rattler-antt/">
-<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/rattler/articles/rattler-antt/">
-<link rel="alternate" hreflang="ru" href="https://glebvmx.github.io/rattler/ru/articles/rattler-antt/">
-<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/rattler/articles/rattler-antt/">
-<meta property="og:type" content="article">
-<meta property="og:title" content="Как Rattler проверяет программы с помощью AnTT">
-<meta property="og:description" content="На примере exprc проследим путь от арифметического выражения до четырёх байтов вывода в Linux и выясним, где заканчивается действие доказательства.">
-<meta property="og:url" content="https://glebvmx.github.io/rattler/ru/articles/rattler-antt/">
-<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/rattler.png">
-<meta property="og:image:alt" content="Rattler Lang">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://glebvmx.github.io/rattler/ru/articles/rattler-antt/", "name": "Как Rattler проверяет программы с помощью AnTT", "description": "На примере exprc проследим путь от арифметического выражения до четырёх байтов вывода в Linux и выясним, где заканчивается действие доказательства.", "inLanguage": "ru", "image": "https://glebvmx.github.io/rattler/brand/rattler.png", "headline": "Как Rattler проверяет программы с помощью AnTT", "about": {"@type": "SoftwareSourceCode", "name": "Rattler Lang", "codeRepository": "https://github.com/glebvmx/rattler"}}</script>
-<link rel="icon" href="/rattler/brand/rattler.png">
-<link rel="stylesheet" href="/rattler/site.css">
+<title>Article archive · Qedran</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://glebvmx.github.io/blog-ru/articles/rattler-antt/">
+<meta http-equiv="refresh" content="0; url=/blog-ru/articles/rattler-antt/">
 </head>
-<body>
-<main>
-<nav><a href="https://glebvmx.github.io/ru/">Глеб Орлиогло</a><a href="/rattler/ru/">Rattler Lang</a><a lang="en" hreflang="en" href="/rattler/articles/rattler-antt/">English</a></nav>
-<header><div><span>Исследования</span><h1>Как Rattler проверяет программы с помощью AnTT</h1></div></header>
-<article><p>В репозитории Rattler Lang есть <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/README.md">компилятор арифметических выражений</a>. Он принимает небольшое выражение и создаёт исполняемый файл для Linux. В примере нужно сложить 1 и 2, умножить сумму на 7 и поменять знак. Программа должна напечатать <code>-21</code> и перевод строки. Этот четвёртый байт тоже входит в формулировку теоремы.</p>
-<p>Пример подготовили в Anthropic для языка программирования Rattle. В <a href="https://github.com/glebvmx/rattler">Rattler Lang</a> он сохранился вместе с системой проверки доказательств AnTT. Чтобы понять, о чём именно говорит эта теорема, достаточно проследить связи между четырьмя файлами.</p>
-<h2>Как задают правильный ответ</h2>
-<p>Откройте <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/src/lib.rt#L24-L37">интерпретатор и компилятор</a>. Интерпретатор вычисляет выражение, трактует 64-битный результат как число со знаком, записывает его десятичными цифрами и добавляет перевод строки. Компилятор возвращает вектор байтов. По его контракту запуск программы из этих байтов в модели должен приводить к выводу заданного текста.</p>
-<p>Оба контракта ссылаются на одно <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/specs/Twins.antt#L27-L33">определение в AnTT</a>. Авторы называют его двойником. Контракт не может напрямую вызвать интерпретатор на Rattle, поэтому смысл выражения задают через это общее определение.</p>
-<p>Откуда известно, что двойник совпадает с интерпретатором? Для самого интерпретатора требуется доказать, что он возвращает ровно тот текст, который описывает двойник. Если убрать перевод строки только из интерпретатора, его результат окажется на байт короче и требуемое равенство нарушится.</p>
-<h2>Как соединяются два этапа компиляции</h2>
-<p><a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/proofs/Compile.antt#L11-L18">Доказательство для результата компилятора</a> опирается на контракты двух функций. Первая порождает инструкции, которые оставляют значение выражения в регистре <code>rax</code> процессора x86. Вторая упаковывает этот код в исполняемый файл, который печатает полученное число. Значение в регистре связывает оба контракта. Благодаря этому на верхнем уровне можно обойтись без повторного разбора каждой инструкции.</p>
-<h2>Где заканчивается доказательство</h2>
-<p><a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/specs/Process.antt#L71-L109">Спецификация процесса</a> требует, чтобы стандартный вывод был открыт, а системные вызовы записи и завершения процесса разрешены. Модель предполагает, что каждая запись передаёт хотя бы один байт и внешние события не вмешиваются в работу программы. При справедливом планировании программа обязана вывести точный текст, не совершить других видимых действий и завершиться с нулевым кодом.</p>
-<p>Есть ещё одна важная граница. Теорема начинается с уже построенного дерева выражения. <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/README.md#what-is-trusted">Утилита командной строки</a> разбирает входной текст и сохраняет исполняемый файл. Для неё доказана безопасность работы с памятью. Корректность разбора и записи остаётся отдельным вопросом. Поэтому полезен и обычный тест, который подаёт утилите строку и проверяет вывод созданной программы.</p>
-</article>
-<section>
-<h2>Читайте дальше</h2>
-<a href="/rattler/ru/">Rattler Lang</a>
-<a href="/rattler/ru/articles/what-is-rattler-lang/">Что такое Rattler Lang?</a>
-<a href="/rattler/ru/articles/rattler-rattle-rust/">Rattler, Rattle и Rust — устройство языка и проверка программ</a>
-</section>
-<footer><a href="https://github.com/glebvmx/rattler">glebvmx/rattler</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Лицензия Apache 2.0</a></footer>
-</main>
-</body>
+<body><main><p>This page has moved to the <a href="https://glebvmx.github.io/blog-ru/articles/rattler-antt/">author’s blog</a>.</p></main></body>
 </html>
