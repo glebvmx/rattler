@@ -1,5 +1,5 @@
 schema_version: 1
-namespace: rattler
+namespace: qedran
 source:
   project: glebvmx/rattler
   path: docs/ctx/project.yaml
@@ -28,7 +28,7 @@ tasks:
   - id: RATTLER-MOVE
     title: Confirm the independent GitHub repository
     description: >-
-      Follow docs/MIGRATION.md. Keep archived evidence under repository ID 1515572435.
+      Reconcile the completed move documented in docs/MIGRATION.md without repeating it. Keep archived evidence under repository ID 1515572435.
     milestone: RATTLER-MIGRATION
     priority: 0
     depends_on: []
@@ -36,7 +36,7 @@ tasks:
     acceptance:
       - Verify the new ID, HTTPS origin, standalone status and the snapshot of transferred refs.
       - Check archived reviews, both releases, asset digests, protected refs and the live site.
-      - Confirm namespace rattler and independent peer review for the new GitHub identity.
+      - Confirm namespace qedran and independent peer review for the new GitHub identity.
   - id: RATTLER-GATES
     title: Verify the protected integration path
     description: >-
@@ -119,7 +119,7 @@ tasks:
     depends_on: []
     repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
-      - Confirm bin/rattler and the relative bin/rattle alias against ci/commands_test.go.
+      - Preserve the original bin/rattler evidence. Check bin/qedran and its relative bin/rattle alias in the current checkout with ci/commands_test.go.
       - Record the original revision and verification limits without granting a new build authorization.
   - id: RATTLER-07
     title: Reconcile compiler regressions
@@ -187,3 +187,52 @@ tasks:
     acceptance:
       - Record provenance, license, compatibility, negative controls and changes to trust assumptions per candidate.
       - Review the exact revision and link the evidence for the authorized scope.
+  - id: RATTLER-13
+    title: Evaluate short-lived credentials for GitHub Actions
+    description: >-
+      Proposal only. Keep the current GitHub-hosted runners and permissions.
+      Evaluate OIDC with Vault HA for trusted jobs as described in ROADMAP.md.
+    milestone: RATTLER-CI
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Scope any test grant to the audience, repository ID, trusted workflow and protected revision or environment.
+      - Reject forks, wrong repositories, untrusted refs and expired credentials. Keep public checks independent of Vault.
+      - Document audit evidence, revocation and rollback without exposing credentials. Evaluate isolated runners separately.
+  - id: QEDRAN-01
+    title: Establish the Qedran migration baseline and rollback procedure
+    description: >-
+      Keep the current GitHub source until a verified rename. Adopt the protected
+      plan in namespace qedran without replacing the archive or its task history.
+      Preserve existing task IDs, assignments, prior decisions and evidence.
+    milestone: RATTLER-MIGRATION
+    priority: 0
+    depends_on: [RATTLER-MOVE, RATTLER-GATES]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Verify the repository ID, plan revision, source commit and distinct peer assignment. Repeating the preview must show no new tasks.
+      - Check name conflicts and stop on a material conflict. Inventory consumers, redirects, workflows and imports before any rename.
+      - Record refs, tags, PRs, issues, release digests, protections, Pages routes and a pre-change regression baseline.
+      - Verify name and ID checks for the old and proposed paths on both protected branches before cutover. Reject other IDs and owners.
+      - On drift stop changes, reconcile the last operation by ID, restore the previous binding and revert affected changes through reviewed PRs.
+  - id: QEDRAN-02
+    title: Migrate the language and its consumers one repository at a time
+    description: >-
+      Rename the existing language repository to glebvmx/qedran only after
+      QEDRAN-01. Update the plan source and repository references together
+      after verifying the same ID. Leave the archived fork (ID 1515572435) and published artifacts intact.
+    milestone: RATTLER-MIGRATION
+    priority: 0
+    depends_on: [QEDRAN-01]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Compare the saved inventory, redirects, CTX history and peer review after each rename. Never reuse retired names.
+      - Follow the public repository names in ROADMAP.md. Preserve visibility, Go import paths, Bazel module names, asset filenames and digests.
+      - Verify the English README, repository description, relevant topics and links against the actual implementation and proof status.
+      - Keep the original logo, Apache-2.0, NOTICE, upstream authorship and independent status. Preserve historical articles and measurements.
+      - Require bin/qedran as the primary command pointing to ../rattle/build/rattle, bin/rattle as a relative link to qedran, and no bin/rattler entry. Check both commands on the same pinned inputs.
+      - Preserve AnTT, .rt files, package compatibility and the ABI.
+      - Compare compiler tests, proofs, benchmarks, downstream projects, NOS and clean external installation with the baseline. Separate historical evidence and untested claims.
+      - Require independent review and exact-revision CI. A bootstrap or self-hosting run needs a separately authorized candidate with changed inputs.
+      - On failure stop the rollout and revert consumers in reverse order. Restore both accepted paths on both protected compiler branches before reversing the rename. Require matching IDs and free original paths. Recheck CTX, CI and Pages before resuming.
