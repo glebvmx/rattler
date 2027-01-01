@@ -194,3 +194,74 @@ c7b9b93c7bbf74340cee360581ec3c411c734e65cfaf4b8ff863025c219bd2c5  linked.tsv
 This checks command lookup, executable bytes and startup for these
 arguments. It leaves compilation, linking, other runtime dependencies,
 proofs and independent third-party reproduction open.
+
+## Script interpreter paths
+
+On 1 January 2027 UTC a maintainer checked the first lines of regular
+files with any execute bit in the retained package tree on the second
+host. Of 487 such paths, 180 started with `#!`. In the tree from the
+archives alone, **104 of 180** had an executable file at the requested
+interpreter path. In the copy with the four local links above, **all
+180** did. The scripts themselves were never invoked.
+
+| First path after `#!` | Scripts | Package tree | Copy with four links |
+| --- | ---: | --- | --- |
+| `/bin/sh` | 75 | Missing | `/usr/bin/bash` |
+| `/usr/bin/awk` | 1 | Missing | `/usr/bin/mawk` |
+| `/bin/bash` | 3 | `/usr/bin/bash` | Same |
+| `/usr/bin/env` | 1 | `/usr/bin/env` | Same |
+| `/usr/bin/make` | 1 | `/usr/bin/make` | Same |
+| `/usr/bin/mawk` | 8 | `/usr/bin/mawk` | Same |
+| `/usr/bin/perl` | 69 | `/usr/bin/perl` | Same |
+| `/usr/bin/perl5.40-x86_64-linux-gnu` | 1 | `/usr/bin/perl5.40-x86_64-linux-gnu` | Same |
+| `/usr/bin/python3` | 3 | `/usr/bin/python3.13` | Same |
+| `/usr/bin/python3.13` | 18 | `/usr/bin/python3.13` | Same |
+
+The package tree already has `/bin → usr/bin`. Adding `sh → bash`
+there covers the 75 shell paths. The only `/usr/bin/awk` request
+was the example `/usr/share/doc/mawk/examples/decl.awk`. No first line
+requested `cc` or `c++`. The sole `env` line belonged to `/usr/bin/routel`.
+With `PATH=/usr/bin:/bin`, Bash found its requested `python3` at
+`/usr/bin/python3.13` after following the link in each root.
+
+### Repeat the path comparison
+
+Use the [native check prerequisites](#repeat-the-native-tool-check)
+and host sed and mawk with `nextfile` support (tested with mawk 1.3.4
+20250131). In a new private directory, set `REVIEW` to the reviewed
+checkout, `PACKAGES` to the stable original extraction and `LINKED`
+to the retained `probe` from the native check. Use absolute paths to
+trusted trees outside the working directory. To prepare the second tree
+from scratch, copy the extraction with `cp -a` to a new path and add only
+the four relative links under `usr/bin` listed above. Keep both trees
+stationary and unmounted. Run offline as an unprivileged user.
+
+```bash
+set -euo pipefail
+bash "$REVIEW/docs/inputs/script-interpreters.sh" "$PACKAGES" "$LINKED"
+cd ./interpreter-report
+sha256sum scripts.tsv bare.tsv linked.tsv
+```
+
+The [check](script-interpreters.sh) verifies the three original manifests,
+identical regular file contents and the exact four added links and their
+modes. It records one row per matching path, including the complete first
+line. A separate byte scan of up to 256 bytes per executable file matched
+all 180 rows, including their line endings. The check groups these pinned
+lines by their first interpreter token after optional spaces or tabs.
+It runs Bash and readlink in each read-only chroot with separate user,
+mount and network namespaces. The two reports give the count, requested
+path and resolved target or `missing`. Passing the bare tree twice as a
+negative control exited 1 before either lookup report was created.
+
+```text
+f37bc8df8ea64fe3f05a1521b2afc2e411d9d477b58118a0f88dbb387947a492  scripts.tsv
+212cfd0368b5b3032c0da88a5b96df390d41c4357a1b63f4e8c42e02ee36df57  bare.tsv
+753d0ae3d404e0d2b16a6cddc913eea4e175d06b7ef43504fc179002e7cc4058  linked.tsv
+```
+
+This comparison counts paths, including examples, regardless of whether
+a build uses them. It excludes symlink entries from the input count.
+It tests file type and execute access as namespace root. Shell semantics,
+interpreter arguments, library loading, script dependencies and build
+requirements remain untested.
