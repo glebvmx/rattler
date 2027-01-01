@@ -11,6 +11,12 @@ func TestForkRepository(t *testing.T) {
 	}{
 		{"old name", "glebvmx/rattle", id, false},
 		{"renamed", "glebvmx/rattler", id, true},
+		{"qedran", "glebvmx/qedran", id, true},
+		{"qedran archive ID", "glebvmx/qedran", "1515572435", false},
+		{"qedran missing ID", "glebvmx/qedran", "", false},
+		{"qedran other owner", "other/qedran", id, false},
+		{"qedran wrong case", "glebvmx/Qedran", id, false},
+		{"qedran suffix", "glebvmx/qedran-test", id, false},
 		{"original reused", "glebvmx/rattle", "1515572436", false},
 		{"original ID", "glebvmx/rattler", "1515572435", false},
 		{"wrong fork", "glebvmx/rattler", "1500835946", false},

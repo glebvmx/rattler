@@ -15,12 +15,16 @@ func TestCompilerCommands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	bin := filepath.Join(strings.TrimSuffix(string(root), "\n"), "bin")
+	if _, err := os.Lstat(filepath.Join(bin, "rattler")); !os.IsNotExist(err) {
+		t.Fatalf("retired command bin/rattler must be absent, got %v", err)
+	}
 	// The bootstrap output is deliberately absent from public checkouts.
 	for name, want := range map[string]string{
-		"rattler": "../rattle/build/rattle",
-		"rattle":  "rattler",
+		"qedran": "../rattle/build/rattle",
+		"rattle": "qedran",
 	} {
-		path := filepath.Join(strings.TrimSuffix(string(root), "\n"), "bin", name)
+		path := filepath.Join(bin, name)
 		got, err := os.Readlink(path)
 		if err != nil {
 			t.Fatal(err)

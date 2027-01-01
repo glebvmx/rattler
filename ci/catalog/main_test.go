@@ -21,7 +21,14 @@ const (
 )
 
 func TestManifest(t *testing.T) {
+	renamed := strings.Replace(inventory, "rattler", "qedran", 1)
+	if _, err := manifest(renamed); err != nil {
+		t.Fatal(err)
+	}
 	for _, data := range []string{
+		strings.Replace(renamed, "1520372976", "1515572435", 1),
+		strings.Replace(inventory, "sample", "qedran", 1),
+		renamed + self,
 		header + row, inventory + row, inventory + "other\t42\tempty\t-\t-\t-\t-",
 		strings.Replace(inventory, "1520372976", "5", 1),
 		strings.Replace(inventory, "self", head, 1),

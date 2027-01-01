@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="QEDRAN">
+<title>QEDRAN</title>
+<g fill="#FFFFFF"><path fill-rule="evenodd" d="M7 2C11.5 2 13 3.5 13 8S11.5 14 7 14 1 12.5 1 8 2.5 2 7 2ZM7 4C4 4 3 5 3 8S4 12 7 12 11 11 11 8 10 4 7 4Z"/>
+<path d="M8 11L9.5 9.5 12 12V14H11Z"/>
+<path fill="#FFFFFF" d="M5 5V7L7 8 5 9V11L9 8.6V7.4Z"/>
+<path fill="#FFFFFF" d="M13 12H15V14H13Z"/></g>
+</svg>
