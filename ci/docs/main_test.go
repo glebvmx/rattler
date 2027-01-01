@@ -249,3 +249,21 @@ func TestPages(t *testing.T) {
 		}
 	}
 }
+
+func TestArchivedDestinations(t *testing.T) {
+	files := tree{external: map[string]bool{}}
+	root := "https://github.com/" + former
+	for _, link := range []string{"/pull/1#issuecomment-8164433080", "/actions/runs/52383975754", "/releases/tag/v0.1.0"} {
+		if err := files.checkLink("VERIFICATION.md", root+link); err != nil {
+			t.Fatal(err)
+		}
+		if files.checkLink("example.md", root+link) == nil {
+			t.Fatal("archive outside historical documents", link)
+		}
+	}
+	for _, link := range []string{"", ".git", "/pull/1/extra", "/releases/download/v0.1.0/..", "/releases/tag/v0.1.0?x"} {
+		if files.checkLink("README.md", root+link) == nil {
+			t.Fatal("unexpected archive destination", link)
+		}
+	}
+}
