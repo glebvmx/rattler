@@ -132,26 +132,39 @@ func TestReadme(t *testing.T) {
 	if !reflect.DeepEqual(attrs.links, []string{"BUILD.md"}) {
 		t.Fatal(attrs.links)
 	}
-	const original = "# Rattle\n\nAn original line.\n"
 	ok := `<img src="` + logo + `"><a href="` + workflow + `"><img src="` + html.EscapeString(badge) + `"></a>` +
-		"\n" + open + original + "\n</details>\n"
-	if err := checkREADME(ok, original, parse(ok)); err != nil {
+		"\n[Attribution](UPSTREAM.md)\n"
+	if err := checkREADME(parse(ok)); err != nil {
 		t.Fatal(err)
 	}
-	for _, hidden := range []string{"<!--", "~~~"} {
-		other := strings.Replace(ok, open, "<details>\n<summary>Other</summary>\n</details>\n"+hidden+"\n"+open, 1)
-		if checkREADME(other, original, parse(other)) == nil {
-			t.Fatal("accepted hidden disclosure")
+	if checkREADME(parse(ok+open+"original\n</details>\n")) == nil {
+		t.Fatal("accepted the original disclosure on the project page")
+	}
+	for _, change := range [][2]string{
+		{logo, "missing.png"}, {"branch=main", "branch=develop"}, {workflow, "elsewhere"},
+		{" href=", " data-href="}, {" src=", " data-src="}, {"UPSTREAM.md", "other.md"},
+	} {
+		bad := strings.Replace(ok, change[0], change[1], 1)
+		if checkREADME(parse(bad)) == nil {
+			t.Errorf("accepted change %q", change)
 		}
+	}
+}
+
+func TestAttribution(t *testing.T) {
+	const original = "# Rattle\n\nAn original line.\n"
+	const ok = "# Attribution\n\n" + open + original + "\n</details>\n"
+	if err := checkAttribution(ok, original, parse(ok)); err != nil {
+		t.Fatal(err)
 	}
 	for _, change := range [][2]string{
 		{"line.", "line. "}, {"</details>", ""}, {"<summary>", "<summary>Other "},
-		{logo, "missing.png"}, {"branch=main", "branch=develop"}, {workflow, "elsewhere"},
-		{" href=", " data-href="}, {"<details>", "    <details>"}, {" src=", " data-src="},
+		{"<details>", "    <details>"}, {open, "<!--\n" + open}, {open, "~~~\n" + open},
+		{open, open + open},
 	} {
 		bad := strings.Replace(ok, change[0], change[1], 1)
-		if checkREADME(bad, original, parse(bad)) == nil {
-			t.Errorf("accepted change %q", change)
+		if checkAttribution(bad, original, parse(bad)) == nil {
+			t.Errorf("accepted disclosure change %q", change)
 		}
 	}
 }
@@ -166,7 +179,8 @@ func TestStalePaths(t *testing.T) {
 	}{
 		{"README.md", "glebvmx/rattler glebvmx/rattle-rnd glebvmx/rattle-acl-engine", false},
 		{"README.md", "[old](https://github.com/" + former + "/issues)", true},
-		{"README.md", "[release](https://github.com/" + former + "/releases/tag/v0.1.0)", false},
+		{"README.md", "[release](https://github.com/" + former + "/releases/tag/v0.1.0)", true},
+		{"UPSTREAM.md", "[release](https://github.com/" + former + "/releases/tag/v0.1.0)", false},
 		{"README.md", "[unpublished](https://github.com/" + former + "/releases/tag/v9)", true},
 		{"README.md", "[review](https://github.com/" + former + "/pull/1) " + former, true},
 		{"ci/check.sh", "git clone https://github.com/" + former + ".git", true},
