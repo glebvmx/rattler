@@ -65,6 +65,16 @@ one and the candidate zero. This checks a string in isolation. Adoption
 requires a separately approved compiler build and fresh verification of
 the CLI, proofs and consumers.
 
+On 1 January 2027 an offline Linux amd64 run with Go 1.27.5 at
+`85479e666196f0ef2fd052a5ea0a8135e8ec23fb` passed all 20 CLI cases.
+For both A and RC2, the original constant returned one and the proposed
+constant returned zero. The public patch test and stand vet check passed.
+The stand log SHA-256 was
+`9d901ba4d1031e3b311cbbd384c6e9ec88c57c9016a7350f1756db05a1cd6d5f`.
+The separate documentation check on that revision rejected the catalogue
+markup. Moving the legacy anchor outside the catalogue leaves the tested
+code and compiler inputs unchanged.
+
 ### Native programs and C ABI
 
 Use a separate disposable offline VM with Bazel 9.3.1, the prepared

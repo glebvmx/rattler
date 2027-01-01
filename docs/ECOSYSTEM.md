@@ -1,8 +1,8 @@
 # Ecosystem
 
-<!-- catalog:begin -->
-<a id="built-with-rattler"></a>
+<a name="built-with-rattler"></a>
 
+<!-- catalog:begin -->
 ## Built with Qedran
 
 This catalogue links claims to proofs and public checks for nine projects.
