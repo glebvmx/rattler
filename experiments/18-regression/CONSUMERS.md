@@ -20,7 +20,7 @@ update against the publisher's source and release separately.
 
 ## Recorded run
 
-The [tested driver](https://github.com/glebvmx/rattler/tree/50652c1d3a79a99937b92a1385098ba2b9c5fc8b/experiments/18-regression)
+The [tested driver](https://github.com/glebvmx/qedran/tree/50652c1d3a79a99937b92a1385098ba2b9c5fc8b/experiments/18-regression)
 ran on 31 December 2026 UTC in a fresh, disconnected Linux x86-64 guest
 with 6 vCPUs, 48 GiB of RAM, an 80 GiB root disk, Go 1.27.5 and Bazel 9.3.1.
 The input image was identical to attempt 4. Only the guest disk capacity
@@ -176,10 +176,10 @@ without needing private executables.
 
 | Attempt | Evidence | Outcome |
 |---|---|---|
-| 1 | [Checkout](https://github.com/glebvmx/rattler/tree/2fb34c0914155c6b0a4514b81f1b94e686847625), exploratory shell driver | All 12 source builds stopped before code generation. Ten stopped on a missing registry descriptor. In both LZ4 cases, exporting the module omitted the lock and test trees. |
-| 2 | [First Go driver](https://github.com/glebvmx/rattler/tree/ff270a23aa1afade4e2bba3f0b4a952a7a235583/experiments/18-regression) | The full Git trees and portable cache resolved the earlier input errors. Seven cases failed to copy the compiler from an external module under the sandbox's private `/tmp`. Stopped during the eighth case. |
+| 1 | [Checkout](https://github.com/glebvmx/qedran/tree/2fb34c0914155c6b0a4514b81f1b94e686847625), exploratory shell driver | All 12 source builds stopped before code generation. Ten stopped on a missing registry descriptor. In both LZ4 cases, exporting the module omitted the lock and test trees. |
+| 2 | [First Go driver](https://github.com/glebvmx/qedran/tree/ff270a23aa1afade4e2bba3f0b4a952a7a235583/experiments/18-regression) | The full Git trees and portable cache resolved the earlier input errors. Seven cases failed to copy the compiler from an external module under the sandbox's private `/tmp`. Stopped during the eighth case. |
 | 3 | Same Go driver, `TMPDIR=/work/tmp` | A generated code for all 36 source targets. Stopped during decode to replace the direct package checks with actual downstream clients and reject empty artifacts. No complete matrix result. |
-| 4 | [Client checks](https://github.com/glebvmx/rattler/tree/50652c1d3a79a99937b92a1385098ba2b9c5fc8b/experiments/18-regression), 16 GiB guest disk | Generated code for 72 source targets across both compilers and 11 client results. The disk filled during the standard library proof for A's LZ4 decoder. Migration could not start successfully. Stopped during RC2 decode. No execution or proof pass. |
+| 4 | [Client checks](https://github.com/glebvmx/qedran/tree/50652c1d3a79a99937b92a1385098ba2b9c5fc8b/experiments/18-regression), 16 GiB guest disk | Generated code for 72 source targets across both compilers and 11 client results. The disk filled during the standard library proof for A's LZ4 decoder. Migration could not start successfully. Stopped during RC2 decode. No execution or proof pass. |
 
 The first run used the 240-payload Rattle cache. Of 198 consumer registry
 entries, only `bazel_registry.json` was absent. Its pinned SHA-256 is

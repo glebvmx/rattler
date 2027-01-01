@@ -26,7 +26,7 @@ Keep consumer checkouts disposable. Record each check with its source commit, co
 
 ## Initial measurements
 
-For control A, see the [repeated consumer measurements and ELF comparison](experiments/12-bench/). The historical hosted tests below used [earlier consumer pins](https://github.com/glebvmx/rattler/blob/af889322e5b76e7bd7b7b318ce04e82b06a6377c/ci/baseline.go). The [current compatibility record](#compatibility) identifies the inputs for A.
+For control A, see the [repeated consumer measurements and ELF comparison](experiments/12-bench/). The historical hosted tests below used [earlier consumer pins](https://github.com/glebvmx/qedran/blob/af889322e5b76e7bd7b7b318ce04e82b06a6377c/ci/baseline.go). The [current compatibility record](#compatibility) identifies the inputs for A.
 
 The [first hosted run](https://github.com/glebvmx/rattle/actions/runs/52383975754) used revision `af889322e5b76e7bd7b7b318ce04e82b06a6377c` and the existing amd64 package. All four jobs passed. Times include checkout and dependency resolution on separate Ubuntu 24.04 runners. They are individual observations, unsuitable for measuring small compiler speed changes.
 

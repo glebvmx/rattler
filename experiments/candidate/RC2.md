@@ -11,7 +11,7 @@ the [frozen baseline](../../UPSTREAM.md).
 
 | Input or output | Identifier |
 |---|---|
-| Reviewed profile and recovery driver | [`ab71a98d394723b9b836b734167d8d29fb2e0fc4`](https://github.com/glebvmx/rattler/commit/ab71a98d394723b9b836b734167d8d29fb2e0fc4) |
+| Reviewed profile and recovery driver | [`ab71a98d394723b9b836b734167d8d29fb2e0fc4`](https://github.com/glebvmx/qedran/commit/ab71a98d394723b9b836b734167d8d29fb2e0fc4) |
 | Upstream commit | `3237c1496bb7566637d2bacf51c67d8c984d4e56` |
 | Staged Git tree | `0910be818f0d294300395cfba2a0c40d577af4f7` |
 | RC2 SHA-256, 111,904,288 bytes | `5aacba8b1d612a1d63e918c7bc3a2c0ed9b844bd33f535764a06f308b32da1aa` |
