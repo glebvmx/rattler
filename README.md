@@ -19,7 +19,7 @@ Each result depends on its specification, model and assumptions. **Full compiler
 
 ## When does a packet expire?
 
-[IP Prefix](https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12) models a single hop. If a packet has one hop left, forwarding it would exhaust its budget. The function returns `None` in that case.
+[IP Prefix](https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12) models a single hop. If a packet has one hop left, forwarding it would exhaust its budget. The function returns `None` in that case.
 
 ```text
 pub fn decrement(hops: u8) -> Option<u8>
@@ -30,7 +30,7 @@ pub fn decrement(hops: u8) -> Option<u8>
 ```
 
 With two hops left, `decrement(2)` returns `Some(1)`. Both zero and one give `None`.
-The `ensures` clause ties the result to the [AnTT specification](https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10).
+The `ensures` clause ties the result to the [AnTT specification](https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10).
 The contract covers the counter alone. It says nothing about route selection or packet delivery.
 
 <!-- catalog:begin -->
@@ -44,11 +44,11 @@ A seventh checks the same STP theorem in standalone AnTT and Lean 4.
 | Project | Domain | Verified properties | Status |
 | --- | --- | --- | --- |
 | [ARP](https://github.com/glebvmx/rattler-arp) | LAN | [Codec round trip](https://github.com/glebvmx/rattler-arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/proofs/Codec.antt) | Verified |
-| [IP Prefix](https://github.com/glebvmx/rattler-ip) | IPv4/IPv6 | [One fragment per byte](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/proofs/Unique.antt) | Verified |
+| [IP Prefix](https://github.com/glebvmx/ip-prefix) | IPv4/IPv6 | [One fragment per byte](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/proofs/Unique.antt) | Verified |
 | [STP](https://github.com/glebvmx/rattler-stp) | Ports | [Classic delay bound](https://github.com/glebvmx/rattler-stp/blob/f26580f99f8ba3ce3cca2ad1e11f0ebc706ab719/gate/proofs/Safety.antt) | Verified |
-| [STP in Lean 4 and AnTT](https://github.com/glebvmx/rattler-lean) | Static STP | Conditional convergence in [AnTT](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/antt/src/Proof.antt#L79) and [Lean 4](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/lean/STP/Proof.lean#L97) | Verified |
+| [STP in Lean 4 and AnTT](https://github.com/glebvmx/stp-lean) | Static STP | Conditional convergence in [AnTT](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/antt/src/Proof.antt#L79) and [Lean 4](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/lean/STP/Proof.lean#L97) | Verified |
 | [Switch](https://github.com/glebvmx/rattler-switch) | Bridge | [One copy per eligible port](https://github.com/glebvmx/rattler-switch/blob/38358e2b5da18d66b04d6acbf65b1c9848c04977/bridge/proofs/Pipeline.antt) | Verified |
-| [ACL Engine](https://github.com/glebvmx/rattle-acl-engine) | Policy | [Policy coverage](https://github.com/glebvmx/rattle-acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Coverage.antt) | Verified |
+| [ACL Engine](https://github.com/glebvmx/acl-engine) | Policy | [Policy coverage](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Coverage.antt) | Verified |
 | [LZ4](https://github.com/glebvmx/rattle-rnd) | Codec | [Strict block endings](https://github.com/glebvmx/rattle-rnd/blob/c7f364cad6d2a035d8598826878709864da002af/specs/Trace.antt) | Verified |
 
 **Verified** applies only to the linked property. See the
@@ -60,8 +60,8 @@ checked commits, tests and tools. No result establishes end-to-end correctness.
 - **ARP** replay from phase zero requires the model to credit [three probe actions](https://github.com/glebvmx/rattler-arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/proofs/Acd.antt)
   before activation. The first announcement must wait at least 2 seconds
   after the last probe.
-- **IP Prefix** reassembles [up to 8,192 fragments in any order](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Transit.antt)
-  after a successful split under the [documented restrictions](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/README.md).
+- **IP Prefix** reassembles [up to 8,192 fragments in any order](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Transit.antt)
+  after a successful split under the [documented restrictions](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/README.md).
   Each fragment must arrive once, unchanged.
 - **LZ4** strict mode requires [at least 5 final literals](https://github.com/glebvmx/rattle-rnd/blob/c7f364cad6d2a035d8598826878709864da002af/specs/Strict.antt)
   and a last match starting at least 12 bytes before the output ends.
