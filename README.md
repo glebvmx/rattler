@@ -1,4 +1,4 @@
-# Qedran ∎
+# QEDRAN ∎ — Quod Erat Demonstrandum.
 
 **A systems programming language with formal verification.**
 
@@ -9,8 +9,11 @@
 </p>
 
 Qedran is an independent research language derived from [Anthropic’s Rattle](UPSTREAM.md).
-It pairs Rust-like systems programming with contracts and proofs written in AnTT.
-The name comes from *quod erat demonstrandum* (QED). The project has no official affiliation with Anthropic.
+It combines Rust-like ownership and borrowing with dependent types.
+Write contracts in [AnTT](antt/README.md) and check proofs against the code they describe.
+The project has no official affiliation with Anthropic.
+
+[Quick start](#quick-start) · [Language guide](rattle/docs/GUIDE.md) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
 
 Earlier releases and research use the name **Rattler Lang**. The [migration plan](docs/MIGRATION.md#qedran-rename) preserves their original filenames, checksums and results.
 
