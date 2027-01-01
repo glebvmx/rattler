@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://glebvmx.github.io/rattler/</loc></url>
-  <url><loc>https://glebvmx.github.io/rattler/ru/</loc></url>
   <url><loc>https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/</loc></url>
-  <url><loc>https://glebvmx.github.io/rattler/ru/articles/what-is-rattler-lang/</loc></url>
   <url><loc>https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/</loc></url>
-  <url><loc>https://glebvmx.github.io/rattler/ru/articles/rattler-rattle-rust/</loc></url>
   <url><loc>https://glebvmx.github.io/rattler/articles/rattler-antt/</loc></url>
-  <url><loc>https://glebvmx.github.io/rattler/ru/articles/rattler-antt/</loc></url>
 </urlset>

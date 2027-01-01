@@ -248,3 +248,19 @@ settings and CI. The ported AnTT files are compiler proofs.
 These are [opt-in changes](../experiments/candidate/). A successful
 donor workflow cannot certify the combined tree. A change in a consumer
 benchmark cannot be attributed to one pass without further evidence.
+
+## Networking projects
+
+The following repositories describe proposed interfaces and acceptance cases. They have no verified protocol implementation or release. The historical catalogue above keeps the evidence for the revisions it surveyed.
+
+| Project | First boundary | Later integration |
+| --- | --- | --- |
+| [BGP-4](https://github.com/glebvmx/bgp) | Frame messages from a TCP stream | Validate updates before routing policy |
+| [OSPF](https://github.com/glebvmx/ospf) | Admit OSPFv2 Hello events | Check adjacency, SPF and OSPFv3 separately |
+| [BFD](https://github.com/glebvmx/bfd) | Validate single-hop control packets | Report liveness to routing clients |
+| [RIB](https://github.com/glebvmx/rib) | Select a winner for each exact prefix | Export a versioned forwarding snapshot |
+| [IS-IS](https://github.com/glebvmx/isis) | Decode point-to-point Hello fields | Validate reachability and topology |
+| [VRRPv3](https://github.com/glebvmx/vrrp) | Isolate advertisements by interface, family and VRID | Test failover under a controlled clock |
+| [DHCP](https://github.com/glebvmx/dhcp) | Parse DHCPv4 options | Model DHCPv6 and relay handling separately |
+
+The [NOS roadmap](https://github.com/glebvmx/rattler-nos/blob/main/ROADMAP.md) keeps these features outside the static router. Transit traffic through the router does not demonstrate protocol interoperability.
