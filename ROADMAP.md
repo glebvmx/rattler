@@ -71,8 +71,41 @@ Have an external reviewer start from a clean public checkout with no project cre
 
 **RATTLER-04.** The [offline checker](ci/docs/README.md) runs in Baseline inputs. It checks relative links, fragments, images, the badge, the original README blob and the former fork path. Run the external audit separately on reviewed URLs and investigate missing or inconclusive responses. Continue visual review for layout and unsupported Markdown.
 
+### Short-lived credentials for GitHub Actions
+
+**RATTLER-13.** Keep the current GitHub-hosted runners and read-only workflow permissions. Evaluate OpenID Connect (OIDC) with Vault HA for future jobs that need private inputs. Grant token issuance only to the approved job. Bind each Vault role to the intended audience, repository ID, trusted workflow and protected ref or environment. Keep public pull request checks independent of Vault.
+
+Before adoption, demonstrate a short-lived, least-privilege grant on an approved revision. Show that forks, untrusted refs, a different repository and expired credentials are rejected. Verify that audit records identify the run without exposing secrets in logs or artifacts. Document revocation and rollback to the current workflow. Evaluate an isolated runner for trusted workloads separately.
+
 ### Repository continuity
 
-The [standalone migration proposal](docs/MIGRATION.md) tracks repository identities and acceptance. The [draft task plan](docs/ctx/project.yaml) preserves the RATTLER identifiers. The original fork retains the RATTLE-FORK tasks in its own plan. Any migration requires a separate proposal covering attribution, commit IDs, review history, protected refs, CI, Pages, the preservation release and published Rattler assets. Review “Detaching a fork” in GitHub Docs before proposing a migration.
+The [standalone repository](docs/MIGRATION.md) keeps its GitHub identity during the Qedran rename. The [draft task plan](docs/ctx/project.yaml) preserves the RATTLER task IDs. The archived fork retains the RATTLE-FORK history and the original release assets.
+
+#### Public repository names
+
+**QEDRAN ∎ — Quod Erat Demonstrandum.**
+
+A systems programming language with formal verification.
+
+These are planned GitHub paths under `glebvmx`. Check the repository ID and the destination immediately before each rename. Keep the old path reserved for redirects.
+
+| Current repository | Planned name | Subject |
+| --- | --- | --- |
+| `rattler` | `qedran` | Systems programming language with formal verification |
+| `rattler-ip` | `ip-prefix` | IPv4 and IPv6 addresses and prefixes |
+| `rattler-arp` | `arp` | Ethernet address resolution |
+| `rattler-icmp` | `icmp` | ICMPv4 and ICMPv6 design |
+| `rattler-ndp` | `ndp` | IPv6 Neighbor Discovery design |
+| `rattler-tcp` | `tcp` | TCP segment and option design |
+| `rattler-udp` | `udp` | UDP datagram and checksum design |
+| `rattler-bgp` | `bgp-policy` | BGP routing policy research |
+| `rattler-stp` | `stp` | Spanning Tree Protocol elections |
+| `rattler-switch` | `l2-switch` | Ethernet switching and VLAN forwarding |
+| `rattler-lean` | `stp-lean` | STP proofs in Lean 4 and AnTT |
+| `rattler-nos` | `qedran-nos` | Experimental network operating system |
+
+Preserve Go import paths, Bazel module names and published archives. For example, the IP repository can move to `ip-prefix` while NOS keeps its dependency on `rattler_ip` version `0.6.5`. Verify the pinned archive digest and extraction path from a clean consumer.
+
+Give each repository an English description and relevant GitHub topics. State whether the work is a design, an experiment or an implementation. Link the README to its documentation and evidence. Keep historical names in release and research records.
 
 See [Contributing](CONTRIBUTING.md) for how to propose and verify one item.
