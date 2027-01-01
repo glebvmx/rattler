@@ -1,0 +1,155 @@
+{
+  "results": [
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/config:checked_test",
+          "ruleClass": "sh_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "sourceFile": {
+          "name": "//tests/config:checked.sh"
+        }
+      },
+      "configuration": {
+        "checksum": "null"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/lexical:lexical_test",
+          "ruleClass": "_run_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/lexical:lexical",
+          "ruleClass": "_binary"
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "sourceFile": {
+          "name": "//tests/language/lexical:src/main.rt"
+        }
+      },
+      "configuration": {
+        "checksum": "null"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/lexical:lexical.baseline_test",
+          "ruleClass": "_run_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/lexical:lexical.baseline",
+          "ruleClass": "_binary"
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/lexical:lexical_interpreter_test",
+          "ruleClass": "interpreter_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/patterns:patterns_test",
+          "ruleClass": "_run_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/patterns:patterns",
+          "ruleClass": "_binary"
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "sourceFile": {
+          "name": "//tests/language/patterns:src/main.rt"
+        }
+      },
+      "configuration": {
+        "checksum": "null"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/patterns:patterns.baseline_test",
+          "ruleClass": "_run_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/patterns:patterns.baseline",
+          "ruleClass": "_binary"
+        }
+      },
+      "configuration": {
+        "checksum": "0714b40686092781647de72e25fcf7f228cbbc1e8f6e5d3a455f1747dddcac23"
+      }
+    },
+    {
+      "target": {
+        "rule": {
+          "name": "//tests/language/patterns:patterns_interpreter_test",
+          "ruleClass": "interpreter_test"
+        }
+      },
+      "configuration": {
+        "checksum": "870fbbda4c91d4a833d8adc255989b88f389dda1e6257b97aef34f42c7d12f5e"
+      }
+    }
+  ]
+}
