@@ -545,3 +545,82 @@ exited 1.
 No extracted programs, loader or `ldd` ran. Matching version names
 leaves individual symbol exports, relocation, runtime library selection,
 plugin loading and execution untested.
+
+## Versioned ELF symbols
+
+On 1 January 2027 UTC the second host checked individual dynamic
+symbols in the same 387 paths. **Every versioned import had a candidate
+export with the requested library name, version and symbol name.**
+For example, changing the requested version of `free` to another label
+that exists in the same library broke the match.
+
+| Observation | Count |
+| --- | ---: |
+| Paths with versioned imports | 385 |
+| Global imports | 35,355 |
+| Weak imports | 397 |
+| Distinct requested triples across 50 providers | 4,733 |
+| Eligible versioned definitions across the 82 candidates | 27,081 |
+| Unmatched imports, global or weak | 0 |
+
+The [summary](elf-symbols.tsv) lists the requested library, global
+count and weak count, tab-separated without a header. Each import
+counts once per dynamic symbol table entry. The comparison reports
+missing weak imports separately through their binding field. A missing
+weak import alone need not prevent a program from loading.
+
+### Repeat the symbol check
+
+Use the trusted, stable, unmounted [extraction](#repeat-the-extraction)
+and its verified `packages.files` manifest. Set `PACKAGES`, `MANIFEST`
+and `REVIEW` to absolute paths for that tree, manifest and reviewed
+checkout. Work in a new private directory outside all three. Use
+an unprivileged offline shell on Linux with Bash, Go 1.27.5, GNU
+readelf 2.44, mawk, GNU coreutils and cmp. The host used
+`unshare -Un --map-current-user` for the checks.
+
+The [Go reader](elf-symbols.go) verifies the manifest and both input
+tables by digest, then checks the bytes of each selected file before
+parsing them with `debug/elf`. It reuses the pinned paths and provider
+names without walking the dependency graph again. Run the
+[readelf cross-check](elf-symbols-readelf.sh) only after those checks
+succeed, with the same unchanged inputs. It pairs each import's
+numeric version index with the provider in that object's needs table.
+
+```bash
+set -euo pipefail
+umask 077
+export LC_ALL=C GOENV=off GOFLAGS= GOWORK=off GOPROXY=off GOTOOLCHAIN=local
+INPUTS="$REVIEW/docs/inputs"
+go run "$INPUTS/elf-symbols.go" "$PACKAGES" "$MANIFEST" "$INPUTS" |
+    sort > go.tsv
+bash "$INPUTS/elf-symbols-readelf.sh" "$PACKAGES" > readelf.tsv
+cmp go.tsv readelf.tsv
+echo '0a90084e8262337260af71f2831642c880a42e6eb790f005cd79de09df7b118a  go.tsv' |
+    sha256sum --strict -c -
+mawk -f "$INPUTS/elf-symbols.awk" go.tsv | sort > elf-symbols.tsv
+cmp "$INPUTS/elf-symbols.tsv" elf-symbols.tsv
+```
+
+Both readers produced identical sorted files of 62,833 rows. Each row
+contains kind (`D` definition or `I` import), path, provider, version,
+symbol, numeric binding and visibility. The [matcher](elf-symbols.awk)
+reads definitions first. Imports must be undefined and versioned.
+Definitions must have global, weak or GNU unique binding and default
+or protected visibility. The check excludes absolute version labels.
+It accepts a non-default version for an explicit version request.
+
+Three controls changed separate copies of `go.tsv`. Running the matcher
+on each copy returned 1 and wrote the unmatched imports to stderr.
+
+| Change | Unmatched rows |
+| --- | ---: |
+| Remove the `libc.so.6` definition of `__cxa_finalize` at `GLIBC_2.2.5` | 368 weak |
+| Change only the `free` import in `/usr/bin/[` from `GLIBC_2.2.5` to `GLIBC_2.34` | 1 global |
+| Change only that import's provider from `libc.so.6` to `libffi.so.8` | 1 global |
+
+This static inventory leaves unversioned imports, type and ABI
+compatibility, relocation, library search order, plugins and execution
+open. No extracted program, loader or `ldd` ran. A maintainer performed
+the check on the second host. Independent reproduction by an external
+reviewer remains open.
