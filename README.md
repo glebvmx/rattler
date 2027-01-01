@@ -57,7 +57,7 @@ A seventh checks the same STP theorem in standalone AnTT and Lean 4.
 | [LZ4](https://github.com/glebvmx/rattle-rnd) | Codec | [Strict block endings](https://github.com/glebvmx/rattle-rnd/blob/c7f364cad6d2a035d8598826878709864da002af/specs/Trace.antt) | Verified |
 
 **Verified** applies only to the linked property. See the
-[full catalogue](docs/ECOSYSTEM.md#built-with-rattler) for assumptions,
+[full catalogue](docs/ECOSYSTEM.md#built-with-qedran) for assumptions,
 checked commits, tests and tools. No result establishes end-to-end correctness.
 
 ### Verification highlights
@@ -125,7 +125,8 @@ Add the checkout's `bin` directory to your `PATH` to run `qedran`.
 Update scripts that invoke the retired `rattler` command to use `qedran`.
 The compatibility symlink `rattle` points to `qedran`. Both run the same
 `rattle/build/rattle` executable, whose built-in help still says `rattle`.
-Preserve both relative links when copying the checkout.
+Preserve both relative links when copying the checkout. The
+[proposed help change](experiments/18-regression/#qedran-usage) remains experimental.
 
 ## FAQ
 
@@ -178,7 +179,7 @@ The [reference run](ci/stand/README.md#attesting-the-frozen-inputs) recorded 4,0
 
 ## Ecosystem
 
-The [project catalogue](docs/ECOSYSTEM.md#built-with-rattler) follows current evidence. The baseline keeps separate manifests for [LZ4](ci/stand/lz4.sha256) and [ACL](ci/stand/acl.sha256).
+The [project catalogue](docs/ECOSYSTEM.md#built-with-qedran) follows current evidence. The baseline keeps separate manifests for [LZ4](ci/stand/lz4.sha256) and [ACL](ci/stand/acl.sha256).
 
 [Rattle on Legs](https://rattle.onle.gs/m/rattle_lz4_block/) lists the LZ4 module `rattle_lz4_block`. Check the [catalogue and release versions](docs/ECOSYSTEM.md#package-discovery) before selecting a dependency.
 

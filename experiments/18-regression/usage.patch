@@ -1,0 +1,9 @@
+diff --git a/rattle/compiler/cli/src/arguments.rt b/rattle/compiler/cli/src/arguments.rt
+--- a/rattle/compiler/cli/src/arguments.rt
++++ b/rattle/compiler/cli/src/arguments.rt
+@@ -10,4 +10,4 @@
+ pub const USAGE: &str = "\
+-usage: rattle STEP --crate-name NAME --output FILE [OPTION]... INPUT...
++usage: qedran STEP --crate-name NAME --output FILE [OPTION]... INPUT...
+
+ steps:
