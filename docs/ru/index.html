@@ -26,7 +26,11 @@
 <main>
 <nav><a href="https://glebvmx.github.io/ru/">Глеб Орлиогло</a><a lang="en" hreflang="en" href="/rattler/">English</a></nav>
 <header class="identity">
-<picture><source media="(prefers-color-scheme: dark)" srcset="/rattler/brand/qedran/svg/horizontal-dark.svg"><img src="/rattler/brand/qedran/svg/horizontal-light.svg" alt="QEDRAN — Quod Erat Demonstrandum." width="400" height="128"></picture>
+<picture>
+<source media="(max-width: 355px) and (prefers-color-scheme: dark)" srcset="/rattler/brand/qedran/svg/vertical-dark.svg">
+<source media="(max-width: 355px)" srcset="/rattler/brand/qedran/svg/vertical-light.svg">
+<source media="(prefers-color-scheme: dark)" srcset="/rattler/brand/qedran/svg/horizontal-dark.svg">
+<img src="/rattler/brand/qedran/svg/horizontal-light.svg" alt="QEDRAN — Quod Erat Demonstrandum." width="400" height="128"></picture>
 <h1 lang="en">Designed for AI. <strong>Verified by mathematics.</strong></h1>
 </header>
 <article><p>Qedran — исследовательский язык системного программирования для работы с ИИ-агентами. Агент предлагает код и контракт. AnTT проверяет доказательство конкретного свойства при заданных допущениях. <strong>Корректность всего компилятора остаётся открытым вопросом.</strong></p>

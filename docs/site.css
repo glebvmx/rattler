@@ -28,3 +28,4 @@ footer{border-top:1px solid var(--rule);border-bottom:none;color:var(--soft);mar
 .identity h1{line-height:1.1;letter-spacing:-.04em;font-size:clamp(1.5rem,7.4vw,3.45rem)}
 .identity h1 strong{display:block;font-weight:inherit}
 @media(max-width:560px){.identity h1{font-size:clamp(1.35rem,7.2vw,2.4rem)}}
+@media(max-width:355px){.identity img{width:min(208px,100%);margin:0 auto 1.5rem}}

@@ -200,7 +200,7 @@ func parse(data string) document {
 			}
 			for _, m := range attr.FindAllStringSubmatch(element, -1) {
 				key := strings.ToLower(m[1])
-				if key != "src" && key != "href" {
+				if key != "src" && key != "href" && key != "srcset" {
 					continue
 				}
 				target := html.UnescapeString(m[2][1 : len(m[2])-1])
@@ -367,7 +367,7 @@ func frozen(name string) bool {
 
 // Pages publishes docs/ under /rattler/. Check the site's quoted, root-relative
 // references against tracked files, including directory index pages.
-var pageRef = regexp.MustCompile(`(?i)\b(?:href|src)\s*=\s*["']([^"']*)["']`)
+var pageRef = regexp.MustCompile(`(?i)\b(?:href|src|srcset)\s*=\s*["']([^"']*)["']`)
 
 func (t tree) checkPage(data string) error {
 	for _, match := range pageRef.FindAllStringSubmatch(data, -1) {
