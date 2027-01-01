@@ -221,7 +221,7 @@ tasks:
     description: >-
       Rename the existing language repository to glebvmx/qedran only after
       QEDRAN-01. Update the plan source and repository references together
-      after verifying the same ID. Leave glebvmx/rattle and published artifacts intact.
+      after verifying the same ID. Leave the archived fork (ID 1515572435) and published artifacts intact.
     milestone: RATTLER-MIGRATION
     priority: 0
     depends_on: [QEDRAN-01]
