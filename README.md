@@ -1,12 +1,18 @@
-# Rattler Lang
+# Qedran ∎
+
+**A systems programming language with formal verification.**
 
 <p align="center">
-  <img src="docs/brand/rattler.png" width="132" height="132" alt="Rattler, a coiled rattlesnake with a gold end-of-proof square on its tail">
+  <img src="docs/brand/rattler.png" width="132" height="132" alt="A coiled rattlesnake with a gold end-of-proof square on its tail">
   <br>
   <a href="https://github.com/glebvmx/rattler/actions/workflows/baseline.yml?query=branch%3Amain"><img src="https://github.com/glebvmx/rattler/actions/workflows/baseline.yml/badge.svg?branch=main&amp;event=push" alt="Baseline CI on main"></a>
 </p>
 
-**Rattler Lang** is an independently maintained research fork of [Anthropic’s Rattle](UPSTREAM.md), a Rust-like, dependently typed programming language for systems programming. Rattler focuses on compiler correctness, formal verification, performance and backward compatibility.
+Qedran is an independent research language derived from [Anthropic’s Rattle](UPSTREAM.md).
+It pairs Rust-like systems programming with contracts and proofs written in AnTT.
+The name comes from *quod erat demonstrandum* (QED). The project has no official affiliation with Anthropic.
+
+Earlier releases and research use the name **Rattler Lang**. The [migration plan](docs/MIGRATION.md#qedran-rename) preserves their original filenames, checksums and results.
 
 [Historical pull requests](https://github.com/glebvmx/rattle/pulls) and the original releases remain in the [archive](UPSTREAM.md). Open new contributions here.
 
@@ -27,7 +33,7 @@ pub fn max(x: u8, y: u8) -> u8
 For `max(3, 7)`, the result is `7`. The [proof](rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22) checks both branches against the [specification](rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9) for every pair of bytes, including equal inputs.
 
 <!-- catalog:begin -->
-## Built with Rattler
+## Projects and verified properties
 
 Rattle contracts and AnTT proofs specify which packets a switch may send
 and which blocks a decoder may accept. Six projects below report verified
@@ -105,23 +111,27 @@ This checks eight files against the manifest in the checkout. For an independent
 To build a compiler from source, read the [requirements and limitations](BUILD.md#building-outside-the-project) and the [upstream bootstrap instructions](rattle/README.md#building-from-source). Once `rattle/build/rattle` exists, try either command from the repository root.
 
 ```sh
-./bin/rattler --help
+./bin/qedran --help
 ./bin/rattle --help
 ```
 
-`rattler` is the primary command in the fork checkout. Add the checkout's `bin` directory to your `PATH` to run it by name. The compatibility symlink `rattle` points to `rattler`. Both run the same `rattle/build/rattle` executable, whose built-in help still says `rattle`. Preserve both relative links when copying the checkout.
+Add the checkout's `bin` directory to your `PATH` to run `qedran`.
+Update scripts that invoke the retired `rattler` command to use `qedran`.
+The compatibility symlink `rattle` points to `qedran`. Both run the same
+`rattle/build/rattle` executable, whose built-in help still says `rattle`.
+Preserve both relative links when copying the checkout.
 
 ## FAQ
 
-### What is Rattler Lang?
+### What can I do with Qedran?
 
-Rattler Lang is a research fork of Rattle for systems programmers who want to specify and prove how their code behaves. Explore [parallel operations on slices](rattle/examples/chunks/) or follow a [small expression compiler](rattle/examples/exprc/) from its input to an x86 Linux executable.
+Specify how your code should behave and prove that it meets those contracts. Explore [parallel operations on slices](rattle/examples/chunks/) or follow a [small expression compiler](rattle/examples/exprc/) from its input to an x86 Linux executable.
 
-### How is Rattler related to Anthropic’s Rattle?
+### How is Qedran related to Anthropic’s Rattle?
 
 Anthropic developed Rattle and released its compiler, standard library and proof tools. This fork preserves that [source snapshot](UPSTREAM.md) and maintains its own recovery procedures, compatibility checks and [experiments](experiments/). The baseline still uses the original language and compiler.
 
-### How does Rattler differ from Rust?
+### How does Qedran differ from Rust?
 
 Rattle shares Rust’s ownership and borrowing syntax. In plain Rattle, a verified array access such as `a[i]` requires a proof that the index is in bounds. The compiler also supports a [Rust dialect](rattle/tests/dialect/README.md) with different rules for operations such as indexing and arithmetic.
 
@@ -129,11 +139,11 @@ Rattle shares Rust’s ownership and borrowing syntax. In plain Rattle, a verifi
 
 [AnTT](antt/README.md) is the proof assistant used for Rattle contracts and proofs. A `requires` clause states what a verified caller must establish. An `ensures` clause describes what holds when the function returns. The [guide to contracts](rattle/docs/GUIDE.md#contracts) explains how these clauses refer to program values.
 
-### Is Rattler Lang related to Conda’s Rattler?
+### Why do older links mention Rattler?
 
-No. [Conda’s Rattler](https://github.com/conda/rattler) provides Rust libraries for managing Conda packages. The Rattler Lang repository contains a programming language toolchain and its verification research.
+Rattler Lang was the previous name of Qedran. [Conda’s Rattler](https://github.com/conda/rattler) is an unrelated package management project.
 
-### How do I build the Rattler compiler?
+### How do I build the Qedran compiler?
 
 Check the [Linux x86-64 requirements](BUILD.md#building-outside-the-project). For v0.1.0, [restore the release](#quick-start) and follow the bootstrap instructions in `src/rattle/README.md`. For the preserved baseline, follow the [source bootstrap procedure](rattle/README.md#building-from-source) in a full clone. Use an isolated environment for either build.
 

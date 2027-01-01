@@ -25,10 +25,10 @@ func commands(t *testing.T, binary string) []string {
 		t.Fatal(err)
 	}
 	var paths []string
-	for _, name := range []string{"rattler", "rattle"} {
+	for _, name := range []string{"qedran", "rattle"} {
 		want := "../rattle/build/rattle"
 		if name == "rattle" {
-			want = "rattler"
+			want = "qedran"
 		}
 		to, err := os.Readlink(filepath.Join("../../bin", name))
 		if err != nil || to != want {
@@ -62,7 +62,7 @@ func TestCommandCompatibility(t *testing.T) {
 			if original == (output{}) {
 				original = got
 			} else if got != original {
-				t.Fatalf("%s %s: CLI output differs from Control A rattler", c.name, path)
+				t.Fatalf("%s %s: CLI output differs from Control A via qedran", c.name, path)
 			}
 			t.Log(c.name, filepath.Base(path), "help, diagnostics and exit codes OK")
 		}
