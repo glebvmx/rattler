@@ -63,7 +63,7 @@ only when it belongs to the new ID, restore it to the original ID and
 verify the original rules, refs, CI and Pages. Never delete either copy
 to recover a name. Resolve an unavailable name with GitHub Support.
 
-The [standalone project plan](ctx/standalone.yaml) is prepared for the
+The [standalone project plan](ctx/project.yaml) is prepared for the
 new identity. Activation requires a verified GitHub-backed namespace and
 peer assignment. Preserve the old board's history. Importing a plan
 does not establish completion, authorize a compiler build or confer

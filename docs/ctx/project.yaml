@@ -1,191 +1,63 @@
 schema_version: 1
-namespace: rattle-fork
+namespace: rattler
 source:
   project: glebvmx/rattler
   path: docs/ctx/project.yaml
 milestones:
-  - id: RATTLE-BASELINE
-    title: Independent Rattle baseline
+  - id: RATTLER-MIGRATION
+    title: Repository continuity
     position: 1
-    goal: >-
-      Preserve the public Anthropic release, recover it without upstream access,
-      and measure the reproducibility and verification coverage of the original toolchain.
-      Track work and acceptance in CTX. Keep development, pull requests, CI and releases on GitHub.
-  - id: RATTLER-NEXT
-    title: Independent verification and development
+    goal: Preserve Git history, attribution, reviews and immutable releases across the move.
+  - id: RATTLER-CI
+    title: Continuous integration
     position: 2
-    goal: >-
-      Make the evidence independently reproducible and prepare a narrowly tested
-      compiler improvement without changing the preserved baseline.
+    goal: Verify exact revisions on GitHub and require independent review.
+  - id: RATTLER-BASELINE
+    title: Historical evidence
+    position: 3
+    goal: Reconcile prior results by reference without rebuilding released versions.
+  - id: RATTLER-VERIFICATION
+    title: Independent public verification
+    position: 4
+    goal: Document the boundaries of external reproduction without private inputs.
+  - id: RATTLER-COMPILER
+    title: Future development
+    position: 5
+    goal: Evaluate one authorized proposal at a time. Keep the original snapshot frozen.
 tasks:
-  - id: RATTLE-FORK-01
-    title: Confirm the GitHub source and review assignment
+  - id: RATTLER-MOVE
+    title: Confirm the independent GitHub repository
     description: >-
-      Bind glebvmx/rattler (1515572435) to the existing CTX project.
-      Preserve its fork relationship to anthropics/rattle (1500835946).
-    milestone: RATTLE-BASELINE
+      Follow docs/MIGRATION.md. Keep archived evidence under repository ID 1515572435.
+    milestone: RATTLER-MIGRATION
     priority: 0
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
-      - The owner, repository ID, public visibility, parent and HTTPS origin match the expected fork.
-      - The initial baseline milestone retains all twelve tasks with matching dependencies and source revision.
-      - The checkout confirms peer review for github.com/glebvmx/rattler#1515572435 before any repository writes.
-  - id: RATTLE-FORK-02
-    title: Inventory the upstream snapshot and licenses
+      - Verify the new ID, HTTPS origin, standalone status and the snapshot of transferred refs.
+      - Check archived reviews, both releases, asset digests, protected refs and the live site.
+      - Confirm namespace rattler and independent peer review for the new GitHub identity.
+  - id: RATTLER-GATES
+    title: Verify the protected integration path
     description: >-
-      Inspect https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56
-      with tree 9493ee9075eac51400db09d3dbdb5c37357a0a0f.
-    milestone: RATTLE-BASELINE
-    priority: 1
+      Use ci/public.sh and GitHub Actions. Preserve the scope of the three stand attestations.
+    milestone: RATTLER-CI
+    priority: 0
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
-      - Compare every upstream head, tag, commit and author. Record submodules, Git LFS pointers and external inputs.
-      - Verify Rattle, AnTT, x86-model, libraries, bootstrap, examples, proofs and skills against the baseline tree.
-      - Preserve LICENSE, NOTICE and nested attribution. Record distribution conditions for third-party inputs.
-  - id: RATTLE-FORK-03
-    title: Publish and recover the original source snapshot
-    description: >-
-      Create immutable release upstream-2026-12-17-3237c1496 at the original upstream commit.
-      Reuse the verified source bundle and keep an independent copy of the recovery files.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-02, RATTLE-FORK-04]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Verify the protected tag target and immutable release. Record the tag object and peeled commit separately.
-      - Verify bundle SHA-256 876f402403dff73887087d40722ac24d5296bfe41920ddf827f811916625515f and all external object hashes.
-      - Restore the distributed bundle to an empty offline destination. Compare refs, tree and manifests and run git fsck --full --strict.
-  - id: RATTLE-FORK-04
-    title: Protect the upstream, stable and integration branches
-    description: >-
-      Initialize upstream/main, main and develop at 3237c1496bb7566637d2bacf51c67d8c984d4e56.
-      Route changes through topic branches and reviewed pull requests.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-01]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Forbid updates to upstream/main, moving or deleting the baseline tag and force pushes or deletion on protected branches.
-      - Require reviewed pull requests and successful checks for main and develop before the first merge. Invalidate approval when the head changes.
-      - Confirm rules against the intended repository and refs by reading them back.
-  - id: RATTLE-FORK-05
-    title: Archive the original compiler and build dependencies
-    description: >-
-      Keep the historical package as recovery evidence only. Use retained control A
-      for maintainer checks. Distribute fork sources without compiler binaries.
-      Pin Rust nightly-2026-08-15, the musl target, Bazel 9.3.1, Bazelisk, Cargo crates,
-      Bazel modules, native tools, OS packages and the model toolchain.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-02]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Recover the original amd64 package without rebuilding. Verify SHA-256 172a04715f6b81da1eb25130a6d928dc976da7d3830767499f71b110fd500505.
-      - Verify the extracted executable SHA-256 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0.
-      - Check the dependency archive against a versioned inventory of origins, licenses and hashes. Identify any input missing for offline use.
-  - id: RATTLE-FORK-06
-    title: Compare two independent bootstrap runs
-    description: >-
-      Use two sequential, isolated, clean Linux x86-64 environments with AVX2.
-      Both runs are complete on one host. Keep B for comparison only.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-05, RATTLE-FORK-07]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Count every bootstrap start including interrupted runs against the two-run limit. Reconcile uncertain results before any further start.
-      - Start without a supplied compiler. Require byte-identical O3 stages 4 and 5 within each run. Run the second bootstrap without network or cached build results.
-      - Compare both runs and the shipped executable. Report bit reproducibility only on equality and independently review every discrepancy before acceptance.
-  - id: RATTLE-FORK-07
-    title: Require isolated upstream verification evidence in GitHub Actions
-    description: >-
-      Use Go for new automation, preserve upstream tooling and keep jobs processing
-      untrusted changes isolated from credentials, trusted caches and privileged runners.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-04, RATTLE-FORK-05]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Test the pinned compiler, AnTT, standard library, logic and examples. Run compiler:proved and compiler:verdicts separately.
-      - Record exact head, job URLs and results, input hashes and provenance. Require successful checks on the merged result.
-      - Reuse verified inputs. No release rebuild, automatic bootstrap retry or extra bootstrap during benchmarks.
-  - id: RATTLE-FORK-08
-    title: Recheck proofs and document the trusted computing base
-    description: >-
-      Recheck backend verdicts using KERNEL=both. Document the original trust assumptions
-      of the frontend, MIR, AnTT, caches, foreign code, build system and machine model.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-07]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Record positive control results and reject invalid terms, false statements and broken postconditions for the expected verification reason.
-      - Treat timeouts, missing inputs, skipped proofs and crashes as failures to verify.
-      - Compare assumptions, axioms and proof coverage. Require independent justification for any change and block verification bypasses.
-  - id: RATTLE-FORK-09
-    title: Run LZ4 and ACL consumer regressions
-    description: >-
-      Use control A and read-only snapshots of glebvmx/rattle-rnd at cf87893c62ecd02e38afd547baee3639db9272f0
-      and glebvmx/rattle-acl-engine at c013d7827a6eb3a6ec6624c62dda8d66d32caed7.
-      Keep the historical package checks at d42e896630e33e1801a043cf2a2ee8f8ef0e593e
-      and c68d82d55426a178ed811b88ac725fb0710b5180 separate.
-    milestone: RATTLE-BASELINE
-    priority: 1
-    depends_on: [RATTLE-FORK-07]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Check strict and permissive LZ4, output window reuse, boundary cases, differential tests and existing proofs.
-      - Verify ACL classification, policy preservation, counterexamples, equivalence and the expected UNKNOWN result on budget exhaustion.
-      - Confirm the tested compiler identity and leave consumer repositories and production dependencies unchanged.
-  - id: RATTLE-FORK-10
-    title: Record baseline performance
-    description: >-
-      Measure compiler, proof checking and consumer workloads under controlled conditions.
-      Derive bootstrap metrics from the two authorized runs.
-    milestone: RATTLE-BASELINE
-    priority: 2
-    depends_on: [RATTLE-FORK-06, RATTLE-FORK-09]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Record CPU, compiler, input hashes, warmup, elapsed time, peak memory and binary size.
-      - Publish samples, medians and dispersion for LZ4 and ACL workloads with reproducible commands.
-  - id: RATTLE-FORK-11
-    title: Review competing toolchains and registry designs
-    description: >-
-      Examine openrattleorg/rattle, rattlelang/rattle, guizo-lang/guizo, chigwell/rattlex,
-      papaonlegs/rattle and papaonlegs/rattle-registry at pinned revisions.
-    milestone: RATTLE-BASELINE
-    priority: 2
-    depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Compare compiler architecture, AnTT, soundness assumptions, trusted components, compatibility, maintenance, CI and licensing.
-      - Record candidate changes in CTX with their origin, expected benefit, cost, risk and acceptance tests. Keep all third-party changes out of the baseline.
-  - id: RATTLE-FORK-12
-    title: Document the independent fork and verify acceptance
-    description: >-
-      Publish README, UPSTREAM, BUILD, VERIFICATION, SECURITY, ROADMAP and RECOVERY.
-      Preserve the original compiler behavior and explain the limits of all verification claims.
-    milestone: RATTLE-BASELINE
-    priority: 2
-    depends_on: [RATTLE-FORK-03, RATTLE-FORK-08, RATTLE-FORK-10, RATTLE-FORK-11]
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
-    acceptance:
-      - Document provenance and independence, upstream warnings, licenses, recovery procedure and limitations without private infrastructure data.
-      - Verify every pull request, target branch, resulting commit, required CI and independent review of the exact head.
-      - Require evidence of offline recovery, bootstrap, proof checking, regressions and independent review. Leave incomplete items open in CTX.
-
+      - Verify one run per PR update and separate checks for each protected push.
+      - Reject missing evidence, incomplete jobs, incorrect revisions and revoked results.
+      - Check that a manual diagnostic cannot satisfy the protected status.
   - id: RATTLER-01
     title: Cross-machine reproducible bootstrap
     description: >-
       Compare cold builds of a future authorized candidate with changed build inputs on separate machines.
       Do not rebuild the preserved version or replace the original control artifacts.
-    milestone: RATTLER-NEXT
+    milestone: RATTLER-COMPILER
     priority: 1
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
       - Identify the changed build inputs and record both hosts, exact inputs, toolchains, paths and resource settings.
       - Compare optimized stages within each run and Rattle and AnTT bytes across hosts.
@@ -194,10 +66,10 @@ tasks:
     title: Public independent verification
     description: >-
       Prepare a public verification procedure and document any remaining private inputs.
-    milestone: RATTLER-NEXT
+    milestone: RATTLER-VERIFICATION
     priority: 1
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
       - Publish a license-reviewed dependency manifest, checksums, consumer lockfiles and cache preparation steps.
       - Explain how to verify pins independently and obtain inputs that cannot be redistributed.
@@ -207,10 +79,10 @@ tasks:
     title: First compiler fix with a minimal reproducer
     description: >-
       Select a confirmed defect and isolate a candidate fix outside the frozen paths.
-    milestone: RATTLER-NEXT
+    milestone: RATTLER-COMPILER
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
       - Supply a minimal Rattle reproducer, the failing baseline and the passing candidate.
       - Check a nearby negative case, proof obligations, CLI, ABI and both pinned consumers.
@@ -219,11 +91,99 @@ tasks:
     title: Automated link and documentation checks in CI
     description: >-
       Check links, anchors, images, the badge, current repository references and the original README.
-    milestone: RATTLER-NEXT
+    milestone: RATTLER-CI
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1515572435"]
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
       - Test broken anchors, missing assets, stale paths and legitimate historical references.
       - Compare the embedded upstream README with the pinned Git blob.
       - Report external service failures separately and preserve the existing required checks.
+  - id: RATTLER-05
+    title: Reconcile the published source release
+    description: >-
+      Historical work completed on the fork. Retain the original review and evidence links. Do not repeat the experiment.
+    milestone: RATTLER-BASELINE
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Verify the v0.1.0 digest and restored tree recorded in ROADMAP.md and release/README.md.
+      - Record the original revision and verification limits without granting a new build authorization.
+  - id: RATTLER-06
+    title: Reconcile the command names
+    description: >-
+      Historical work completed on the fork. Retain the original review and evidence links. Do not repeat the experiment.
+    milestone: RATTLER-BASELINE
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Confirm bin/rattler and the relative bin/rattle alias against ci/commands_test.go.
+      - Record the original revision and verification limits without granting a new build authorization.
+  - id: RATTLER-07
+    title: Reconcile compiler regressions
+    description: >-
+      Historical work completed on the fork. Retain the original review and evidence links. Do not repeat the experiment.
+    milestone: RATTLER-BASELINE
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Trace diagnostics, failure controls and interpreted results to experiments/18-regression/README.md.
+      - Record the original revision and verification limits without granting a new build authorization.
+  - id: RATTLER-08
+    title: Reconcile compatibility evidence
+    description: >-
+      Historical work completed on the fork. Retain the original review and evidence links. Do not repeat the experiment.
+    milestone: RATTLER-BASELINE
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Trace the native ABI examples and both compiler profiles to experiments/18-regression/CONSUMERS.md.
+      - Record the original revision and verification limits without granting a new build authorization.
+  - id: RATTLER-09
+    title: Selective Bazel tests
+    description: >-
+      Proposal only. Follow ROADMAP.md and preserve the frozen baseline.
+    milestone: RATTLER-COMPILER
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Compare selected targets and dependencies with executed tests. Report analysis separately.
+      - Review the exact revision and link the evidence for the authorized scope.
+  - id: RATTLER-10
+    title: Incremental performance
+    description: >-
+      Proposal only. Follow ROADMAP.md and preserve the frozen baseline.
+    milestone: RATTLER-COMPILER
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Investigate the recorded paired slowdown with alternating order, controlled inputs and fresh controls.
+      - Review the exact revision and link the evidence for the authorized scope.
+  - id: RATTLER-11
+    title: Proof coverage
+    description: >-
+      Proposal only. Follow ROADMAP.md and preserve the frozen baseline.
+    milestone: RATTLER-COMPILER
+    priority: 2
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Trace the seven library dependencies before proposing new theorems. Record unchecked claims.
+      - Review the exact revision and link the evidence for the authorized scope.
+  - id: RATTLER-12
+    title: Further ports
+    description: >-
+      Proposal only. Follow ROADMAP.md and preserve the frozen baseline.
+    milestone: RATTLER-COMPILER
+    priority: 3
+    depends_on: []
+    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    acceptance:
+      - Record provenance, license, compatibility, negative controls and changes to trust assumptions per candidate.
+      - Review the exact revision and link the evidence for the authorized scope.

@@ -145,7 +145,7 @@ func TestReviewDiff(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var e event
-			e.Repository.ID = 1515572435
+			e.Repository.ID = 1520372976
 			e.PR.Base.SHA, e.PR.Head.SHA, e.PR.Body = tc.base, tc.head, tc.body
 			payload, err := json.Marshal(e)
 			if err != nil {

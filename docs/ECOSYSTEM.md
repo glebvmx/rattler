@@ -4,7 +4,7 @@
 ## Built with Rattler
 
 This catalogue links claims to proofs and public checks for nine projects.
-The [inventory](../ci/catalog/projects.tsv) records 17 repositories from
+The [inventory](../ci/catalog/projects.tsv) records 18 repositories from
 the 30 December 2026 survey and subsequent updates, including Rattler
 itself. Each entry retains the revision used for its evidence. The
 [account-wide check](../ci/catalog/README.md#refresh-against-github)

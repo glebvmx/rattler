@@ -127,7 +127,7 @@ func allConfirmed(rows []status, required map[string]string) (bool, error) {
 // Require the canonical path and immutable numeric ID together.
 func forkRepository() string {
 	name := os.Getenv("GITHUB_REPOSITORY")
-	if os.Getenv("GITHUB_REPOSITORY_ID") != "1515572435" || name != "glebvmx/rattler" {
+	if os.Getenv("GITHUB_REPOSITORY_ID") != "1520372976" || name != "glebvmx/rattler" {
 		return ""
 	}
 	return name
@@ -141,9 +141,9 @@ func bundleURL() (string, error) {
 		if os.Getenv("GITHUB_ACTIONS") != "" || os.Getenv("GITHUB_REPOSITORY") != "" || os.Getenv("GITHUB_REPOSITORY_ID") != "" {
 			return "", fmt.Errorf("wrong repository for source bundle")
 		}
-		name = "glebvmx/rattler"
 	}
-	return "https://github.com/" + name + "/releases/download/" + tag + "/anthropics-rattle.bundle", nil
+	// Both immutable releases remain on the archived fork.
+	return "https://github.com/glebvmx/rattle/releases/download/" + tag + "/anthropics-rattle.bundle", nil
 }
 
 func confirm(sha string, wait bool, suites ...string) {
