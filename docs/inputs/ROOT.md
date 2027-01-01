@@ -624,3 +624,72 @@ compatibility, relocation, library search order, plugins and execution
 open. No extracted program, loader or `ldd` ran. A maintainer performed
 the check on the second host. Independent reproduction by an external
 reviewer remains open.
+
+## Unversioned ELF symbols
+
+On 1 January 2027 UTC the second host examined unversioned dynamic
+imports in the same 387 paths. **All 4,233 global imports had one
+candidate each. All 1,230 weak imports had none in this model.**
+The [17 unmatched names](elf-unmatched.tsv) include 384 occurrences
+of `__gmon_start__`. Each row gives the name and count, separated by
+a tab. A weak import can remain unresolved without preventing a load.
+
+| Scope | Global | Weak |
+| --- | ---: | ---: |
+| Distinct imported names | 1,798 | 17 |
+| Entries with no candidate | 0 | 1,230 |
+| Entries with one candidate | 4,233 | 0 |
+| Entries with multiple candidates | 0 | 0 |
+
+The [Go reader](elf-symbols.go) found 5,463 entries in 384 paths.
+It followed each importing object's own `DT_NEEDED` edges using the
+[direct](elf-dynamic.tsv) and [library](elf-transitive.tsv) tables.
+It counted each reachable library name at most once per entry, even
+if several paths led to it. All 33 matching libraries were direct
+dependencies of their respective importers.
+
+For example, `libctf-nobfd.so.0` has a weak import of `ctf_open`.
+The extraction includes `ctf_open@@LIBCTF_1.0` in `libctf.so.0`.
+That library is outside the importing object's dependency graph.
+Searching all 82 libraries together would incorrectly count it here.
+
+The model includes undefined global and weak entries with version
+index 1 or no version table. It considers matching names on plain and
+default-version exports with global, weak or GNU unique binding and
+default or protected visibility. It excludes local version indices,
+non-default versions and absolute version labels. It does not model
+the enclosing process, siblings outside the graph, preloads, lookup
+order or loader compatibility rules. These counts establish neither
+runtime success nor failure.
+
+### Repeat the unversioned check
+
+Use the [symbol check prerequisites](#repeat-the-symbol-check),
+GNU sed and a fresh private working directory. Keep the verified inputs
+unchanged. Run the following offline without running the earlier checks.
+
+```bash
+set -euo pipefail
+umask 077
+export LC_ALL=C GOENV=off GOFLAGS= GOWORK=off GOPROXY=off GOTOOLCHAIN=local
+INPUTS="$REVIEW/docs/inputs"
+go test -count=1 "$INPUTS/elf-symbols.go" "$INPUTS/elf-symbols_test.go"
+go run "$INPUTS/elf-symbols.go" -unversioned "$PACKAGES" "$MANIFEST" "$INPUTS" |
+    sort > imports.tsv
+bash "$INPUTS/elf-unversioned-readelf.sh" "$PACKAGES" > readelf.tsv
+cmp imports.tsv readelf.tsv
+echo 'c1df7d3e8714e4447c4f45746b7ff04cd84f09fc8930eea59475037a7fdb384d  imports.tsv' |
+    sha256sum --strict -c -
+mawk -F '\t' '$4==0{count[$2]++} END {for(n in count) print n "\t" count[n]}' imports.tsv |
+    sort | cmp - "$INPUTS/elf-unmatched.tsv"
+```
+
+The sorted rows give the importing path, symbol, binding (1 global,
+2 weak), provider count and comma-separated names or `-` for none.
+Go 1.27.5 and the [GNU readelf 2.44 cross-check](elf-unversioned-readelf.sh)
+produced identical bytes. The latter reads the printed symbol table,
+skips absolute definitions and stops on multiple providers in this
+pinned set. The [synthetic tests](elf-symbols_test.go) exercised
+version selection, an unreachable export, two paths to the same
+indirect provider and two distinct matching providers. Both tests
+passed. No extracted program, loader or `ldd` ran.
