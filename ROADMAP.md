@@ -1,10 +1,12 @@
 # Roadmap
 
-## Rattler v0.1.0
+<a name="rattler-v010"></a>
 
-**RATTLER-05 completed.** [Rattler v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/rattler/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
+## Source release v0.1.0
 
-[Download rattler-0.1.0-source.tar.gz](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) · [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) · [Verify and restore](README.md#quick-start)
+**RATTLER-05 completed.** [v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/rattler/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
+
+[Download the source archive](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) · [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) · [Verify and restore](README.md#restore-the-v010-sources)
 
 Archive SHA-256
 
@@ -44,7 +46,7 @@ Use the [preserved compiler and RC2](experiments/candidate/RC2.md) for fast regr
 | P0 | [RATTLER-07](experiments/18-regression/) · Compiler regressions | Run pinned A and RC2 in isolation. Cover positive and negative diagnostics, guard bindings and interpreted results without a bootstrap. |
 | P0 | [RATTLER-08](experiments/18-regression/#backward-compatibility) · Backward compatibility | Compare both command names and old programs on both compilers. Check output, exit codes, diagnostics and a native ABI example. Document any intentional differences. Run the [source and package matrix](experiments/18-regression/CONSUMERS.md) on both profiles. |
 | P1 | [RATTLER-03](#first-compiler-fix) · Missing plus | Check the proposed wording on a separately approved candidate. |
-| P1 | RATTLER-09 · Selective Bazel tests | Select affected configured targets and run them with their dependencies. Distinguish analysis from executed tests. [Seven of ten candidates ran](experiments/19-selective/MATRIX.md) using forward paths. The reverse-query warning is reproducible at the graph boundary. Wider coverage remains open. |
+| P1 | RATTLER-09 · Selective Bazel tests | Select affected configured targets and run them with their dependencies. Distinguish analysis from executed tests. [Seven of ten candidates ran](experiments/19-selective/MATRIX.md) using forward paths. [A separate pool](experiments/19-selective/SHARED.md) selected ten tests for one library and zero for an unrelated input. Wider coverage remains open. |
 | P1 | RATTLER-10 · Incremental performance | Investigate the [343 µs paired slowdown](experiments/candidate/AUDIT.md#incremental-specialization) with the same edits, alternating order and fresh builds as controls. |
 | P1 | RATTLER-11 · Proof coverage | Trace the [seven library dependencies](docs/ADOPTION.md#what-the-retained-proof-suite-covers) without a linked direct pass before proposing new theorems. |
 | P2 | RATTLER-12 · Further ports | Evaluate [other forks](docs/ECOSYSTEM.md) one change at a time, with provenance, licensing, rejection cases and compatibility evidence. |

@@ -12,16 +12,17 @@
 <meta property="og:title" content="Rattler, Rattle and Rust — Language Design and Verification">
 <meta property="og:description" content="Read a two-branch maximum function through the eyes of a Rust developer. See what Rattle adds with contracts, where AnTT enters and what Rattler preserves.">
 <meta property="og:url" content="https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/">
-<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/rattler.png">
+<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png">
 <meta property="og:image:alt" content="Rattler Lang">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/", "name": "Rattler, Rattle and Rust — Language Design and Verification", "description": "Read a two-branch maximum function through the eyes of a Rust developer. See what Rattle adds with contracts, where AnTT enters and what Rattler preserves.", "inLanguage": "en", "image": "https://glebvmx.github.io/rattler/brand/rattler.png", "headline": "Rattler, Rattle and Rust — Language Design and Verification", "about": {"@type": "SoftwareSourceCode", "name": "Rattler Lang", "codeRepository": "https://github.com/glebvmx/rattler"}}</script>
-<link rel="icon" href="/rattler/brand/rattler.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://glebvmx.github.io/rattler/articles/rattler-rattle-rust/", "name": "Rattler, Rattle and Rust — Language Design and Verification", "description": "Read a two-branch maximum function through the eyes of a Rust developer. See what Rattle adds with contracts, where AnTT enters and what Rattler preserves.", "inLanguage": "en", "image": "https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png", "headline": "Rattler, Rattle and Rust — Language Design and Verification", "about": {"@type": "SoftwareSourceCode", "name": "Rattler Lang", "codeRepository": "https://github.com/glebvmx/rattler"}}</script>
+<link rel="icon" type="image/svg+xml" href="/rattler/brand/qedran/favicon.svg">
 <link rel="stylesheet" href="/rattler/site.css">
 </head>
 <body>
 <main>
-<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/rattler/">Rattler Lang</a></nav>
+<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/rattler/">Qedran</a></nav>
 <header><div><span>Research notes</span><h1>Rattler, Rattle and Rust — Language Design and Verification</h1></div></header>
+<p><strong>Archive.</strong> This article predates the change of name to <a href="https://qedran.dev/">Qedran</a>. It retains the original terminology and results.</p>
 <article><p>Suppose a function takes two unsigned bytes and returns an unsigned byte. You expect the larger input. An implementation that always returns the first argument still has the right return type. Try the pair 2 and 7 and the problem becomes obvious. How can a reviewer tell what the build checks about every pair?</p>
 <h2>Three names, one example</h2>
 <p>Rust developers will recognize ownership, shared and mutable borrows, traits and pattern matching in <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/docs/GUIDE.md">Rattle</a>. Anthropic’s language also lets a developer state a relationship between the inputs and output as a contract. A proof assistant called AnTT checks the reasoning behind that relationship.</p>
@@ -39,11 +40,11 @@
 </article>
 <section>
 <h2>Further reading</h2>
-<a href="/rattler/">Rattler Lang</a>
-<a href="/rattler/articles/what-is-rattler-lang/">What is Rattler Lang?</a>
-<a href="/rattler/articles/rattler-antt/">How Rattler Verifies Programs with AnTT</a>
+<a href="/rattler/">Qedran</a>
+<a href="/rattler/articles/what-is-rattler-lang/">Checking the evidence behind a verified build</a>
+<a href="/rattler/articles/rattler-antt/">Checking program proofs with AnTT</a>
 </section>
-<footer><a href="https://github.com/glebvmx/rattler">glebvmx/rattler</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache 2.0 license</a></footer>
+<footer><a href="https://github.com/glebvmx/rattler">Qedran on GitHub</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache 2.0 license</a></footer>
 </main>
 </body>
 </html>

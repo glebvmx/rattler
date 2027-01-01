@@ -4,7 +4,7 @@ The [upstream threat model](rattle/docs/THREAT_MODEL.md) and [AnTT trusted base]
 
 ## Required checks
 
-Run tests on a trusted snapshot in isolation. Keep the executable identity and logs for each command. From the Rattle subdirectory, upstream specifies the following separate test runs.
+Run tests on a trusted snapshot in isolation. Keep the executable identity and logs for each command. From the `rattle/` subdirectory, upstream specifies the following separate test runs.
 
 ```sh
 bazel test --define checked=off //...

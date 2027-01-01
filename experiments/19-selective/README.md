@@ -3,6 +3,9 @@
 See the [ten-candidate follow-up](MATRIX.md) for the reverse-query
 warning, forward selection and full configuration checks.
 
+The [shared input experiment](SHARED.md) traces ten new test results
+to one library and checks a separate query with no matching tests.
+
 On 1 January 2027, one source input selected one test out of two on an
 isolated Linux x86-64 host. Bazel actually ran the selected test. The
 result only covers this pair and this input.
