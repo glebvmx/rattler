@@ -400,6 +400,73 @@ copies, dropping the first selection row, deleting the two expected
 `RUNPATH` rows or changing `libgmp.so.10` to `libgmp.so.99` in the
 candidate table each caused exit 1.
 
-This covers direct names in the selected files. Transitive dependencies,
-symbol versions, runtime search rules, dynamically loaded plugins and
-execution remain outside the check.
+This step covers direct names in the selected files. The next step
+follows dependencies declared by the library candidates themselves.
+
+## Transitive ELF dependencies
+
+On 1 January 2027 UTC the second host followed `DT_NEEDED` entries
+starting from the [53 direct candidates](elf-candidates.tsv). The
+walk found **29 additional names**. All 82 had a matching candidate
+under `/usr/lib/x86_64-linux-gnu` in the original package tree. The
+[dependency table](elf-transitive.tsv) records 197 library-to-library
+entries. This count is separate from the 614 entries in the
+[original selection](#direct-elf-dependencies).
+
+| Shortest distance from any direct candidate | Names first reached |
+| ---: | ---: |
+| 0 | 53 |
+| 1 | 16 |
+| 2 | 10 |
+| 3 | 3 |
+
+For example, `libcurl-gnutls.so.4` needs `libgnutls.so.30`, which
+needs `libp11-kit.so.0`, which in turn needs `libffi.so.8`. The other
+two names at distance three were `libkeyutils.so.1` and `libresolv.so.2`.
+The only candidate with no outgoing entry was `ld-linux-x86-64.so.2`.
+No cycles or missing candidates were observed in this model.
+
+### Repeat the transitive check
+
+Use the [direct check prerequisites](#repeat-the-dependency-check)
+including Bash 5 and GNU coreutils with `tsort`. In a fresh private
+directory outside the trusted inputs, set `REVIEW` to the absolute
+checkout path and `PACKAGES` to the absolute path of the stable,
+unmounted extraction. Run offline as a non-root user.
+
+```bash
+set -euo pipefail
+/usr/bin/unshare -Un --map-current-user /usr/bin/env -i /bin/bash \
+    "$REVIEW/docs/inputs/elf-transitive.sh" "$PACKAGES"
+wc -l transitive-report/{elf-transitive.tsv,edges,order}
+```
+
+The [script](elf-transitive.sh) verifies the pinned direct tables, file
+contents and link targets. It visits names once in breadth-first order,
+starting in direct candidate table order and adding newly encountered
+names in each object's declaration order. It keeps edges to previously
+seen names. The loader and `libc.so.6` already appeared in the original
+selection, so the script uses their [recorded rows](elf-dynamic.tsv).
+It reads the other 80 objects with GNU readelf and checks their format
+and `DT_SONAME`. None of the 82 candidates declared `DT_RPATH` or
+`DT_RUNPATH`. The script stops if either appears in this set.
+
+Expect 82 table rows, 197 edges and 82 names in topological order.
+Each tab-separated table row gives the distance, name, resolved path
+inside the extraction, SHA-256 and comma-separated direct dependencies
+(`-` for none). The table has LF endings and no header. Its SHA-256 is
+`cc12a68ab976aa1db88bd872d02f90a194e23c6f13b1c9f22453c410935d6848`.
+A separate walk using GNU objdump 2.44 and the same two reused paths
+produced identical bytes. Both parsers belong to GNU binutils.
+
+A copy missing only the `libffi.so.8` link failed the link manifest
+check before traversal. A reference table missing its last row failed
+the final comparison. In separate tests on copies of the edge list,
+the explicit self-edge check rejected `libc.so.6` pointing to itself.
+Adding an edge from the loader back to `libc.so.6` caused `tsort` to
+reject a two-node cycle.
+
+The walk never executes an extracted program or invokes the loader or
+`ldd`. The one-directory model establishes candidate availability.
+It leaves runtime search order, symbol versions, plugin loading and
+execution open.
