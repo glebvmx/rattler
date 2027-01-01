@@ -180,6 +180,9 @@ namespace with a read-only bind mount, an empty environment apart from
 The host kernel, isolation tools and extraction trust chain remain inputs.
 The script keeps version output in separate `*.versions` files. The
 observed exit code was zero and the last line was `PASS`.
+A control set `CDPATH` to a second directory containing another `probe`
+and a sentinel `files` report. The sentinel stayed unchanged. No `links`
+or `modes` report appeared there. All four output hashes matched.
 
 ```text
 d538e5e332ddf857ef4613ee865d267b4eda0f1a19af71515637d1b2e4bbab8d  output.log

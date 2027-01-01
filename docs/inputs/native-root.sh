@@ -13,7 +13,7 @@ cp "$inputs/native-tools.tsv" pins.tsv
 
 # Recheck the disposable copy against the public extraction record.
 (
-    cd probe
+    cd ./probe
     find . -type f -print0 | sort -z | xargs -0 -r sha256sum > ../files
     find . -type l -printf '%p -> %l\n' | sort > ../links
     find . -mindepth 1 -printf '%p\t%y\t%m\n' | sort > ../modes
