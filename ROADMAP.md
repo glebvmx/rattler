@@ -89,25 +89,38 @@ See the [networking projects](docs/ECOSYSTEM.md#networking-projects) for the sco
 
 **QEDRAN ∎ — Quod Erat Demonstrandum.**
 
-A systems programming language with formal verification.
+Designed for AI. Verified by mathematics.
 
-These are planned GitHub paths under `glebvmx`. Check the repository ID and the destination immediately before each rename. Keep the old path reserved for redirects.
+These public repositories moved in place under `glebvmx`. The checks compared repository IDs, branches, tags, releases and visibility before and after the move. Keep the former names reserved for redirects. The links below record the migration PRs and their push checks. They do not imply new protocol or compiler proofs.
 
-| Current repository | Planned name | Subject |
+| Project | Migration PR | Main revision and CI |
 | --- | --- | --- |
-| `rattler` | `qedran` | Systems programming language with formal verification |
-| `rattler-ip` | `ip-prefix` | IPv4 and IPv6 addresses and prefixes |
-| `rattler-arp` | `arp` | Ethernet address resolution |
-| `rattler-icmp` | `icmp` | ICMPv4 and ICMPv6 design |
-| `rattler-ndp` | `ndp` | IPv6 Neighbor Discovery design |
-| `rattler-tcp` | `tcp` | TCP segment and option design |
-| `rattler-udp` | `udp` | UDP datagram and checksum design |
-| `rattler-stp` | `stp` | Spanning Tree Protocol elections |
-| `rattler-switch` | `l2-switch` | Ethernet switching and VLAN forwarding |
-| `rattler-lean` | `stp-lean` | STP proofs in Lean 4 and AnTT |
-| `rattler-nos` | `qedran-nos` | Experimental network operating system |
+| [IP Prefix](https://github.com/glebvmx/ip-prefix) | [#16](https://github.com/glebvmx/ip-prefix/pull/16) | [0d5ec034](https://github.com/glebvmx/ip-prefix/actions/runs/53196658069) |
+| [ICMP](https://github.com/glebvmx/icmp) | [#3](https://github.com/glebvmx/icmp/pull/3) | [b6402cab](https://github.com/glebvmx/icmp/actions/runs/53194981372) |
+| [NDP](https://github.com/glebvmx/ndp) | [#3](https://github.com/glebvmx/ndp/pull/3) | [4d680c71](https://github.com/glebvmx/ndp/actions/runs/53195851611) |
+| [TCP](https://github.com/glebvmx/tcp) | [#3](https://github.com/glebvmx/tcp/pull/3) | [0560a805](https://github.com/glebvmx/tcp/actions/runs/53195263749) |
+| [UDP](https://github.com/glebvmx/udp) | [#3](https://github.com/glebvmx/udp/pull/3) | [cc8d2407](https://github.com/glebvmx/udp/actions/runs/53195653401) |
+| [STP Lean](https://github.com/glebvmx/stp-lean) | [#3](https://github.com/glebvmx/stp-lean/pull/3) | [ca3889a6](https://github.com/glebvmx/stp-lean/actions/runs/53197124413) |
+| [Qedran NOS](https://github.com/glebvmx/qedran-nos) | [#9](https://github.com/glebvmx/qedran-nos/pull/9) | [595056da](https://github.com/glebvmx/qedran-nos/actions/runs/53197059603) |
+| [ACL Engine](https://github.com/glebvmx/acl-engine) | [#2](https://github.com/glebvmx/acl-engine/pull/2) | [7ba31ffc](https://github.com/glebvmx/acl-engine/actions/runs/53197272803) |
 
-Preserve Go import paths, Bazel module names and published archives. For example, the IP repository can move to `ip-prefix` while NOS keeps its dependency on `rattler_ip` version `0.6.5`. Verify the pinned archive digest and extraction path from a clean consumer.
+[BGP-4](https://github.com/glebvmx/bgp/blob/main/ROADMAP.md) starts independently from an empty implementation. Its first [fixtures](https://github.com/glebvmx/bgp/blob/main/HANDOFF.md) specify expected KEEPALIVE results. No implementation or proof is claimed.
+
+**Consumer check.** In an isolated directory, the old and new GitHub download paths yielded the same pinned SHA-256 for each archive below. The tar entries shared the expected extraction prefix. The root `MODULE.bazel` declared the original name and version. This checks archive continuity only. It does not run a consumer or repeat earlier performance measurements.
+
+| Consumer | Module and extraction prefix | Archive SHA-256 |
+| --- | --- | --- |
+| NOS | [`rattler_ip-0.6.5`](https://github.com/glebvmx/ip-prefix/releases/tag/v0.6.5) | `95e4d678c6e27926494e03a623d90a91e8c10f31054d3e8ecf230a23c4e6872c` |
+| Switch and NOS | [`rattle_net_acl-0.0.2`](https://github.com/glebvmx/acl-engine/releases/tag/v0.0.2) | `8738a584b22b9077d59ccbe0b8c04f67481fe67a147facd7d8fc88274c47f805` |
+
+**Pending.** Recheck ownership, immutable ID and destination availability immediately before each rename. Keep published Go imports, Bazel modules and archived filenames stable.
+
+| Project | Planned path | Remaining check |
+| --- | --- | --- |
+| Qedran | `qedran` | Complete the [pre-change checks](docs/MIGRATION.md#qedran-rename). |
+| ARP | `arp` | Verify repository identity under both names and obtain the stand result for the reviewed revision. |
+| STP | `stp` | Verify retained outputs and the required stand status. |
+| Switch | `l2-switch` | Verify retained driver and guest outputs and the required stand status. |
 
 Give each repository an English description and relevant GitHub topics. State whether the work is a design, an experiment or an implementation. Link the README to its documentation and evidence. Keep historical names in release and research records.
 
