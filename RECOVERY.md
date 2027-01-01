@@ -1,4 +1,4 @@
-# Rattle recovery
+# Qedran recovery
 
 Snapshot taken on 2026-12-28. Source commit [3237c1496bb7566637d2bacf51c67d8c984d4e56](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56) has tree 9493ee9075eac51400db09d3dbdb5c37357a0a0f. The original commit was unsigned. Preserve the trusted hashes for the source bundle and private control A archive separately from the archives.
 
@@ -67,6 +67,6 @@ test -x "$CONTROL_A/rattle/build/rattle"
 test -x "$CONTROL_A/rattle/build/cargo/release/antt"
 ```
 
-These checks recover Rattle and AnTT without executing either file. Stop on any failure and recover the pinned inputs. Never substitute the historical package, control B or a new build. Keep control A private and out of production.
+These checks recover the compiler and AnTT without executing either file. Stop on any failure and recover the pinned inputs. Never substitute the historical package, control B or a new build. Keep control A private and out of production.
 
 The [offline inputs](BUILD.md#offline-preparation-results), proof evidence and bootstrap workspace for the [backend recheck](ci/stand/README.md#stand-procedure) are separate. Restoring the two files alone does not replay the tests or establish correctness.
