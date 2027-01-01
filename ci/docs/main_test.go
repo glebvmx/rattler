@@ -166,6 +166,9 @@ func TestStalePaths(t *testing.T) {
 	}{
 		{"README.md", "glebvmx/rattler glebvmx/rattle-rnd glebvmx/rattle-acl-engine", false},
 		{"README.md", "[old](https://github.com/" + former + "/issues)", true},
+		{"README.md", "[release](https://github.com/" + former + "/releases/tag/v0.1.0)", false},
+		{"README.md", "[unpublished](https://github.com/" + former + "/releases/tag/v9)", true},
+		{"README.md", "[review](https://github.com/" + former + "/pull/1) " + former, true},
 		{"ci/check.sh", "git clone https://github.com/" + former + ".git", true},
 		{"docs/plan.yaml", strings.Replace(former, "/", "%2F", 1), true},
 		{"UPSTREAM.md", record, false},

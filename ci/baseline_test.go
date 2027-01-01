@@ -4,7 +4,7 @@ package main
 import "testing"
 
 func TestForkRepository(t *testing.T) {
-	const id = "1515572435"
+	const id = "1520372976"
 	for _, tc := range []struct {
 		name, repo, id string
 		allowed        bool
@@ -12,6 +12,7 @@ func TestForkRepository(t *testing.T) {
 		{"old name", "glebvmx/rattle", id, false},
 		{"renamed", "glebvmx/rattler", id, true},
 		{"original reused", "glebvmx/rattle", "1515572436", false},
+		{"original ID", "glebvmx/rattler", "1515572435", false},
 		{"wrong fork", "glebvmx/rattler", "1500835946", false},
 		{"wrong owner", "other/rattler", id, false},
 		{"wrong path", "glebvmx/rattler/../other", id, false},
@@ -32,7 +33,7 @@ func TestForkRepository(t *testing.T) {
 				}
 				return
 			}
-			want := "https://github.com/" + tc.repo + "/releases/download/" + tag + "/anthropics-rattle.bundle"
+			want := "https://github.com/glebvmx/rattle/releases/download/" + tag + "/anthropics-rattle.bundle"
 			if name != tc.repo || url != want || err != nil {
 				t.Fatalf("got repository %q, bundle %q, error %v", name, url, err)
 			}
@@ -45,7 +46,7 @@ func TestLocalBundleOnly(t *testing.T) {
 	t.Setenv("GITHUB_REPOSITORY", "")
 	t.Setenv("GITHUB_REPOSITORY_ID", "")
 	url, err := bundleURL()
-	want := "https://github.com/glebvmx/rattler/releases/download/" + tag + "/anthropics-rattle.bundle"
+	want := "https://github.com/glebvmx/rattle/releases/download/" + tag + "/anthropics-rattle.bundle"
 	if err != nil || url != want || forkRepository() != "" {
 		t.Fatalf("local recovery got repository %q, bundle %q, error %v", forkRepository(), url, err)
 	}

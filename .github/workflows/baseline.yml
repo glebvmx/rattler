@@ -49,10 +49,11 @@ jobs:
           cd "$(mktemp -d "$RUNNER_TEMP/policy.XXXXXXXX")"
           file=experiments/06-trusted-base/main.go
           case "$BASE" in
-            1976fa6c33b153fdbc921157169ae4952315018c|e722d78745ee1ea0eb5875279bcef14c8cadc05e)
-              # First adoption on develop and main. Neither tree has the checker.
+            7dc23c29b3a497de476cf940c00e26fddf1b048b|998b353efad8fd499b37479f148b47281de15b11)
+              # The two imported bases trust only the historical repository ID.
+              test "$GITHUB_REPOSITORY_ID" = 1520372976
               git -C "$GITHUB_WORKSPACE" --no-replace-objects show "$HEAD_SHA:$file" > gate.go
-              echo 'f1c60d0ac110f19a5a4ed66f85c44672867400526408a922aa34357cd6b4c52a  gate.go' | sha256sum --strict -c -
+              echo 'b55dd601cbae159a2a81539820f3d1e21debf4eadd65b59579960e63c67b6a20  gate.go' | sha256sum --strict -c -
               ;;
             *)
               git -C "$GITHUB_WORKSPACE" --no-replace-objects show "$BASE:$file" > gate.go
@@ -113,11 +114,12 @@ jobs:
           set -eu
           checker="$RUNNER_TEMP/evidence.go"
           git --no-replace-objects show "$POLICY_REV:ci/baseline.go" > "$checker"
-          # The two pre-adoption bases lack the combined wait command.
+          # The imported status reader accepts only the historical ID.
           case "$POLICY_REV" in
-            5ef31ee7b843a8d2dbc05e759f28a87ab98b6220|520383e2474ff751c5cf0548bd476d921fbc5412)
+            7dc23c29b3a497de476cf940c00e26fddf1b048b|998b353efad8fd499b37479f148b47281de15b11)
+              test "$GITHUB_REPOSITORY_ID" = 1520372976
               git --no-replace-objects show "$EXPECTED_SHA:ci/baseline.go" > "$checker"
-              echo "2c5887b8ccb78dbac280b795db7eac92b5f8ad45ebbf710dd8d70672c1f87d62  $checker" | sha256sum --strict -c -
+              echo "375219edcc3b6adf3e007c2d7983b03dc45d1bd0fa02ceaf73a92365dbc88bdc  $checker" | sha256sum --strict -c -
               ;;
           esac
           cd "$RUNNER_TEMP"
