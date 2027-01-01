@@ -35,14 +35,14 @@
 <article><p>Qedran is a systems programming language for AI agents. An agent can propose a program and a contract. AnTT checks the proof of a specific property under stated assumptions. <strong>Full compiler correctness remains open.</strong></p>
 <p><a href="https://github.com/glebvmx/rattler">Source on GitHub</a> · <a href="https://qedran.dev/">qedran.dev</a> · <a href="https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md">Language guide</a> · <a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md#building-outside-the-project">Build instructions</a></p>
 <h2>When does a packet expire?</h2>
-<p>In <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">IP Prefix</a>, a packet with two hops left can take one more hop. A packet with one hop left expires.</p>
+<p>In <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">IP Prefix</a>, a packet with two hops left can take one more hop. A packet with one hop left expires.</p>
 <pre><code class="language-qedran">pub fn decrement(hops: u8) -&gt; Option&lt;u8&gt;
     ensures { result ≡ specs.next hops }
 {
     if hops &lt;= 1 { None } else { Some(hops - 1) }
 }
 </code></pre>
-<p><code>decrement(2)</code> returns <code>Some(1)</code>. Both zero and one give <code>None</code>. The <code>ensures</code> clause ties this result to the <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">AnTT specification</a>. The contract only covers the counter. It makes no guarantee about route selection or packet delivery.</p>
+<p><code>decrement(2)</code> returns <code>Some(1)</code>. Both zero and one give <code>None</code>. The <code>ensures</code> clause ties this result to the <a href="https://github.com/glebvmx/ip-prefix/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">AnTT specification</a>. The contract only covers the counter. It makes no guarantee about route selection or packet delivery.</p>
 <h2>From source to a claim about an executable</h2>
 <p>The compiler translates source into an intermediate representation. For verified programs it generates proof obligations. AnTT checks the proofs. The <a href="https://github.com/glebvmx/rattler/tree/main/rattle/examples/exprc">expression compiler example</a> shows how to specify the output of an x86 Linux program under a model of the machine.</p>
 <p>The <a href="https://github.com/glebvmx/rattler/blob/main/ci/stand/README.md#attesting-the-frozen-inputs">reference run</a> recorded 4,092 standard tests and 307 proof and verdict tests, including three cached results. The project checks pinned versions of an LZ4 decoder and an ACL engine. The <a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">verification notes</a> explain which assumptions remain.</p>
