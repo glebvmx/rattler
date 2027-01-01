@@ -65,7 +65,8 @@ func manifest(data string) (map[string]*project, error) {
 		}
 		name := f[0]
 		id, err := strconv.ParseInt(f[1], 10, 64)
-		if err != nil || id <= 0 || ids[id] || results[name] != nil || (name == "rattler") != (id == projectID) {
+		isCompiler := name == "rattler" || name == "qedran"
+		if err != nil || id <= 0 || ids[id] || results[name] != nil || isCompiler != (id == projectID) {
 			return nil, fmt.Errorf("%s: invalid or duplicate project", name)
 		}
 		ids[id] = true
@@ -109,7 +110,7 @@ func manifest(data string) (map[string]*project, error) {
 		}
 	}
 	if !ids[projectID] {
-		return nil, fmt.Errorf("rattler missing from inventory")
+		return nil, fmt.Errorf("compiler repository missing from inventory")
 	}
 	return results, nil
 }

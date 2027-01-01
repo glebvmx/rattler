@@ -1,4 +1,47 @@
-# Standalone Rattler repository
+# Qedran repository continuity
+
+## Qedran rename
+
+The standalone repository already exists. Rename it in place from
+`glebvmx/rattler` to `glebvmx/qedran` only after the following checks.
+Keep its ID **1520372976**. The archived fork and published assets stay
+at their original locations. Never reuse the former repository name.
+
+1. Confirm the name checks, the CTX plan, independent review and the
+   pre-change regression results. Record the current refs, open work,
+   issue and release IDs, asset digests, rules, Pages URLs and CI results.
+   Stop on missing evidence, conflicting ownership or concurrent changes.
+2. Verify both protected branches accept the two exact paths only for
+   the same ID. The PR workflow reads its status checker from the base
+   branch, so the transition must reach both branches before the rename.
+3. Change the repository name once. Resolve the old and new URLs and
+   compare the ID and inventory before updating origins, the CTX source,
+   the project catalogue, checks, badges and documentation. Update the
+   self row in `ci/catalog/projects.tsv`, the badge URLs and the Pages
+   prefix in `ci/docs/main.go` together with their published links.
+   Run the live catalogue check against the renamed repository and test
+   Pages routes separately. Offline checks cannot verify redirects.
+4. Migrate each consumer after checking imports and pinned releases.
+   Keep published module identities and restore instructions usable.
+   Compare the new `qedran` command and the `rattle` alias on the same
+   inputs. Scripts using the retired `rattler` command must migrate.
+   Recheck both branches before removing the temporary path allowance.
+
+**Rollback.** Stop at the first mismatch and reconcile by ID before
+retrying. Revert consumer changes in reverse order through reviewed PRs.
+Before reversing a completed rename, restore and test the two-path
+identity check on both protected branches through reviewed PRs while
+the current name still works. Keep the immutable ID check in place.
+Restore the previous name only if the same repository still owns the
+new path and the previous path is available. Restore the matching CTX
+binding and origins, then verify both branches, releases, CI and Pages
+again. Remove the temporary allowance only after those checks pass.
+Never overwrite a name or rewrite a published ref.
+
+## Historical fork separation
+
+The procedure below records the earlier move to a standalone repository.
+Do not replay it for the Qedran rename.
 
 ## Identities and sequence
 

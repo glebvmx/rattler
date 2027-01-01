@@ -27,7 +27,7 @@ const (
 	actions  = "https://github.com/glebvmx/rattler/actions/workflows/baseline.yml"
 	workflow = actions + "?query=branch%3Amain"
 	badge    = actions + "/badge.svg?branch=main&event=push"
-	logo     = "docs/brand/rattler.png"
+	logo     = "docs/brand/qedran/svg/vertical-light.svg"
 	open     = "<details>\n<summary>Original README by Anthropic</summary>\n\n"
 )
 
@@ -200,7 +200,7 @@ func parse(data string) document {
 			}
 			for _, m := range attr.FindAllStringSubmatch(element, -1) {
 				key := strings.ToLower(m[1])
-				if key != "src" && key != "href" {
+				if key != "src" && key != "href" && key != "srcset" {
 					continue
 				}
 				target := html.UnescapeString(m[2][1 : len(m[2])-1])
@@ -219,7 +219,7 @@ func checkREADME(data, original string, doc document) error {
 		return fmt.Errorf("original README disclosure differs from %s", baseline)
 	}
 	if !doc.images[logo] || !doc.images[badge] || !doc.badgeLink {
-		return fmt.Errorf("missing Rattler logo or main push badge")
+		return fmt.Errorf("missing Qedran logo or main push badge")
 	}
 	for _, link := range doc.links {
 		if link == workflow {
@@ -367,7 +367,7 @@ func frozen(name string) bool {
 
 // Pages publishes docs/ under /rattler/. Check the site's quoted, root-relative
 // references against tracked files, including directory index pages.
-var pageRef = regexp.MustCompile(`(?i)\b(?:href|src)\s*=\s*["']([^"']*)["']`)
+var pageRef = regexp.MustCompile(`(?i)\b(?:href|src|srcset)\s*=\s*["']([^"']*)["']`)
 
 func (t tree) checkPage(data string) error {
 	for _, match := range pageRef.FindAllStringSubmatch(data, -1) {

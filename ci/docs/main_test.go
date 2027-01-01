@@ -236,6 +236,16 @@ func TestExternal(t *testing.T) {
 	}
 }
 
+func TestPictureSource(t *testing.T) {
+	doc := parse(`<picture><source srcset="dark.svg"><img src="light.svg"></picture>`)
+	if len(doc.links) != 2 || doc.links[0] != "dark.svg" || doc.links[1] != "light.svg" {
+		t.Fatalf("picture references: %v", doc.links)
+	}
+	if (tree{}).checkPage(`<source srcset="/rattler/missing.svg">`) == nil {
+		t.Fatal("accepted a missing picture source")
+	}
+}
+
 func TestPages(t *testing.T) {
 	files := tree{paths: map[string]bool{
 		"docs/index.html": true, "docs/ru/index.html": true, "docs/site.css": true,

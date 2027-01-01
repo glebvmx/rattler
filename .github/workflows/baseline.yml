@@ -137,7 +137,7 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           {
-            echo "### Rattler · $EVENT"
+            echo "### Qedran · $EVENT"
             echo "Revision \`$EXPECTED_SHA\`"
             echo
             echo "| Public checks | Upstream, LZ4, ACL inputs | Stand attestations |"

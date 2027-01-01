@@ -124,10 +124,13 @@ func allConfirmed(rows []status, required map[string]string) (bool, error) {
 	return complete, nil
 }
 
-// Require the canonical path and immutable numeric ID together.
+// During the rename, accept either exact path only for the same repository.
 func forkRepository() string {
 	name := os.Getenv("GITHUB_REPOSITORY")
-	if os.Getenv("GITHUB_REPOSITORY_ID") != "1520372976" || name != "glebvmx/rattler" {
+	if os.Getenv("GITHUB_REPOSITORY_ID") != "1520372976" {
+		return ""
+	}
+	if name != "glebvmx/rattler" && name != "glebvmx/qedran" {
 		return ""
 	}
 	return name
