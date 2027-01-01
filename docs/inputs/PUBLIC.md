@@ -187,7 +187,8 @@ The [ELF check](ROOT.md#elf-interpreter-paths) covered the remaining 307 executa
 The [direct dependency inventory](ROOT.md#direct-elf-dependencies) found candidates with matching names for all 53 direct library names. Runtime selection remains open.
 The [transitive check](ROOT.md#transitive-elf-dependencies) found 29 further names and matching candidates for all 82 names in the same directory.
 The [ELF version check](ROOT.md#elf-version-requirements) matched all 180 requested library and version pairs.
-The [symbol check](ROOT.md#versioned-elf-symbols) found a candidate export for each of 35,752 versioned imports, including 397 weak imports. Unversioned imports and runtime binding remain open.
+The [symbol check](ROOT.md#versioned-elf-symbols) found a candidate export for each of 35,752 versioned imports, including 397 weak imports.
+The [unversioned check](ROOT.md#unversioned-elf-symbols) found one candidate for each of 4,233 global imports. All 1,230 weak imports lacked a candidate within the importing object's dependency graph. Runtime binding remains open.
 
 ### Release recovery and limits
 
