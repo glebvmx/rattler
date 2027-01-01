@@ -27,7 +27,7 @@ const (
 	actions  = "https://github.com/glebvmx/rattler/actions/workflows/baseline.yml"
 	workflow = actions + "?query=branch%3Amain"
 	badge    = actions + "/badge.svg?branch=main&event=push"
-	logo     = "docs/brand/rattler.png"
+	logo     = "docs/brand/qedran/svg/vertical-light.svg"
 	open     = "<details>\n<summary>Original README by Anthropic</summary>\n\n"
 )
 
@@ -219,7 +219,7 @@ func checkREADME(data, original string, doc document) error {
 		return fmt.Errorf("original README disclosure differs from %s", baseline)
 	}
 	if !doc.images[logo] || !doc.images[badge] || !doc.badgeLink {
-		return fmt.Errorf("missing Rattler logo or main push badge")
+		return fmt.Errorf("missing Qedran logo or main push badge")
 	}
 	for _, link := range doc.links {
 		if link == workflow {

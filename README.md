@@ -1,19 +1,22 @@
-# QEDRAN ∎ — Quod Erat Demonstrandum.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/qedran/svg/vertical-dark.svg">
+    <img src="docs/brand/qedran/svg/vertical-light.svg" width="224" alt="QEDRAN — Quod Erat Demonstrandum.">
+  </picture>
+</p>
 
-**A systems programming language with formal verification.**
+<h1 align="center">Designed for AI. Verified by mathematics.</h1>
 
 <p align="center">
-  <img src="docs/brand/rattler.png" width="132" height="132" alt="A coiled rattlesnake with a gold end-of-proof square on its tail">
-  <br>
   <a href="https://github.com/glebvmx/rattler/actions/workflows/baseline.yml?query=branch%3Amain"><img src="https://github.com/glebvmx/rattler/actions/workflows/baseline.yml/badge.svg?branch=main&amp;event=push" alt="Baseline CI on main"></a>
 </p>
 
-Qedran is an independent research language derived from [Anthropic’s Rattle](UPSTREAM.md).
-It combines Rust-like ownership and borrowing with dependent types.
-Write contracts in [AnTT](antt/README.md) and check proofs against the code they describe.
-The project has no official affiliation with Anthropic.
+Qedran is an independent research language for systems programming with AI agents.
+It is derived from [Anthropic’s Rattle](UPSTREAM.md) and has no official affiliation with Anthropic.
+An agent can propose code and a contract. [AnTT](antt/README.md) checks a proof against that contract.
+Each result depends on its specification, model and assumptions. **Full compiler correctness remains open.**
 
-[Quick start](#quick-start) · [Language guide](rattle/docs/GUIDE.md) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
+[Русский](README.ru.md) · [Brand guide](BRAND.md) · [Quick start](#quick-start) · [Language guide](rattle/docs/GUIDE.md) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
 
 Earlier releases and research use the name **Rattler Lang**. The [migration plan](docs/MIGRATION.md#qedran-rename) preserves their original filenames, checksums and results.
 

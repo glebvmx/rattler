@@ -3,27 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rattler Lang — A research fork of the Rattle programming language</title>
-<meta name="description" content="Explore Rattler Lang, an independent fork of Anthropic’s Rattle programming language. Read a contract, follow an AnTT proof and check the compiler evidence.">
+<title>Qedran — Systems programming with formal verification</title>
+<meta name="description" content="Designed for AI. Verified by mathematics. AnTT checks proofs of specific properties under stated assumptions. Full compiler correctness remains open.">
 <link rel="canonical" href="https://glebvmx.github.io/rattler/">
 <link rel="alternate" hreflang="en" href="https://glebvmx.github.io/rattler/">
 <link rel="alternate" hreflang="ru" href="https://glebvmx.github.io/rattler/ru/">
 <link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/rattler/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rattler Lang — A research fork of the Rattle programming language">
-<meta property="og:description" content="Explore Rattler Lang, an independent fork of Anthropic’s Rattle programming language. Read a contract, follow an AnTT proof and check the compiler evidence.">
+<meta property="og:title" content="Qedran — Systems programming with formal verification">
+<meta property="og:description" content="Designed for AI. Verified by mathematics. AnTT checks proofs of specific properties under stated assumptions. Full compiler correctness remains open.">
 <meta property="og:url" content="https://glebvmx.github.io/rattler/">
-<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/rattler.png">
-<meta property="og:image:alt" content="Rattler Lang">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "url": "https://glebvmx.github.io/rattler/", "name": "Rattler Lang", "description": "Explore Rattler Lang, an independent fork of Anthropic’s Rattle programming language. Read a contract, follow an AnTT proof and check the compiler evidence.", "inLanguage": "en", "image": "https://glebvmx.github.io/rattler/brand/rattler.png", "codeRepository": "https://github.com/glebvmx/rattler", "license": "https://github.com/glebvmx/rattler/blob/main/LICENSE", "programmingLanguage": ["Rattle", "AnTT"], "isBasedOn": "https://github.com/anthropics/rattle"}</script>
-<link rel="icon" href="/rattler/brand/rattler.png">
+<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png">
+<meta property="og:image:alt" content="Qedran. Designed for AI. Verified by mathematics. AnTT checks proofs of specific properties under stated assumptions. Full compiler correctness remains open.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","url":"https://glebvmx.github.io/rattler/","name":"Qedran","description":"Designed for AI. Verified by mathematics. AnTT checks proofs of specific properties under stated assumptions. Full compiler correctness remains open.","inLanguage":"en","image":"https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png","codeRepository":"https://github.com/glebvmx/rattler","license":"https://github.com/glebvmx/rattler/blob/main/LICENSE","programmingLanguage":["Qedran","AnTT"],"isBasedOn":"https://github.com/anthropics/rattle"}</script>
+<link rel="icon" type="image/svg+xml" href="/rattler/brand/qedran/favicon.svg">
+<link rel="icon" sizes="32x32" href="/rattler/brand/qedran/icon-32.png">
+<link rel="apple-touch-icon" href="/rattler/brand/qedran/icon-180.png">
 <link rel="stylesheet" href="/rattler/site.css">
 </head>
 <body>
 <main>
 <nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a lang="ru" hreflang="ru" href="/rattler/ru/">Русский</a></nav>
-<header><div><span>Programming languages</span><h1>Rattler Lang</h1></div><img src="/rattler/brand/rattler.png" alt="" width="122" height="122"></header>
-<article><p><strong>Rattler Lang is an independently maintained research fork of Anthropic’s Rattle programming language.</strong> Rattle combines Rust-like ownership and borrowing with dependent types. Developers use AnTT to specify what a program should do and to check proofs about its behavior.</p>
+<header class="identity">
+<picture><source media="(prefers-color-scheme: dark)" srcset="/rattler/brand/qedran/svg/horizontal-dark.svg"><img src="/rattler/brand/qedran/svg/horizontal-light.svg" alt="QEDRAN — Quod Erat Demonstrandum." width="400" height="128"></picture>
+<h1 lang="en">Designed for AI. <strong>Verified by mathematics.</strong></h1>
+</header>
+<article><p>Qedran is a systems programming language for AI agents. An agent can propose a program and a contract. AnTT checks the proof of a specific property under stated assumptions. <strong>Full compiler correctness remains open.</strong></p>
 <p><a href="https://github.com/glebvmx/rattler">Source on GitHub</a> · <a href="https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md">Language guide</a> · <a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md#building-outside-the-project">Build instructions</a></p>
 <h2>A contract you can read</h2>
 <p>A function returning a byte can produce any number from 0 to 255. How do we specify that it must return the larger of two inputs? The Rattle test suite uses an <code>ensures</code> clause.</p>
@@ -37,8 +43,8 @@ pub fn max(x: u8, y: u8) -&gt; u8
 </code></pre>
 <p>Example © 2026 Anthropic PBC · <a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache-2.0</a> · <a href="https://github.com/glebvmx/rattler/blob/main/NOTICE">NOTICE</a></p>
 <p>Read the <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/src/lib.rt#L23-L29">function</a> alongside its <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9">specification</a>. For inputs 9 and 4, the function takes the second branch and returns 9. The <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22">AnTT proof</a> covers both branches for every pair of bytes.</p>
-<h2>What does the fork maintain?</h2>
-<p>Anthropic developed Rattle, its compiler, standard library and AnTT. Rattler preserves the <a href="https://github.com/glebvmx/rattler/blob/main/UPSTREAM.md">original sources</a>. The fork adds a recovery procedure, compatibility checks and isolated experiments. The <code>rattler</code> command links to the same executable as <code>rattle</code>. The separate <a href="https://github.com/conda/rattler">Conda Rattler</a> project provides Rust libraries for package management.</p>
+<h2>Where does Qedran come from?</h2>
+<p>Qedran is an independent research project derived from <a href="https://github.com/glebvmx/rattler/blob/main/UPSTREAM.md">Anthropic’s Rattle</a>. It has no official affiliation with Anthropic. The <code>qedran</code> command and its <code>rattle</code> alias use the same executable. The historical articles below retain the name Rattler Lang.</p>
 <h2>From source to a claim about an executable</h2>
 <p>The compiler translates source into an intermediate representation. For verified programs it generates proof obligations. AnTT checks the proofs. The <a href="https://github.com/glebvmx/rattler/tree/main/rattle/examples/exprc">expression compiler example</a> shows how to specify the output of an x86 Linux program under a model of the machine.</p>
 <p>The <a href="https://github.com/glebvmx/rattler/blob/main/ci/stand/README.md#attesting-the-frozen-inputs">reference run</a> recorded 4,092 standard tests and 307 proof and verdict tests, including three cached results. The project checks pinned versions of an LZ4 decoder and an ACL engine. The <a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">verification notes</a> explain which assumptions remain.</p>
