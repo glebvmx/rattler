@@ -1,11 +1,13 @@
 # Ecosystem
 
 <!-- catalog:begin -->
-## Built with Rattler
+<a id="built-with-rattler"></a>
+
+## Built with Qedran
 
 This catalogue links claims to proofs and public checks for nine projects.
 The [inventory](../ci/catalog/projects.tsv) records 18 repositories from
-the 30 December 2026 survey and subsequent updates, including Rattler
+the 30 December 2026 survey and subsequent updates, including Qedran
 itself. Each entry retains the revision used for its evidence. The
 [account-wide check](../ci/catalog/README.md#refresh-against-github)
 reports differences between this selection and the current public account.
@@ -17,7 +19,7 @@ are covered. **Tested** records observed cases. **Implemented** identifies
 code without a confirmed check here.
 
 Six projects with verified properties pin **control A**, the preserved
-[Anthropic Rattle build](../VERIFICATION.md) used by Rattler. This catalogue
+[Anthropic Rattle build](../VERIFICATION.md) used by Qedran. This catalogue
 reviews their published results. It does not repeat their builds or
 attribute older results to changes in this fork. The trusted base includes
 the specifications and contracts, Rattle lowering, the AnTT elaborator,
@@ -211,7 +213,7 @@ Use [Rattle on Legs](https://rattle.onle.gs/m/rattle_lz4_block/) as a first plac
 
 On 29 December 2026, the [catalogue entry](https://github.com/papaonlegs/rattle-registry/blob/987fd1acf5a665304ed5096c8030ea111ecd7106/modules/rattle_lz4_block/metadata.json) listed `rattle_lz4_block` 0.1.2 and 0.1.3. The [0.1.3 source record](https://github.com/papaonlegs/rattle-registry/blob/987fd1acf5a665304ed5096c8030ea111ecd7106/modules/rattle_lz4_block/0.1.3/source.json) points to the publisher's GitHub release. The downloaded archive matched the registry digest and its module declaration matched the registry copy. The publisher had also released [0.1.6](https://github.com/glebvmx/rattle-rnd/releases/tag/v0.1.6), which was absent from that catalogue snapshot. See the [compatibility record](../VERIFICATION.md#compatibility) for the revision used in verification.
 
-Before adopting a Rattler registry, test the same pinned module in an isolated consumer with an empty cache. Compare its source bytes, lockfile, proof results and offline behavior with the original source. Document how to restore the index and permitted source archives independently.
+Before adopting a Qedran registry, test the same pinned module in an isolated consumer with an empty cache. Compare its source bytes, lockfile, proof results and offline behavior with the original source. Document how to restore the index and permitted source archives independently.
 
 ## Selective backlog
 
@@ -234,7 +236,7 @@ The donor's top-level license matches the preserved Apache-2.0 license.
 Its [notice](https://github.com/openrattleorg/rattle/blob/3e36b33204f26f2aefcc0f8431923b66215c3ecf/NOTICE)
 adds Open Rattle attribution. Each port carries the applicable notice and
 records its source. The AnTT, x86-model and compiler trees differ. Keep
-Rattler's pinned kernels, machine model, bootstrap script, verifier
+Qedran’s pinned kernels, machine model, bootstrap script, verifier
 settings and CI. The ported AnTT files are compiler proofs.
 
 | Reviewed change | Decision and risk |

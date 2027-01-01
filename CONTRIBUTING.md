@@ -1,6 +1,6 @@
-# Contributing to Rattler Lang
+# Contributing to Qedran
 
-This fork maintains its own changes. Anthropic’s original contribution policy applies to the original release. Read [Project Status](README.md#project-status) and the [roadmap](ROADMAP.md#backlog) before proposing work. Report security or proof-soundness issues through [SECURITY.md](SECURITY.md).
+Qedran is an independent research language derived from Anthropic’s Rattle. Anthropic’s original contribution policy applies to the original release. Read [Project Status](README.md#project-status) and the [roadmap](ROADMAP.md#backlog) before proposing work. Report security or proof-soundness issues through [SECURITY.md](SECURITY.md).
 
 ## Prepare a change
 
