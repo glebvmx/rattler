@@ -265,4 +265,4 @@ The following repositories describe proposed interfaces and acceptance cases. Th
 | [VRRPv3](https://github.com/glebvmx/vrrp) | Isolate advertisements by interface, family and VRID | Test failover under a controlled clock |
 | [DHCP](https://github.com/glebvmx/dhcp) | Parse DHCPv4 options | Model DHCPv6 and relay handling separately |
 
-The [NOS roadmap](https://github.com/glebvmx/rattler-nos/blob/main/ROADMAP.md) keeps these features outside the static router. Transit traffic through the router does not demonstrate protocol interoperability.
+The [NOS roadmap](https://github.com/glebvmx/qedran-nos/blob/main/ROADMAP.md) keeps these features outside the static router. Transit traffic through the router does not demonstrate protocol interoperability.
