@@ -1,8 +1,9 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 # Static check for the pinned amd64 extraction and script report in ROOT.md.
 set -euo pipefail
-export LC_ALL=C
+# Never search relative to the package tree after changing directories.
+export PATH=/usr/bin:/bin LC_ALL=C
 umask 077
 root=$(realpath -e -- "${1:?pass the trusted package tree}")
 report=$(realpath -e -- "${2:?pass interpreter-report}")

@@ -306,7 +306,7 @@ needs Bash, GNU coreutils, findutils, mawk, util-linux and GNU readelf
 
 ```bash
 set -euo pipefail
-unshare -Un --map-current-user bash "$REVIEW/docs/inputs/elf-loaders.sh" "$PACKAGES" "$REPORT"
+/usr/bin/unshare -Un --map-current-user /usr/bin/env -i /bin/bash "$REVIEW/docs/inputs/elf-loaders.sh" "$PACKAGES" "$REPORT"
 sha256sum elf-report/loaders.tsv
 ```
 
@@ -330,6 +330,9 @@ In a disposable copy, redirecting the second link to
 `../lib/x86_64-linux-gnu/libc.so.6` failed the link comparison. Restoring
 the link and appending one byte to the loader failed the file hash
 check. Both controls exited 1 before producing `loaders.tsv`.
+The script sets `PATH=/usr/bin:/bin` before its first external command.
+With an inherited `PATH=bin:/usr/bin:/bin`, a decoy `bin/realpath` in
+the working directory stayed unused and the report remained identical.
 
 The result covers loader paths in this extraction. It leaves shared
 library lookup, symbol versions, runtime mounts, execution and external
