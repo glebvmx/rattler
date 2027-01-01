@@ -38,6 +38,43 @@ nonempty interface, and errors must leave no interface. These tests cover
 CLI behavior. Cross-version interchange of compiler artifacts and proof
 caches remains outside their scope.
 
+### Qedran usage
+
+The [proposed patch](usage.patch) changes the command shown by the compiler
+from `usage: rattle STEP` to `usage: qedran STEP`. Both entry points would
+display the same name. The preserved binaries still print `rattle`.
+The context comes from [arguments.rt](../../rattle/compiler/cli/src/arguments.rt),
+Copyright 2026 Anthropic PBC, under [Apache-2.0](../../LICENSE). Keep the
+[NOTICE](../../NOTICE) with the patch.
+
+Run `go test -count=1 -run ^TestUsagePatch$ ./18-regression` from
+`experiments/` for the public source check. It applies the patch to a
+temporary copy and compares the entire file. With the four pinned directories
+above, run `go test -count=1 -v -tags=stand -run ^TestUsage$ ./18-regression`.
+
+The [stand test](commands_test.go) checks five cases per command on each
+compiler. Both `--help` and `interface --help` should print to stdout and exit
+zero. An empty invocation, an unknown step and `interface input.rt --help`
+should print to stderr and exit one. The last case reaches the argument
+parser because the early help check examines only the first two arguments.
+
+The test then extracts each version of the usage constant and compares it
+in the interpreter with the complete help text, changing only the command
+name and omitting the newline added by the CLI. The original should return
+one and the candidate zero. This checks a string in isolation. Adoption
+requires a separately approved compiler build and fresh verification of
+the CLI, proofs and consumers.
+
+On 1 January 2027 an offline Linux amd64 run with Go 1.27.5 at
+`85479e666196f0ef2fd052a5ea0a8135e8ec23fb` passed all 20 CLI cases.
+For both A and RC2, the original constant returned one and the proposed
+constant returned zero. The public patch test and stand vet check passed.
+The stand log SHA-256 was
+`9d901ba4d1031e3b311cbbd384c6e9ec88c57c9016a7350f1756db05a1cd6d5f`.
+The separate documentation check on that revision rejected the catalogue
+markup. Moving the legacy anchor outside the catalogue leaves the tested
+code and compiler inputs unchanged.
+
 ### Native programs and C ABI
 
 Use a separate disposable offline VM with Bazel 9.3.1, the prepared
