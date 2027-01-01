@@ -103,8 +103,17 @@ These public repositories moved in place under `glebvmx`. The checks compared re
 | [STP Lean](https://github.com/glebvmx/stp-lean) | [#3](https://github.com/glebvmx/stp-lean/pull/3) | [ca3889a6](https://github.com/glebvmx/stp-lean/actions/runs/53197124413) |
 | [Qedran NOS](https://github.com/glebvmx/qedran-nos) | [#9](https://github.com/glebvmx/qedran-nos/pull/9) | [595056da](https://github.com/glebvmx/qedran-nos/actions/runs/53197059603) |
 | [ACL Engine](https://github.com/glebvmx/acl-engine) | [#2](https://github.com/glebvmx/acl-engine/pull/2) | [7ba31ffc](https://github.com/glebvmx/acl-engine/actions/runs/53197272803) |
+| [ARP](https://github.com/glebvmx/arp) | [#19](https://github.com/glebvmx/arp/pull/19) | [207578b9](https://github.com/glebvmx/arp/actions/runs/53212062021) |
+| [STP](https://github.com/glebvmx/stp) | [#20](https://github.com/glebvmx/stp/pull/20) | [d5ce9694](https://github.com/glebvmx/stp/actions/runs/53206431081) |
+| [Switch](https://github.com/glebvmx/l2-switch) | [#87](https://github.com/glebvmx/l2-switch/pull/87) | [6da2efe0](https://github.com/glebvmx/l2-switch/actions/runs/53207474434) |
 
 [BGP-4](https://github.com/glebvmx/bgp/blob/main/ROADMAP.md) starts independently from an empty implementation. Its first [fixtures](https://github.com/glebvmx/bgp/blob/main/HANDOFF.md) specify expected KEEPALIVE results. No implementation or proof is claimed.
+
+**Network stand checks.** The reviewed [STP revision](https://github.com/glebvmx/stp/commit/cb9d72beb25509bc149538867b9b48455dc2b7d6) matched 44 pinned outputs and rejected 14 negative controls. The [switch revision](https://github.com/glebvmx/l2-switch/commit/f4f4547ed1c4f3defc967c92796155643cfb2a6c) matched 104 pinned outputs. Its QEMU check compared 31 frames, ten dynamic entries and one port flush. The driver used a mix of cached and executed actions.
+
+The [ARP review head](https://github.com/glebvmx/arp/commit/e6da7770ec3c35db5a8709aa0ca30ec209e0f50a) and [merge commit](https://github.com/glebvmx/arp/commit/207578b9dc8f9c0bcddc80f9f9c5dedacdb0f519) each rejected 58 negative controls and passed the race and isolated Linux peer tests. The two runs produced 148 identical records and matching CLI output. Both checked six previously prepared Bazel outputs against their pins without rebuilding them. These checks cover the named fixtures and revisions. They do not establish interoperability with a live deployment or correctness of the compiler.
+
+All 56 published assets across these three repositories matched their recorded sizes and SHA-256 digests through both the old and new download URLs. The [project catalogue](docs/ECOSYSTEM.md) retains its original proof and release revisions.
 
 **Consumer check.** In an isolated directory, the old and new GitHub download paths yielded the same pinned SHA-256 for each archive below. The tar entries shared the expected extraction prefix. The root `MODULE.bazel` declared the original name and version. This checks archive continuity only. It does not run a consumer or repeat earlier performance measurements.
 
@@ -118,9 +127,6 @@ These public repositories moved in place under `glebvmx`. The checks compared re
 | Project | Planned path | Remaining check |
 | --- | --- | --- |
 | Qedran | `qedran` | Complete the [pre-change checks](docs/MIGRATION.md#qedran-rename). |
-| ARP | `arp` | Verify repository identity under both names and obtain the stand result for the reviewed revision. |
-| STP | `stp` | Verify retained outputs and the required stand status. |
-| Switch | `l2-switch` | Verify retained driver and guest outputs and the required stand status. |
 
 Give each repository an English description and relevant GitHub topics. State whether the work is a design, an experiment or an implementation. Link the README to its documentation and evidence. Keep historical names in release and research records.
 
