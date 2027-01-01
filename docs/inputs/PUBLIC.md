@@ -181,7 +181,7 @@ The second host checked the model in two ways without network access.
 
 Both checks use APT semantics. Neither installs packages, runs maintainer scripts, verifies configuration order or boots the extracted root. A complete OS reconstruction still needs an independently provisioned base system and a record of the host inputs used for the build.
 
-The [offline root comparison](ROOT.md) found all 14,948 extracted package paths and 52 additional paths in the unmounted test root. It records the file, link and mode checks, the local additions and the mounts used during the earlier checks.
+The [offline root comparison](ROOT.md) found all 14,948 extracted package paths and 52 additional paths in the unmounted test root. It records the file, link and mode checks, the local additions and the mounts used during the earlier checks. A [native tool check](ROOT.md#which-native-tools-need-local-links) found nine of the eleven pinned commands directly in the extracted tree. Adding two local links made all eleven available for version queries.
 
 ### Release recovery and limits
 
