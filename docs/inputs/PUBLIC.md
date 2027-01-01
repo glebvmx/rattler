@@ -192,6 +192,8 @@ The [unversioned check](ROOT.md#unversioned-elf-symbols) found one candidate for
 
 The [Bazel launcher and embedded JDK inventory](bazel-elf/README.md) extends the comparison to tools outside the Debian archives. The package tree supplied candidates for nine direct library names and the embedded JDK supplied four. The location of `libjvm.so` illustrates why a matching name alone cannot predict loading.
 
+The [Rust nightly inventory](rust-elf/README.md) found name matches for 271 of 272 direct dependency entries in the two archive groups. The musl shared standard library requests `libc.so`. The Debian file with that name is a linker script. Whether the build uses this shared library remains open.
+
 ### Release recovery and limits
 
 The [release procedure](../../release/README.md#restore-independently) used the [v0.1.0 archive and digest](../../ROADMAP.md#rattler-v010). The packaging commit `07268feb34ba5f0ecec62ea29ab95d770c14a484` and tag commit `82cac78dd0edeba8ee7bd3f606b5d5a2080169b7` have the same Git tree. A second clone of a local checkout can omit the packaging commit when it is reachable only through remote-tracking refs. Fetch that full commit from the public fork before disconnecting and verify both the ID and tree equality.
