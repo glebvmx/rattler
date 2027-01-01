@@ -71,6 +71,12 @@ Have an external reviewer start from a clean public checkout with no project cre
 
 **RATTLER-04.** The [offline checker](ci/docs/README.md) runs in Baseline inputs. It checks relative links, fragments, images, the badge, the original README blob and the former fork path. Run the external audit separately on reviewed URLs and investigate missing or inconclusive responses. Continue visual review for layout and unsupported Markdown.
 
+### Short-lived credentials for GitHub Actions
+
+**RATTLER-13.** Keep the current GitHub-hosted runners and read-only workflow permissions. Evaluate OpenID Connect (OIDC) with Vault HA for future jobs that need private inputs. Grant token issuance only to the approved job. Bind each Vault role to the intended audience, repository ID, trusted workflow and protected ref or environment. Keep public pull request checks independent of Vault.
+
+Before adoption, demonstrate a short-lived, least-privilege grant on an approved revision. Show that forks, untrusted refs, a different repository and expired credentials are rejected. Verify that audit records identify the run without exposing secrets in logs or artifacts. Document revocation and rollback to the current workflow. Evaluate an isolated runner for trusted workloads separately.
+
 ### Repository continuity
 
 The [standalone migration proposal](docs/MIGRATION.md) tracks repository identities and acceptance. The [draft task plan](docs/ctx/project.yaml) preserves the RATTLER identifiers. The original fork retains the RATTLE-FORK tasks in its own plan. Any migration requires a separate proposal covering attribution, commit IDs, review history, protected refs, CI, Pages, the preservation release and published Rattler assets. Review “Detaching a fork” in GitHub Docs before proposing a migration.
