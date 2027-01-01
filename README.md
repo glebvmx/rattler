@@ -8,7 +8,9 @@
 
 **Rattler Lang** is an independently maintained research fork of [Anthropic’s Rattle](UPSTREAM.md), a Rust-like, dependently typed programming language for systems programming. Rattler focuses on compiler correctness, formal verification, performance and backward compatibility.
 
-**[Download v0.1.0 sources (130 MiB)](https://github.com/glebvmx/rattler/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz)** · [SHA256SUMS](https://github.com/glebvmx/rattler/releases/download/v0.1.0/SHA256SUMS) · [Release notes](https://github.com/glebvmx/rattler/releases/tag/v0.1.0) · [Verify and restore](#quick-start)
+[Historical pull requests](https://github.com/glebvmx/rattle/pulls) and the original releases remain in the [archive](UPSTREAM.md). Open new contributions here.
+
+**[Download v0.1.0 sources (130 MiB)](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz)** · [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) · [Release notes](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) · [Verify and restore](#quick-start)
 
 This [example from the Rattle test suite](rattle/tests/programs/separate/a/src/lib.rt#L23-L29) finds the larger of two bytes. The `ensures` clause expresses that promise in AnTT.
 
@@ -67,7 +69,7 @@ checked commits, tests and tools. No result establishes end-to-end correctness.
 
 ### Restore the v0.1.0 sources
 
-Download [rattler-0.1.0-source.tar.gz](https://github.com/glebvmx/rattler/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) and [SHA256SUMS](https://github.com/glebvmx/rattler/releases/download/v0.1.0/SHA256SUMS) into an empty directory. This archive includes all ten reviewed changes. GitHub’s automatic source archives contain the preserved compiler and the patches separately.
+Download [rattler-0.1.0-source.tar.gz](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) and [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) into an empty directory. This archive includes all ten reviewed changes. GitHub’s automatic source archives contain the preserved compiler and the patches separately.
 
 On Linux, compare the archive digest in `SHA256SUMS` with the value below. Then verify the download and restore the sources using Bash, Git and GNU tools.
 
@@ -139,7 +141,7 @@ Check the [Linux x86-64 requirements](BUILD.md#building-outside-the-project). Fo
 
 **From Anthropic.** The [preserved snapshot](UPSTREAM.md) includes the Rattle compiler, standard library, AnTT proof assistant, x86 model, examples and bootstrap. The compiler and proof sources still match that snapshot.
 
-**From Rattler.** [v0.1.0](https://github.com/glebvmx/rattler/releases/tag/v0.1.0) is the first source release. It ships the [RC2 profile](experiments/candidate/README.md) with changes to proof replay, library contracts, compilation and match guards. The [RC2 verification results](experiments/candidate/RC2.md) and [audit](experiments/candidate/AUDIT.md) cover that profile. The baseline remains unchanged.
+**From Rattler.** [v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) is the first source release. It ships the [RC2 profile](experiments/candidate/README.md) with changes to proof replay, library contracts, compilation and match guards. The [RC2 verification results](experiments/candidate/RC2.md) and [audit](experiments/candidate/AUDIT.md) cover that profile. The baseline remains unchanged.
 
 ### Bootstrap A/B
 

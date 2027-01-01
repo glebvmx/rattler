@@ -28,16 +28,16 @@ Keep consumer checkouts disposable. Record each check with its source commit, co
 
 For control A, see the [repeated consumer measurements and ELF comparison](experiments/12-bench/). The historical hosted tests below used [earlier consumer pins](https://github.com/glebvmx/rattler/blob/af889322e5b76e7bd7b7b318ce04e82b06a6377c/ci/baseline.go). The [current compatibility record](#compatibility) identifies the inputs for A.
 
-The [first hosted run](https://github.com/glebvmx/rattler/actions/runs/52383975754) used revision `af889322e5b76e7bd7b7b318ce04e82b06a6377c` and the existing amd64 package. All four jobs passed. Times include checkout and dependency resolution on separate Ubuntu 24.04 runners. They are individual observations, unsuitable for measuring small compiler speed changes.
+The [first hosted run](https://github.com/glebvmx/rattle/actions/runs/52383975754) used revision `af889322e5b76e7bd7b7b318ce04e82b06a6377c` and the existing amd64 package. All four jobs passed. Times include checkout and dependency resolution on separate Ubuntu 24.04 runners. They are individual observations, unsuitable for measuring small compiler speed changes.
 
 | Check | Elapsed | Coverage |
 |---|---:|---|
-| [Integrity](https://github.com/glebvmx/rattler/actions/runs/52383975754/job/162031373634) | 21 s | Source identity and input hashes |
-| [Upstream](https://github.com/glebvmx/rattler/actions/runs/52383975754/job/162031591103) | 11 min 12 s | cat program family |
-| [LZ4](https://github.com/glebvmx/rattler/actions/runs/52383975754/job/162031591164) | 10 min 17 s | Strict and permissive decoding, proof hashes, migration and regression |
-| [ACL](https://github.com/glebvmx/rattler/actions/runs/52383975754/job/162031591181) | 20 min 20 s | Default verifier with positive and negative proof cases |
+| [Integrity](https://github.com/glebvmx/rattle/actions/runs/52383975754/job/162031373634) | 21 s | Source identity and input hashes |
+| [Upstream](https://github.com/glebvmx/rattle/actions/runs/52383975754/job/162031591103) | 11 min 12 s | cat program family |
+| [LZ4](https://github.com/glebvmx/rattle/actions/runs/52383975754/job/162031591164) | 10 min 17 s | Strict and permissive decoding, proof hashes, migration and regression |
+| [ACL](https://github.com/glebvmx/rattle/actions/runs/52383975754/job/162031591181) | 20 min 20 s | Default verifier with positive and negative proof cases |
 
-The [recovery record](https://github.com/glebvmx/rattler/pull/1#issuecomment-8164433080) covers the published assets and independent compiler selection checks. The first hosted run verified the packaged and installed files. A separate offline check verified both consumers' Bazel outputs with SHA-256 and cmp. Those runs concern the historical compiler only.
+The [recovery record](https://github.com/glebvmx/rattle/pull/1#issuecomment-8164433080) covers the published assets and independent compiler selection checks. The first hosted run verified the packaged and installed files. A separate offline check verified both consumers' Bazel outputs with SHA-256 and cmp. Those runs concern the historical compiler only.
 
 In a disconnected Debian 13 user space, the upstream stack runner passed in 161.45 s including 72 Bazel actions and checks of core and std. An existing AnTT executable checked 2,178 declarations in 85 standard library modules with its cache disabled. Its locally measured SHA-256 was `b5675ff69747af4849c0019902cff3796a9473df0e23e723cbe721ff355d7aae`. Its provenance was not independently attested.
 

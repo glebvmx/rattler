@@ -122,7 +122,7 @@ type event struct {
 
 func check(root string, payload []byte, base, head string) error {
 	var e event
-	if json.Unmarshal(payload, &e) != nil || e.Repository.ID != 1515572435 ||
+	if json.Unmarshal(payload, &e) != nil || e.Repository.ID != 1520372976 ||
 		!commit.MatchString(base) || !commit.MatchString(head) ||
 		base != e.PR.Base.SHA || head != e.PR.Head.SHA {
 		return errors.New("wrong repository, invalid event or mismatched PR revisions")

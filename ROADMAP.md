@@ -2,9 +2,9 @@
 
 ## Rattler v0.1.0
 
-**RATTLER-05 completed.** [Rattler v0.1.0](https://github.com/glebvmx/rattler/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/rattler/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
+**RATTLER-05 completed.** [Rattler v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/rattler/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
 
-[Download rattler-0.1.0-source.tar.gz](https://github.com/glebvmx/rattler/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) · [SHA256SUMS](https://github.com/glebvmx/rattler/releases/download/v0.1.0/SHA256SUMS) · [Verify and restore](README.md#quick-start)
+[Download rattler-0.1.0-source.tar.gz](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) · [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) · [Verify and restore](README.md#quick-start)
 
 Archive SHA-256
 
@@ -73,6 +73,6 @@ Have an external reviewer start from a clean public checkout with no project cre
 
 ### Repository continuity
 
-The [standalone migration proposal](docs/MIGRATION.md) tracks repository identities and acceptance. The [draft task plan](docs/ctx/standalone.yaml) preserves the RATTLER identifiers. The original fork retains the RATTLE-FORK tasks. Any migration requires a separate proposal covering attribution, commit IDs, review history, protected refs, CI, Pages, the preservation release and published Rattler assets. Review “Detaching a fork” in GitHub Docs before proposing a migration.
+The [standalone migration proposal](docs/MIGRATION.md) tracks repository identities and acceptance. The [draft task plan](docs/ctx/project.yaml) preserves the RATTLER identifiers. The original fork retains the RATTLE-FORK tasks in its own plan. Any migration requires a separate proposal covering attribution, commit IDs, review history, protected refs, CI, Pages, the preservation release and published Rattler assets. Review “Detaching a fork” in GitHub Docs before proposing a migration.
 
 See [Contributing](CONTRIBUTING.md) for how to propose and verify one item.

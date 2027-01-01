@@ -40,13 +40,30 @@ var (
 	attr    = regexp.MustCompile(`\s+([\w:.-]+)\s*=\s*("[^"]*"|'[^']*')`)
 )
 
-// Exempt only the rename record and the exact rejected inputs. In particular,
-// a new checkout URL on the same line or in a shell example must still fail.
+// Permit historical destinations only in the documents that cite them.
+var archived = regexp.MustCompile(`\(https://github\.com/` + former +
+	`/(?:pulls|pull/[0-9]+(?:#issuecomment-[0-9]+)?|actions/runs/[0-9]+(?:/job/[0-9]+)?|releases/(?:tag|download)/(?:v0\.1\.0|upstream-2026-12-17-3237c1496)(?:/rattler-0\.1\.0-source\.tar\.gz|/SHA256SUMS)?)\)`)
+
+func archiveDoc(name string) bool {
+	switch name {
+	case "UPSTREAM.md", "README.md", "RECOVERY.md", "VERIFICATION.md", "ROADMAP.md":
+		return true
+	}
+	return false
+}
+
+// A new checkout URL on the same line or in a shell example must still fail.
 func stalePath(name, data string) bool {
+	if archiveDoc(name) {
+		data = archived.ReplaceAllString(data, "")
+	}
 	switch name {
 	case "UPSTREAM.md":
 		data = strings.Replace(data, "renamed from `"+former+"` to `glebvmx/rattler`", "", 1)
-	case "ci/baseline_test.go":
+	case "ci/baseline.go", "ci/baseline_test.go":
+		data = strings.ReplaceAll(data, `"https://github.com/`+former+`/releases/download/" + tag + "/anthropics-rattle.bundle"`, "")
+	}
+	if name == "ci/baseline_test.go" {
 		data = strings.Replace(data, `{"old name", "`+former+`", id, false},`, "", 1)
 		data = strings.Replace(data, `{"original reused", "`+former+`", "1515572436", false},`, "", 1)
 	}
@@ -276,7 +293,10 @@ func lineRange(fragment, content string) bool {
 
 func (t tree) checkLink(from, target string) error {
 	u, err := url.Parse(target)
-	if err != nil || target == "" || u.User != nil || u.Opaque != "" || stale.MatchString(u.Path) {
+	if err != nil || target == "" || u.User != nil || u.Opaque != "" {
+		return fmt.Errorf("invalid URL")
+	}
+	if stale.MatchString(u.Path) && !(archiveDoc(from) && archived.FindString("("+target+")") == "("+target+")") {
 		return fmt.Errorf("invalid URL")
 	}
 	if u.IsAbs() || u.Host != "" {

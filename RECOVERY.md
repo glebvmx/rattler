@@ -6,7 +6,7 @@ The bundle includes HEAD and the only upstream branch, main. No tags, gitlinks o
 
 ## Restore the upstream source
 
-Download the six individual assets from the [preservation release](https://github.com/glebvmx/rattler/releases/tag/upstream-2026-12-17-3237c1496) (including SHA256SUMS) into one directory and run from there. Use an empty destination. Only the file protocol is needed.
+Download the six individual assets from the [preservation release](https://github.com/glebvmx/rattle/releases/tag/upstream-2026-12-17-3237c1496) (including SHA256SUMS) into one directory and run from there. Use an empty destination. Only the file protocol is needed.
 
 ```sh
 set -eu

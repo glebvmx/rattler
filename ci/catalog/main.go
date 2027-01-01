@@ -26,7 +26,7 @@ import (
 const (
 	owner     = "glebvmx"
 	ownerID   = 40228716
-	projectID = 1515572435
+	projectID = 1520372976
 	host      = "https://github.com/" + owner + "/"
 	start     = "<!-- catalog:begin -->"
 	stop      = "<!-- catalog:end -->"
