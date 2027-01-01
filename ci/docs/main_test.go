@@ -255,19 +255,19 @@ func TestPictureSource(t *testing.T) {
 	if len(doc.links) != 2 || doc.links[0] != "dark.svg" || doc.links[1] != "light.svg" {
 		t.Fatalf("picture references: %v", doc.links)
 	}
-	if (tree{}).checkPage(`<source srcset="/rattler/missing.svg">`) == nil {
+	if (tree{}).checkPage(`<source srcset="/qedran/missing.svg">`) == nil {
 		t.Fatal("accepted a missing picture source")
 	}
 }
 
 func TestPages(t *testing.T) {
 	files := tree{paths: map[string]bool{
-		"docs/index.html": true, "docs/ru/index.html": true, "docs/site.css": true,
+		"docs/index.html": true, "docs/articles/example/index.html": true, "docs/site.css": true,
 	}}
-	if err := files.checkPage(`<a href="/rattler/"><a href='/rattler/ru/#about'><link href="/rattler/site.css?v=1">`); err != nil {
+	if err := files.checkPage(`<a href="/qedran/"><a href='/qedran/articles/example/#about'><link href="/qedran/site.css?v=1">`); err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range []string{"/rattler/missing/", "/site.css", "/rattler/../README.md", "/rattler/no.png"} {
+	for _, bad := range []string{"/rattler/site.css", "/qedran/missing/", "/site.css", "/qedran/../README.md", "/qedran/no.png"} {
 		if files.checkPage(`<img src="`+bad+`">`) == nil {
 			t.Fatal("accepted", bad)
 		}

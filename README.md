@@ -8,7 +8,7 @@
 <h1 align="center">Designed for AI. Verified by mathematics.</h1>
 
 <p align="center">
-  <a href="https://github.com/glebvmx/rattler/actions/workflows/baseline.yml?query=branch%3Amain"><img src="https://github.com/glebvmx/rattler/actions/workflows/baseline.yml/badge.svg?branch=main&amp;event=push" alt="Baseline CI on main"></a>
+  <a href="https://github.com/glebvmx/qedran/actions/workflows/baseline.yml?query=branch%3Amain"><img src="https://github.com/glebvmx/qedran/actions/workflows/baseline.yml/badge.svg?branch=main&amp;event=push" alt="Baseline CI on main"></a>
 </p>
 
 Qedran is an independent research language for systems programming with AI agents.
@@ -74,7 +74,7 @@ checked commits, tests and tools. No result establishes end-to-end correctness.
 
 ## Quick Start
 
-Clone [the repository](https://github.com/glebvmx/rattler) into a directory named `qedran` on Linux x86-64. With Git and GNU coreutils available, run the following from its parent directory.
+Clone [the repository](https://github.com/glebvmx/qedran) into a directory named `qedran` on Linux x86-64. With Git and GNU coreutils available, run the following from its parent directory.
 
 ```sh
 cd qedran

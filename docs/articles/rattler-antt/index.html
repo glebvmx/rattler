@@ -5,43 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Rattler Verifies Programs with AnTT</title>
 <meta name="description" content="Trace a four-byte line of output through the exprc example, from a Rattle interpreter to an x86 Linux executable. See exactly where the proof starts and ends.">
-<link rel="canonical" href="https://glebvmx.github.io/rattler/articles/rattler-antt/">
-<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/rattler/articles/rattler-antt/">
-<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/rattler/articles/rattler-antt/">
+<link rel="canonical" href="https://glebvmx.github.io/qedran/articles/rattler-antt/">
+<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/qedran/articles/rattler-antt/">
+<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/qedran/articles/rattler-antt/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How Rattler Verifies Programs with AnTT">
 <meta property="og:description" content="Trace a four-byte line of output through the exprc example, from a Rattle interpreter to an x86 Linux executable. See exactly where the proof starts and ends.">
-<meta property="og:url" content="https://glebvmx.github.io/rattler/articles/rattler-antt/">
-<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png">
+<meta property="og:url" content="https://glebvmx.github.io/qedran/articles/rattler-antt/">
+<meta property="og:image" content="https://glebvmx.github.io/qedran/brand/qedran/social-1200x630.png">
 <meta property="og:image:alt" content="Rattler Lang">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://glebvmx.github.io/rattler/articles/rattler-antt/", "name": "How Rattler Verifies Programs with AnTT", "description": "Trace a four-byte line of output through the exprc example, from a Rattle interpreter to an x86 Linux executable. See exactly where the proof starts and ends.", "inLanguage": "en", "image": "https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png", "headline": "How Rattler Verifies Programs with AnTT", "about": {"@type": "SoftwareSourceCode", "name": "Rattler Lang", "codeRepository": "https://github.com/glebvmx/rattler"}}</script>
-<link rel="icon" type="image/svg+xml" href="/rattler/brand/qedran/favicon.svg">
-<link rel="stylesheet" href="/rattler/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://glebvmx.github.io/qedran/articles/rattler-antt/", "name": "How Rattler Verifies Programs with AnTT", "description": "Trace a four-byte line of output through the exprc example, from a Rattle interpreter to an x86 Linux executable. See exactly where the proof starts and ends.", "inLanguage": "en", "image": "https://glebvmx.github.io/qedran/brand/qedran/social-1200x630.png", "headline": "How Rattler Verifies Programs with AnTT", "about": {"@type": "SoftwareSourceCode", "name": "Rattler Lang", "codeRepository": "https://github.com/glebvmx/qedran"}}</script>
+<link rel="icon" type="image/svg+xml" href="/qedran/brand/qedran/favicon.svg">
+<link rel="stylesheet" href="/qedran/site.css">
 </head>
 <body>
 <main>
-<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/rattler/">Qedran</a></nav>
+<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/qedran/">Qedran</a></nav>
 <header><div><span>Research notes</span><h1>How Rattler Verifies Programs with AnTT</h1></div></header>
 <p><strong>Archive.</strong> This article predates the change of name to <a href="https://qedran.dev/">Qedran</a>. It retains the original terminology and results.</p>
-<article><p>The <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/README.md">expression compiler example</a> in Rattler Lang takes a small expression and emits a Linux executable. In the example, the expression adds 1 and 2, multiplies by 7 and negates the result. The program should print <code>-21</code> followed by a newline. That last byte is part of the theorem.</p>
-<p>Anthropic wrote this example for the Rattle programming language. <a href="https://github.com/glebvmx/rattler">Rattler Lang</a> preserves it alongside AnTT, the proof assistant that checks the argument. You can follow this particular claim by reading four files.</p>
+<article><p>The <a href="https://github.com/glebvmx/qedran/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/README.md">expression compiler example</a> in Rattler Lang takes a small expression and emits a Linux executable. In the example, the expression adds 1 and 2, multiplies by 7 and negates the result. The program should print <code>-21</code> followed by a newline. That last byte is part of the theorem.</p>
+<p>Anthropic wrote this example for the Rattle programming language. <a href="https://github.com/glebvmx/qedran">Rattler Lang</a> preserves it alongside AnTT, the proof assistant that checks the argument. You can follow this particular claim by reading four files.</p>
 <h2>What counts as the right answer?</h2>
-<p>Start with <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/src/lib.rt#L24-L37">the interpreter and compiler</a>. The interpreter evaluates an expression, reads the 64-bit result as signed, converts it to decimal text and appends a newline. The compiler produces a vector of bytes. Its contract says that running those bytes under the model must print the specified text.</p>
-<p>Both contracts refer to the same <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/specs/Twins.antt#L27-L33">AnTT definition</a>, called a twin. This shared definition lets the contracts refer to the meaning of an expression even though they cannot call the Rattle interpreter directly.</p>
+<p>Start with <a href="https://github.com/glebvmx/qedran/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/src/lib.rt#L24-L37">the interpreter and compiler</a>. The interpreter evaluates an expression, reads the 64-bit result as signed, converts it to decimal text and appends a newline. The compiler produces a vector of bytes. Its contract says that running those bytes under the model must print the specified text.</p>
+<p>Both contracts refer to the same <a href="https://github.com/glebvmx/qedran/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/specs/Twins.antt#L27-L33">AnTT definition</a>, called a twin. This shared definition lets the contracts refer to the meaning of an expression even though they cannot call the Rattle interpreter directly.</p>
 <p>Why trust the duplicate definition? The interpreter has its own obligation to return the text described by the twin. If someone removed the newline from the interpreter alone, its result would be one byte short and that obligation would fail.</p>
 <h2>How two compiler passes fit together</h2>
-<p>The <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/proofs/Compile.antt#L11-L18">proof of the compiler’s return value</a> uses the contracts of two smaller pieces. The first emits instructions that leave the expression’s value in the x86 register <code>rax</code>. The second wraps that code in an executable that prints the value. Their contracts meet at the register value, so the top-level proof can connect them without repeating the argument for each instruction.</p>
+<p>The <a href="https://github.com/glebvmx/qedran/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/proofs/Compile.antt#L11-L18">proof of the compiler’s return value</a> uses the contracts of two smaller pieces. The first emits instructions that leave the expression’s value in the x86 register <code>rax</code>. The second wraps that code in an executable that prints the value. Their contracts meet at the register value, so the top-level proof can connect them without repeating the argument for each instruction.</p>
 <h2>Read the assumptions before using the result</h2>
-<p>The <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/specs/Process.antt#L71-L109">process specification</a> requires an open standard output and permission to write and exit. Under its assumptions, writes make progress and no outside event interferes. Every fair execution in the model must produce the exact text, perform no other visible action and exit with status zero.</p>
-<p>One boundary is easy to overlook. The theorem starts with an expression tree. The <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/README.md#what-is-trusted">command-line driver</a> parses the user’s text and saves the executable. Its memory safety proof leaves the accuracy of those two steps open. A test that feeds text to the driver and checks the resulting program’s output still answers a useful question.</p>
+<p>The <a href="https://github.com/glebvmx/qedran/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/specs/Process.antt#L71-L109">process specification</a> requires an open standard output and permission to write and exit. Under its assumptions, writes make progress and no outside event interferes. Every fair execution in the model must produce the exact text, perform no other visible action and exit with status zero.</p>
+<p>One boundary is easy to overlook. The theorem starts with an expression tree. The <a href="https://github.com/glebvmx/qedran/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/examples/exprc/README.md#what-is-trusted">command-line driver</a> parses the user’s text and saves the executable. Its memory safety proof leaves the accuracy of those two steps open. A test that feeds text to the driver and checks the resulting program’s output still answers a useful question.</p>
 </article>
 <section>
 <h2>Further reading</h2>
-<a href="/rattler/">Qedran</a>
-<a href="/rattler/articles/what-is-rattler-lang/">Checking the evidence behind a verified build</a>
-<a href="/rattler/articles/rattler-rattle-rust/">Language design and verification compared with Rust</a>
+<a href="/qedran/">Qedran</a>
+<a href="/qedran/articles/what-is-rattler-lang/">Checking the evidence behind a verified build</a>
+<a href="/qedran/articles/rattler-rattle-rust/">Language design and verification compared with Rust</a>
 </section>
-<footer><a href="https://github.com/glebvmx/rattler">Qedran on GitHub</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache 2.0 license</a></footer>
+<footer><a href="https://github.com/glebvmx/qedran">Qedran on GitHub</a><a href="https://github.com/glebvmx/qedran/blob/main/LICENSE">Apache 2.0 license</a></footer>
 </main>
 </body>
 </html>
