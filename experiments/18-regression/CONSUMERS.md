@@ -106,9 +106,22 @@ OS, compiler trees, Bazel action cache and proof outputs. Start with the [native
 and the same six compiler and core pins. Preserve the sibling AnTT tree.
 Do not bootstrap a compiler to fill a missing input.
 
-1. In an empty `CONSUMER_DIR`, prepare six bare Git repositories named
-   `<repo>.git`. Fetch the source SHA and the release tag from each
-   `https://github.com/glebvmx/<repo>.git`. Keep the tag under
+The [matrix](matrix_test.go) fixes the local filenames used by the
+[driver](consumers_test.go). Keep them when fetching from a renamed project.
+
+| GitHub repository under `glebvmx` | Bare repository in `CONSUMER_DIR` |
+| --- | --- |
+| `arp` | `rattler-arp.git` |
+| `ip-prefix` | `rattler-ip.git` |
+| `stp` | `rattler-stp.git` |
+| `acl-engine` | `rattle-acl-engine.git` |
+| `l2-switch` | `rattler-switch.git` |
+| `rattle-rnd` | `rattle-rnd.git` |
+
+1. Start with an empty `CONSUMER_DIR`. For each row, create the bare
+   repository in the right column. Fetch the source SHA and release tag
+   from `https://github.com/glebvmx/<name>.git` using the name in the
+   left column. Keep the tag under
    `refs/tags/<tag>`. Obtain each named asset from the publisher's
    release. Place the original archives next to the bare repositories.
 2. Include the pinned Switch dependencies
