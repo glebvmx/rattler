@@ -135,3 +135,59 @@ extended attributes and runtime mount contents. It neither configures a
 bootable system nor determines the minimum inputs for a compiler build.
 It ran no bootstrap, proof or consumer suite. Independent replication
 remains open.
+
+## Which native tools need local links?
+
+On 1 January 2027 UTC a maintainer tested a fresh copy of the retained
+package tree on the second host. The three extraction manifests above
+and the [native tool inventory](native-tools.tsv) matched before the test.
+No account files, toolchain mounts, home configuration, Python bytecode
+from the prepared root or host device binds were added.
+
+| Links added under `/usr/bin` | Matching binaries that returned version information | Other results |
+| --- | ---: | --- |
+| None | 9 of 11 | Missing `awk` and `cc` |
+| `awk → mawk`, `cc → bash` | 10 of 11 | The digest check rejected the misdirected `cc` before invocation |
+| `awk → mawk`, `cc → gcc` | 11 of 11 | All matched |
+
+The last row needed only two extra paths. The inventory also checks
+`gcc` under its own name. Both `cc` and `gcc` resolve to the same bytes.
+For a separate smoke test the host then added `sh → bash` and `c++ → g++`.
+Inside `/bin/sh`, both compiler drivers reported `x86_64-linux-gnu` for
+`-dumpmachine` and awk evaluated 41 + 1 as 42. The inventory has no
+separate pin for `sh` or `c++`.
+
+### Repeat the native tool check
+
+Use a trusted, stable extraction from [the steps above](#repeat-the-extraction)
+and a fresh private working directory. Run the [script](native-root.sh)
+as a non-root user on isolated Linux amd64. Set `REVIEW` to the absolute
+checkout path and `PACKAGES` to the absolute extracted package path.
+The host needs Bash, GNU coreutils, findutils, awk, util-linux, unprivileged
+user namespaces and GNU chroot at `/usr/sbin/chroot`. Use a filesystem
+that permits execution and has room for a complete copy.
+
+```bash
+set -euo pipefail
+bash "$REVIEW/docs/inputs/native-root.sh" "$PACKAGES" > output.log 2>&1
+sha256sum output.log bare.tsv redirected.tsv linked.tsv
+```
+
+The script copies the tree, checks the manifests and changes links only
+in the copy. Each invocation uses a private user, mount and network
+namespace with a read-only bind mount, an empty environment apart from
+`PATH` and `LC_ALL` supplied to the launcher, and no mounted procfs.
+The host kernel, isolation tools and extraction trust chain remain inputs.
+The script keeps version output in separate `*.versions` files. The
+observed exit code was zero and the last line was `PASS`.
+
+```text
+d538e5e332ddf857ef4613ee865d267b4eda0f1a19af71515637d1b2e4bbab8d  output.log
+84615809daa92832f41195b501b3eca2a36f4a04cda0abb37f97c296f9643590  bare.tsv
+6b87136319d30863e24401b56deaaa6e120f626650e6ab2e35c0ea2d97cbec2f  redirected.tsv
+c7b9b93c7bbf74340cee360581ec3c411c734e65cfaf4b8ff863025c219bd2c5  linked.tsv
+```
+
+This checks command lookup, executable bytes and startup for these
+arguments. It leaves compilation, linking, other runtime dependencies,
+proofs and independent third-party reproduction open.
