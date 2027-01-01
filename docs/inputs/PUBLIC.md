@@ -196,7 +196,7 @@ The [Rust nightly inventory](rust-elf/README.md) found name matches for 271 of 2
 
 ### Release recovery and limits
 
-The [release procedure](../../release/README.md#restore-independently) used the [v0.1.0 archive and digest](../../ROADMAP.md#rattler-v010). The packaging commit `07268feb34ba5f0ecec62ea29ab95d770c14a484` and tag commit `82cac78dd0edeba8ee7bd3f606b5d5a2080169b7` have the same Git tree. A second clone of a local checkout can omit the packaging commit when it is reachable only through remote-tracking refs. Fetch that full commit from the public fork before disconnecting and verify both the ID and tree equality.
+The [release procedure](../../release/README.md#restore-independently) used the [v0.1.0 archive and digest](../../ROADMAP.md#source-release-v010). The packaging commit `07268feb34ba5f0ecec62ea29ab95d770c14a484` and tag commit `82cac78dd0edeba8ee7bd3f606b5d5a2080169b7` have the same Git tree. A second clone of a local checkout can omit the packaging commit when it is reachable only through remote-tracking refs. Fetch that full commit from the public fork before disconnecting and verify both the ID and tree equality.
 
 Offline restoration and applying the RC2 series to a separate upstream checkout produced `0910be818f0d294300395cfba2a0c40d577af4f7`. The complete 59,156-entry inventory and 43 change records matched. The verifier rejected a missing file, edited bytes, an extra file, a changed executable bit and a redirected symlink. After undoing the changes, the tree and archive digest verified again.
 

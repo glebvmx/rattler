@@ -24,14 +24,14 @@ The [documentation checker](ci/docs/README.md) reads the committed tree. Its opt
 
 ## Building outside the project
 
-For a separate source build, start in a fresh, disposable checkout with the [audited inputs](#audited-inputs). Follow the [upstream procedure](rattle/README.md#building-from-source) from `rattle/`. It uses rustup with the toolchain selected in `antt/`, adds the musl target, builds AnTT with Cargo and bootstraps Rattle. The script replaces previous build outputs. Never run it in a workspace that holds reference artifacts. A cold setup needs network access to obtain the toolchain and dependencies unless they have already been provisioned.
+For a separate source build, start in a fresh, disposable checkout with the [audited inputs](#audited-inputs). Follow the [upstream procedure](rattle/README.md#building-from-source) from `rattle/`. It uses rustup with the toolchain selected in `antt/`, adds the musl target, builds AnTT with Cargo and bootstraps the compiler. The script replaces previous build outputs. Never run it in a workspace that holds reference artifacts. A cold setup needs network access to obtain the toolchain and dependencies unless they have already been provisioned.
 
 An external user can inspect these sources and attempt the networked procedure without project credentials. An independent end-to-end build from public inputs has not been demonstrated.
 
 - **Offline inputs.** Reproducing the recorded environment requires OS packages, Rust components, vendored crates, registry and Bazel data, and the [pinned consumer inputs](VERIFICATION.md#compatibility). See the [versioned inventory](docs/inputs/) for archive coverage and the public source of the separately retained ACL lock. The [recorded digests](#offline-preparation-results) cannot reconstruct missing files.
 - **Evidence.** A new run generates its own logs. Auditing the original maintainer attestations requires the original private logs and artifacts listed in the [stand procedure](ci/stand/README.md#attesting-the-frozen-inputs). A successful source build alone cannot reproduce those attestations.
 
-For a new build, record the host, paths, environment, versions, resolved input hashes and a comparison of the last two optimized stages. Compare Rattle and AnTT against the [published control hashes](ci/stand/compiler.sha256) and report any differences.
+For a new build, record the host, paths, environment, versions, resolved input hashes and a comparison of the last two optimized stages. Compare the compiler and AnTT against the [published control hashes](ci/stand/compiler.sha256) and report any differences.
 
 - **Testing a new compiler.** Record the new executable hashes. Run [proof checks](VERIFICATION.md#required-checks) in isolation. For separate consumer experiments, verify that the installed and Bazel-selected compiler bytes match the new compiler under test. Attribute results only to that build and its actual inputs. If the toolchain cannot be identified, leave the result unverified.
 - **Checking the baseline.** The recorded compatibility procedure requires the original control A bytes and pinned consumer inputs. Never substitute a new build, change a pin or reuse an attestation for a different compiler. Without the original inputs, report the baseline check as unavailable.
@@ -62,7 +62,7 @@ sha256sum build/stage4/rattle build/stage5/rattle build/rattle
 
 The script builds AnTT, generates sources and creates the first compiler using the reference frontend. It then builds the full compiler and an optimized intermediate compiler. It compares the final two O3 directories recursively. Preserve the exit status and the full comparison result.
 
-The two offline experiments used separate workspaces on one host. The final Rattle and AnTT executables matched across runs. The Rattle executable differed from the historical package. The results establish repeatability on this host alone.
+The two offline experiments used separate workspaces on one host. The final compiler and AnTT executables matched across runs. The compiler executable differed from the historical package. The results establish repeatability on this host alone.
 
 ## Offline preparation results
 

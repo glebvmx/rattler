@@ -1,6 +1,6 @@
 # Contributing to Qedran
 
-Qedran is an independent research language derived from Anthropic’s Rattle. Anthropic’s original contribution policy applies to the original release. Read [Project Status](README.md#project-status) and the [roadmap](ROADMAP.md#backlog) before proposing work. Report security or proof-soundness issues through [SECURITY.md](SECURITY.md).
+Qedran is an independent research language. Anthropic’s contribution policy applies to the [upstream release](UPSTREAM.md). Read [Project Status](README.md#project-status) and the [roadmap](ROADMAP.md#backlog) before proposing work. Report security or proof-soundness issues through [SECURITY.md](SECURITY.md).
 
 ## Prepare a change
 
@@ -9,7 +9,7 @@ Qedran is an independent research language derived from Anthropic’s Rattle. An
 3. Preserve Git history, attribution, [LICENSE](LICENSE), [NOTICE](NOTICE) and any applicable third-party notices. For an adaptation, link the source commit, record its license and explain what changed.
 4. Keep the [preserved paths](UPSTREAM.md) intact. The baseline job enforces the original compiler, AnTT, x86 model, skills, agent instructions and license files. Put proposed patches, isolated callers, evidence and limits in [experiments](experiments/) until a separate development policy is approved.
 
-Use Go for new automation. For language work, read the [Rattle guide](skills/rattle/SKILL.md) and [AnTT guide](skills/antt/SKILL.md). Keep existing upstream tools available. Avoid generated binaries, build trees, credentials, internal addresses and private logs in commits or PRs.
+Use Go for new automation. For language work, read the [language guide](skills/rattle/SKILL.md) and [AnTT guide](skills/antt/SKILL.md). Keep existing upstream tools available. Avoid generated binaries, build trees, credentials, internal addresses and private logs in commits or PRs.
 
 ## Supply evidence
 

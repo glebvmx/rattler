@@ -33,33 +33,29 @@
 <h1 lang="en">Designed for AI. <strong>Verified by mathematics.</strong></h1>
 </header>
 <article><p>Qedran is a systems programming language for AI agents. An agent can propose a program and a contract. AnTT checks the proof of a specific property under stated assumptions. <strong>Full compiler correctness remains open.</strong></p>
-<p><a href="https://github.com/glebvmx/rattler">Source on GitHub</a> · <a href="https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md">Language guide</a> · <a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md#building-outside-the-project">Build instructions</a></p>
-<h2>A contract you can read</h2>
-<p>A function returning a byte can produce any number from 0 to 255. How do we specify that it must return the larger of two inputs? The Rattle test suite uses an <code>ensures</code> clause.</p>
-<pre><code class="language-rattle">#[inline]
-#[total]
-pub fn max(x: u8, y: u8) -&gt; u8
-    ensures { result ≡ specs.larger x y }
+<p><a href="https://github.com/glebvmx/rattler">Source on GitHub</a> · <a href="https://qedran.dev/">qedran.dev</a> · <a href="https://github.com/glebvmx/rattler/blob/main/rattle/docs/GUIDE.md">Language guide</a> · <a href="https://github.com/glebvmx/rattler/blob/main/BUILD.md#building-outside-the-project">Build instructions</a></p>
+<h2>When does a packet expire?</h2>
+<p>In <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/src/lib.rt#L8-L12">IP Prefix</a>, a packet with two hops left can take one more hop. A packet with one hop left expires.</p>
+<pre><code class="language-qedran">pub fn decrement(hops: u8) -&gt; Option&lt;u8&gt;
+    ensures { result ≡ specs.next hops }
 {
-    if x &lt; y { y } else { x }
+    if hops &lt;= 1 { None } else { Some(hops - 1) }
 }
 </code></pre>
-<p>Example © 2026 Anthropic PBC · <a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache-2.0</a> · <a href="https://github.com/glebvmx/rattler/blob/main/NOTICE">NOTICE</a></p>
-<p>Read the <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/src/lib.rt#L23-L29">function</a> alongside its <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/specs/Lib.antt#L8-L9">specification</a>. For inputs 9 and 4, the function takes the second branch and returns 9. The <a href="https://github.com/glebvmx/rattler/blob/main/rattle/tests/programs/separate/a/proofs/Lib.antt#L21-L22">AnTT proof</a> covers both branches for every pair of bytes.</p>
-<h2>Where does Qedran come from?</h2>
-<p>Qedran is an independent research project derived from <a href="https://github.com/glebvmx/rattler/blob/main/UPSTREAM.md">Anthropic’s Rattle</a>. It has no official affiliation with Anthropic. The <code>qedran</code> command and its <code>rattle</code> alias use the same executable. The historical articles below retain the name Rattler Lang.</p>
+<p><code>decrement(2)</code> returns <code>Some(1)</code>. Both zero and one give <code>None</code>. The <code>ensures</code> clause ties this result to the <a href="https://github.com/glebvmx/rattler-ip/blob/397571a1da4f6f0c2d7cf5c7e5502a5d9ded92d0/forward/specs/Lib.antt#L9-L10">AnTT specification</a>. The contract only covers the counter. It makes no guarantee about route selection or packet delivery.</p>
 <h2>From source to a claim about an executable</h2>
 <p>The compiler translates source into an intermediate representation. For verified programs it generates proof obligations. AnTT checks the proofs. The <a href="https://github.com/glebvmx/rattler/tree/main/rattle/examples/exprc">expression compiler example</a> shows how to specify the output of an x86 Linux program under a model of the machine.</p>
 <p>The <a href="https://github.com/glebvmx/rattler/blob/main/ci/stand/README.md#attesting-the-frozen-inputs">reference run</a> recorded 4,092 standard tests and 307 proof and verdict tests, including three cached results. The project checks pinned versions of an LZ4 decoder and an ACL engine. The <a href="https://github.com/glebvmx/rattler/blob/main/VERIFICATION.md">verification notes</a> explain which assumptions remain.</p>
 <p><strong>Research use only.</strong> Build from source in isolation on Linux x86-64 with trusted inputs. No compiler binary ships with the repository. The project offers no production safety guarantee.</p>
 </article>
 <section>
-<h2>Further reading</h2>
-<a href="/rattler/articles/what-is-rattler-lang/">What is Rattler Lang?</a>
-<a href="/rattler/articles/rattler-rattle-rust/">Rattler, Rattle and Rust — Language Design and Verification</a>
-<a href="/rattler/articles/rattler-antt/">How Rattler Verifies Programs with AnTT</a>
+<h2>Origins and earlier research</h2>
+<p>Qedran is an independent research project derived from <a href="https://github.com/glebvmx/rattler/blob/main/UPSTREAM.md">Anthropic’s Rattle</a>. It has no official affiliation with Anthropic. The following articles preserve their original terminology.</p>
+<a href="/rattler/articles/what-is-rattler-lang/">Checking the evidence behind a verified build</a>
+<a href="/rattler/articles/rattler-rattle-rust/">Language design and verification compared with Rust</a>
+<a href="/rattler/articles/rattler-antt/">Checking program proofs with AnTT</a>
 </section>
-<footer><a href="https://github.com/glebvmx/rattler">glebvmx/rattler</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache 2.0 license</a></footer>
+<footer><a href="https://github.com/glebvmx/rattler">Qedran on GitHub</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache 2.0 license</a></footer>
 </main>
 </body>
 </html>
