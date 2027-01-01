@@ -184,6 +184,7 @@ Both checks use APT semantics. Neither installs packages, runs maintainer script
 The [offline root comparison](ROOT.md) found all 14,948 extracted package paths and 52 additional paths in the unmounted test root. It records the file, link and mode checks, the local additions and the mounts used during the earlier checks. A [native tool check](ROOT.md#which-native-tools-need-local-links) found nine of the eleven pinned commands directly in the extracted tree. Adding two local links made all eleven available for version queries.
 The [script interpreter check](ROOT.md#script-interpreter-paths) found 75 requests for a missing `/bin/sh` and one for a missing `/usr/bin/awk`. The prepared copy resolved all 180 interpreter paths without running the scripts.
 The [ELF check](ROOT.md#elf-interpreter-paths) covered the remaining 307 executable file paths. All 303 requests for a loader resolved inside the original package tree. Four files had no interpreter header.
+The [direct dependency inventory](ROOT.md#direct-elf-dependencies) found candidates with matching names for all 53 direct library names. Runtime selection remains open.
 
 ### Release recovery and limits
 

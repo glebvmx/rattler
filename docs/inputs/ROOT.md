@@ -337,3 +337,69 @@ the working directory stayed unused and the report remained identical.
 The result covers loader paths in this extraction. It leaves shared
 library lookup, symbol versions, runtime mounts, execution and external
 reproduction open.
+
+## Direct ELF dependencies
+
+On 1 January 2027 UTC the second host inspected the dynamic entries of
+the [307 previously selected paths](#elf-interpreter-paths). **305 paths**
+declared 614 direct `DT_NEEDED` entries covering **53 distinct names**.
+The bare package tree supplied a matching candidate for each name under
+`/usr/lib/x86_64-linux-gnu`. The check used that single directory as
+a fixed search location for the comparison. Actual runtime selection
+remains open.
+
+| Observation | Result |
+| --- | --- |
+| No `DT_NEEDED` entries | The loader itself and `/usr/sbin/ldconfig` |
+| `DT_RPATH` entries | 0 |
+| `DT_RUNPATH` entries | `/usr/bin/expr` and `/usr/bin/factor` each specify `/usr/lib/x86_64-linux-gnu` |
+| Direct dependencies of both commands | `libgmp.so.10` and `libc.so.6` |
+
+The counts are by input path. For example, `ld-linux-x86-64.so.2`
+appears 16 times as a direct dependency. The earlier count of 303
+interpreter requests concerns a different field, `PT_INTERP`.
+
+The two tab-separated reports use LF endings and have no header.
+
+- [Dynamic entries](elf-dynamic.tsv) contains the relative path, tag
+  without the `DT_` prefix and value in file order for each path.
+  Two dashes in separate fields mark a path with none of the three tags.
+  SHA-256 `f150ff3bd938e8635232d3da4128eff2fcd9c8409b6992864e823732c0be590c`.
+- [Candidates](elf-candidates.tsv) lists each distinct name in C sort
+  order, its resolved path relative to the package root (shown with a
+  leading slash) and the file SHA-256. Each target was a regular
+  little-endian ELF64 x86-64 object of type `DYN` with a matching
+  `DT_SONAME`. The table SHA-256 is
+  `082c7d0c835f82f56964d622f4cf53332d4dd5a00c9cb1a3fe23477f9ba11906`.
+
+### Repeat the dependency check
+
+Use the [ELF check prerequisites](#repeat-the-elf-check) and host
+GNU grep and cmp. Keep the same trusted, stable, unmounted extraction.
+In a fresh private directory outside the inputs, set `REVIEW` to the
+checkout, `PACKAGES` to the original extraction and `LOADERS` to the
+retained `elf-report/loaders.tsv`. Use absolute paths and run offline
+as a non-root user.
+
+```bash
+set -euo pipefail
+/usr/bin/unshare -Un --map-current-user /usr/bin/env -i /bin/bash \
+    "$REVIEW/docs/inputs/elf-dependencies.sh" "$PACKAGES" "$LOADERS"
+```
+
+The [script](elf-dependencies.sh) pins the selection by its digest and
+verifies the original tree's file, link and mode manifests. It reads
+dynamic entries with GNU readelf, checks candidate targets inside the
+directory above and compares both generated reports in `dynamic-report`
+with the reviewed tables. No extracted program, loader or `ldd` is run.
+
+A separate check with GNU objdump 2.44 used `-p` on the same inputs.
+It produced identical dynamic rows and confirmed the 53 candidate
+names and ELF formats. Both tools come from GNU binutils. In separate
+copies, dropping the first selection row, deleting the two expected
+`RUNPATH` rows or changing `libgmp.so.10` to `libgmp.so.99` in the
+candidate table each caused exit 1.
+
+This covers direct names in the selected files. Transitive dependencies,
+symbol versions, runtime search rules, dynamically loaded plugins and
+execution remain outside the check.
