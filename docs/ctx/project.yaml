@@ -228,8 +228,10 @@ tasks:
     repositories: ["github.com/glebvmx/rattler#1520372976"]
     acceptance:
       - Compare the saved inventory, redirects, CTX history and peer review after each rename. Never reuse retired names.
+      - Follow the public repository names in ROADMAP.md. Preserve visibility, Go import paths, Bazel module names, asset filenames and digests.
+      - Verify the English README, repository description, relevant topics and links against the actual implementation and proof status.
       - Keep the original logo, Apache-2.0, NOTICE, upstream authorship and independent status. Preserve historical articles and measurements.
-      - Check qedran, rattler and rattle against the same pinned inputs. Preserve AnTT, .rt files, package compatibility and the ABI.
+      - Check qedran and rattle against the same pinned inputs. Confirm the retired rattler command is absent from the checkout. Preserve AnTT, .rt files, package compatibility and the ABI.
       - Compare compiler tests, proofs, benchmarks, downstream projects, NOS and clean external installation with the baseline. Separate historical evidence and untested claims.
       - Require independent review and exact-revision CI. A bootstrap or self-hosting run needs a separately authorized candidate with changed inputs.
-      - On failure stop the rollout, revert consumers in reverse order and restore names only on matching IDs with free original paths. Recheck CTX, CI and Pages before resuming.
+      - On failure stop the rollout and revert consumers in reverse order. Restore both accepted paths on both protected compiler branches before reversing the rename. Require matching IDs and free original paths. Recheck CTX, CI and Pages before resuming.
