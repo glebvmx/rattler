@@ -51,23 +51,23 @@ The host supplies the binding data. The [ledger](https://github.com/glebvmx/ratt
 a source check at `15aa47a1` and rejection controls.
 CI confirms the separate stand result against the [artifact digests](https://github.com/glebvmx/rattler-arp/blob/2cd720a140da9893985735153d4cb56f3517d16f/ci/stand/proofs.sha256).
 
-#### [IP Prefix](https://github.com/glebvmx/rattler-ip)
+#### [IP Prefix](https://github.com/glebvmx/ip-prefix)
 
-[92bffb06](https://github.com/glebvmx/rattler-ip/commit/92bffb065af1026c4607e86fec30a546a857e6f4) · [CI](https://github.com/glebvmx/rattler-ip/actions/runs/52801650395) · [v0.5.0](https://github.com/glebvmx/rattler-ip/releases/tag/v0.5.0)
+[92bffb06](https://github.com/glebvmx/ip-prefix/commit/92bffb065af1026c4607e86fec30a546a857e6f4) · [CI](https://github.com/glebvmx/ip-prefix/actions/runs/52801650395) · [v0.5.0](https://github.com/glebvmx/ip-prefix/releases/tag/v0.5.0)
 
-**Verified** for [batch reassembly](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/src/lib.rt). On success,
-[exactly one fragment](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/proofs/Unique.antt) supplies each payload
-position. The [transit theorem](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Transit.antt) covers any
+**Verified** for [batch reassembly](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/src/lib.rt). On success,
+[exactly one fragment](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/proofs/Unique.antt) supplies each payload
+position. The [transit theorem](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Transit.antt) covers any
 permutation of up to 8,192 fragments from a successful split. Each must
-arrive once, unchanged, under the [shape, protocol and length conditions](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/README.md).
+arrive once, unchanged, under the [shape, protocol and length conditions](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/README.md).
 The IPv6 source profile starts with a terminal protocol immediately
-after the base header. The [prefix proof](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Upper.antt)
+after the base header. The [prefix proof](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/Upper.antt)
 covers first-header requirements including TCP, UDP and ICMPv6.
-A [one-hop theorem](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/EndToEnd.antt) compares forwarding the
+A [one-hop theorem](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/datagram/specs/EndToEnd.antt) compares forwarding the
 restored datagram with forwarding each fragment once, assuming eligible
 inputs and accounting for congestion marking. This is a conditional byte
 comparison. It does not promise network delivery. The
-[proof record](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/PROOFS.md) and [stand digests](https://github.com/glebvmx/rattler-ip/blob/92bffb065af1026c4607e86fec30a546a857e6f4/ci/stand/proofs.sha256)
+[proof record](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/PROOFS.md) and [stand digests](https://github.com/glebvmx/ip-prefix/blob/92bffb065af1026c4607e86fec30a546a857e6f4/ci/stand/proofs.sha256)
 support a separate stand status. Hosted CI covers portable checks.
 
 #### [Spanning Tree Protocol](https://github.com/glebvmx/rattler-stp)
@@ -88,22 +88,22 @@ tested. In the separate [Rapid STP profile](https://github.com/glebvmx/rattler-s
 Alternate and Backup ports discard. Its handshake can permit earlier
 forwarding on a Designated port. Hosted CI runs portable checks.
 
-#### [STP in Lean 4 and AnTT](https://github.com/glebvmx/rattler-lean)
+#### [STP in Lean 4 and AnTT](https://github.com/glebvmx/stp-lean)
 
-[74405923](https://github.com/glebvmx/rattler-lean/commit/744059234d12c67db95a933be5cd2a589577a6d8) · [CI](https://github.com/glebvmx/rattler-lean/actions/runs/52831812836) · [v0.1.0](https://github.com/glebvmx/rattler-lean/releases/tag/v0.1.0)
+[74405923](https://github.com/glebvmx/stp-lean/commit/744059234d12c67db95a933be5cd2a589577a6d8) · [CI](https://github.com/glebvmx/stp-lean/actions/runs/52831812836) · [v0.1.0](https://github.com/glebvmx/stp-lean/releases/tag/v0.1.0)
 
 **Verified** for a static delivery trace with a graph certificate.
-[Lean 4](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/lean/STP/Proof.lean#L97) and
-[standalone AnTT](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/antt/src/Proof.antt#L79)
+[Lean 4](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/lean/STP/Proof.lean#L97) and
+[standalone AnTT](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/antt/src/Proof.antt#L79)
 prove empty queues and the certified target rank by the initial potential
 bound. Each also excludes a parent cycle within one snapshot.
-The [model](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/docs/theorem.md) excludes timers and failures.
+The [model](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/docs/theorem.md) excludes timers and failures.
 It leaves transient forwarding safety open.
 
 Hosted CI checks Lean and the benchmark report. The separate
-[AnTT check](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/results/v0.1.0/antt.log)
+[AnTT check](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/results/v0.1.0/antt.log)
 uses the control A checker and a dual-kernel replay with native natural
-arithmetic. The [120 measurements](https://github.com/glebvmx/rattler-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/results/v0.1.0/summary.md)
+arithmetic. The [120 measurements](https://github.com/glebvmx/stp-lean/blob/744059234d12c67db95a933be5cd2a589577a6d8/results/v0.1.0/summary.md)
 include startup and imports on one host.
 
 ### Systems
@@ -130,19 +130,19 @@ the stored port matches the selected port. The controller chooses that
 port. The separate stand status covers the indexed driver. Hosted CI
 checks the portable subset.
 
-#### [ACL engine](https://github.com/glebvmx/rattle-acl-engine)
+#### [ACL engine](https://github.com/glebvmx/acl-engine)
 
-[3da20654](https://github.com/glebvmx/rattle-acl-engine/commit/3da2065494799f745b0a2b53fc3e252cce823a9a) · [CI](https://github.com/glebvmx/rattle-acl-engine/actions/runs/52791351908) · [v0.0.13](https://github.com/glebvmx/rattle-acl-engine/releases/tag/v0.0.13)
+[3da20654](https://github.com/glebvmx/acl-engine/commit/3da2065494799f745b0a2b53fc3e252cce823a9a) · [CI](https://github.com/glebvmx/acl-engine/actions/runs/52791351908) · [v0.0.13](https://github.com/glebvmx/acl-engine/releases/tag/v0.0.13)
 
 **Verified** for valid certificates over normalized IPv4 TCP, UDP and ICMP.
-The [generated certificate](https://github.com/glebvmx/rattle-acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Certificate.antt) uses [coverage](https://github.com/glebvmx/rattle-acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Coverage.antt)
+The [generated certificate](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Certificate.antt) uses [coverage](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/checks/proofs/Coverage.antt)
 over five policy lists to establish no unauthorized expansion, required
 access and isolation. A refutation needs a violating packet. The
-[verification guide](https://github.com/glebvmx/rattle-acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/docs/verification.md) places JSON decoding, projection,
+[verification guide](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/docs/verification.md) places JSON decoding, projection,
 tool invocation and reporting outside the proof. It does not establish
-kernel enforcement. The [128-rule example](https://github.com/glebvmx/rattle-acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/docs/review-v0.0.13.md)
+kernel enforcement. The [128-rule example](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/docs/review-v0.0.13.md)
 exercises shadow analysis. Hosted CI checks Go, the CLI and archives.
-The release records the wider test run and the [offline proof requirement](https://github.com/glebvmx/rattle-acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/docs/roadmap-v0.0.13.md).
+The release records the wider test run and the [offline proof requirement](https://github.com/glebvmx/acl-engine/blob/3da2065494799f745b0a2b53fc3e252cce823a9a/docs/roadmap-v0.0.13.md).
 
 ### Compression
 
@@ -265,4 +265,4 @@ The following repositories describe proposed interfaces and acceptance cases. Th
 | [VRRPv3](https://github.com/glebvmx/vrrp) | Isolate advertisements by interface, family and VRID | Test failover under a controlled clock |
 | [DHCP](https://github.com/glebvmx/dhcp) | Parse DHCPv4 options | Model DHCPv6 and relay handling separately |
 
-The [NOS roadmap](https://github.com/glebvmx/rattler-nos/blob/main/ROADMAP.md) keeps these features outside the static router. Transit traffic through the router does not demonstrate protocol interoperability.
+The [NOS roadmap](https://github.com/glebvmx/qedran-nos/blob/main/ROADMAP.md) keeps these features outside the static router. Transit traffic through the router does not demonstrate protocol interoperability.
