@@ -265,3 +265,72 @@ a build uses them. It excludes symlink entries from the input count.
 It tests file type and execute access as namespace root. Shell semantics,
 interpreter arguments, library loading, script dependencies and build
 requirements remain untested.
+
+## ELF interpreter paths
+
+On 1 January 2027 UTC a maintainer checked the remaining **307 paths**
+on the second host. The [script inventory](#script-interpreter-paths)
+accounts for 180 of the 487 regular files with an execute bit. The
+other 307 were all little-endian ELF64 files. Counts are by path,
+including separate names for the same bytes.
+
+**303** requested `/lib64/ld-linux-x86-64.so.2` in a `PT_INTERP` program
+header. The original extraction supplied both links and the final
+executable file. This path requires none of the four local command links.
+
+| Package path | Recorded target or SHA-256 |
+| --- | --- |
+| `/lib64` | `usr/lib64` |
+| `/usr/lib64/ld-linux-x86-64.so.2` | `../lib/x86_64-linux-gnu/ld-linux-x86-64.so.2` |
+| `/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2` | `b2df024c2ba0a5885e975534a53531a4af5294a1427deb5518ceea2280e8fdd5` |
+
+**Four** had no `PT_INTERP` header. The report marks them `none`.
+
+- `/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2`
+- `/usr/libexec/coreutils/libstdbuf.so`
+- `/usr/libexec/gcc/x86_64-linux-gnu/14/liblto_plugin.so`
+- `/usr/sbin/ldconfig`
+
+Absence of this header alone does not establish static linking, lack of
+library dependencies or suitability as a standalone command.
+
+### Repeat the ELF check
+
+Use the stable, trusted, unmounted extraction and the retained
+`interpreter-report` directory from the [path comparison](#repeat-the-path-comparison).
+Set `REVIEW`, `PACKAGES` and `REPORT` to the absolute paths of the
+reviewed checkout, original package tree and report directory.
+Use a fresh private working directory outside those inputs. The host
+needs Bash, GNU coreutils, findutils, mawk, util-linux and GNU readelf
+(tested with Debian binutils 2.44). Run offline as a non-root user.
+
+```bash
+set -euo pipefail
+unshare -Un --map-current-user bash "$REVIEW/docs/inputs/elf-loaders.sh" "$PACKAGES" "$REPORT"
+sha256sum elf-report/loaders.tsv
+```
+
+The [check](elf-loaders.sh) verifies the four report pins, compares
+the current modes and link targets, then removes the known script paths
+from the executable list. It checks all 307 selected file hashes against
+the pinned file inventory before inspecting program headers. It resolves
+the two relative links inside the extraction and checks that the final
+target is a regular file with execute access. It never invokes the
+extracted programs, their loader or `ldd`.
+
+The report records one relative path beginning with `./`, a tab, the
+requested interpreter or `none`, and LF, in C path order. Its SHA-256
+was `bb8eab23e4496bf7cb96364a17da7f67c4803831ac39e7488143fa097912d07e`.
+A separate byte-level check on the same host used the ELF64 program
+header offset, entry size and count. It read each type 3 segment by
+file offset and size and required a single NUL at the end. Its report
+matched the readelf output byte for byte.
+
+In a disposable copy, redirecting the second link to
+`../lib/x86_64-linux-gnu/libc.so.6` failed the link comparison. Restoring
+the link and appending one byte to the loader failed the file hash
+check. Both controls exited 1 before producing `loaders.tsv`.
+
+The result covers loader paths in this extraction. It leaves shared
+library lookup, symbol versions, runtime mounts, execution and external
+reproduction open.
