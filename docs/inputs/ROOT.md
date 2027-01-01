@@ -470,3 +470,78 @@ The walk never executes an extracted program or invokes the loader or
 `ldd`. The one-directory model establishes candidate availability.
 It leaves runtime search order, symbol versions, plugin loading and
 execution open.
+
+## ELF version requirements
+
+On 1 January 2027 UTC the second host compared version requirements
+from `.gnu.version_r` with named definitions from `.gnu.version_d`.
+The [307 initial paths](elf-dynamic.tsv) and the [82 library candidates](elf-transitive.tsv)
+share two paths, the loader and `libc.so.6`. Their union has 387 paths.
+
+**All 180 distinct pairs of library name and required version label
+matched.** A version label is specific to its provider. For example,
+six entries request `GLIBC_PRIVATE` from `libc.so.6` and two request it
+from `ld-linux-x86-64.so.2`. These are observations of this package
+set. They give no stability guarantee for private interfaces.
+
+| Observation | Count |
+| --- | ---: |
+| Paths with requirements | 385 |
+| Requirement entries, including repetitions across paths | 3,814 |
+| Library names with requested versions | 50 |
+| Named definitions across the candidates, excluding base records | 443 |
+| Candidates with no non-base definitions | 32 |
+| Unmatched requirements | 0 |
+
+The loader and `/usr/sbin/ldconfig` had no requirement entries.
+All requirements had flag value zero. The only weak definition,
+`LIBSFRAME_0.0` in `libsframe.so.1`, was never requested. The
+[summary](elf-versions.tsv) gives library name, version label and
+requirement count, tab-separated in C sort order with LF endings.
+
+### Repeat the version check
+
+Use the [direct check prerequisites](#repeat-the-dependency-check).
+In a fresh private directory outside the inputs, set `REVIEW` to the
+reviewed checkout and `PACKAGES` to the original stable, trusted and
+unmounted extraction. Use absolute paths and run offline as a non-root
+user. The [script](elf-versions.sh) reads the two pinned tables directly
+without repeating the dependency walk.
+
+```bash
+set -euo pipefail
+/usr/bin/unshare -Un --map-current-user /usr/bin/env -i /bin/bash \
+    "$REVIEW/docs/inputs/elf-versions.sh" "$PACKAGES"
+wc -l version-report/{paths,records.tsv,elf-versions.tsv}
+```
+
+The script checks file and link hashes, then runs host GNU readelf
+2.44 with `-VW` once per distinct path. It records definitions only
+for the pinned candidates. It excludes base names and parent lines.
+Each sorted record contains a kind (`N` for need, `D` for definition),
+object path within the root, provider name, label and numeric flags.
+The comparison requires the exact provider and label together.
+
+| Output | Rows | SHA-256 |
+| --- | ---: | --- |
+| `records.tsv` | 4,257 | `9af5f2daf9bb3f8ddb8e8a39e14701f70a197baf03be3b84c4a36ca5901b4090` |
+| `elf-versions.tsv` | 180 | `484a25e5a1f3e1f6eded46c9979782382383ed259114d545d27036ff5083c823` |
+
+A separate Go 1.27.5 check read the same pinned bytes with
+`debug/elf`. It used `DynamicVersionNeeds` and `DynamicVersions` for
+objects with the corresponding sections, skipping `VER_FLG_BASE`.
+Its sorted records matched byte for byte. An initial manifest reader
+stopped before ELF inspection because it retained a space in the path
+key. Keeping the leading slash and omitting the dot fixed
+the lookup.
+
+Three controls used copies of the sorted records. Deleting only the
+`libc.so.6` definition of `GLIBC_PRIVATE` left six unmatched entries.
+Redirecting the loader requirement for `GLIBC_2.35` to `libffi.so.8`
+left one. Dropping the last requirement row still allowed a match for
+every remaining entry, but failed the record digest. All three controls
+exited 1.
+
+No extracted programs, loader or `ldd` ran. Matching version names
+leaves individual symbol exports, relocation, runtime library selection,
+plugin loading and execution untested.

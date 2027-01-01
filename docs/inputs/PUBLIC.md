@@ -186,6 +186,7 @@ The [script interpreter check](ROOT.md#script-interpreter-paths) found 75 reques
 The [ELF check](ROOT.md#elf-interpreter-paths) covered the remaining 307 executable file paths. All 303 requests for a loader resolved inside the original package tree. Four files had no interpreter header.
 The [direct dependency inventory](ROOT.md#direct-elf-dependencies) found candidates with matching names for all 53 direct library names. Runtime selection remains open.
 The [transitive check](ROOT.md#transitive-elf-dependencies) found 29 further names and matching candidates for all 82 names in the same directory.
+The [ELF version check](ROOT.md#elf-version-requirements) matched all 180 requested library and version pairs. Individual symbol exports remain untested.
 
 ### Release recovery and limits
 
