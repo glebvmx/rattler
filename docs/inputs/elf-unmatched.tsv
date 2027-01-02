@@ -1,0 +1,17 @@
+ZSTD_trace_compress_begin	2
+ZSTD_trace_compress_end	2
+ZSTD_trace_decompress_begin	2
+ZSTD_trace_decompress_end	2
+_ITM_RU1	14
+_ITM_RU8	14
+_ITM_addUserCommitAction	14
+_ITM_deregisterTMCloneTable	368
+_ITM_memcpyRnWt	14
+_ITM_memcpyRtWn	14
+_ITM_registerTMCloneTable	368
+_ZGTtdlPv	14
+_ZGTtnam	14
+_ZN9__gnu_cxx21zoneinfo_dir_overrideEv	1
+__gmon_start__	384
+ctf_open	1
+mempool_enabled	2
