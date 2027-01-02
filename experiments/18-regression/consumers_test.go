@@ -84,6 +84,32 @@ func checkOutputs(t *testing.T, dir, label string) {
 }
 
 func TestConsumers(t *testing.T) {
+	runConsumers(t, compilers(t), consumers)
+}
+
+func runConsumers(t *testing.T, profiles []compiler, fixtures []consumer) {
+	t.Helper()
+	inputs, repo, cache := consumerPaths(t)
+	lock := pinned(t, "CONSUMER_DIR", "MODULE.bazel.lock", consumerLock)
+	stp := extract(t, "rattler-stp-0.1.0.tar.gz", "2f43d188aeabacccef4606737de7aa93adcda79b8d21db69084d3f0e45b5c3e2")
+	acl := extract(t, "rattle_net_acl-0.0.2.tar.gz", "8738a584b22b9077d59ccbe0b8c04f67481fe67a147facd7d8fc88274c47f805")
+	for _, c := range profiles {
+		t.Run(c.name, func(t *testing.T) {
+			tree, tool, dest := installCompiler(t, repo, c)
+			t.Logf("compiler tree %s", tree)
+			disk := bazelRoot(t)
+			m := matrixRun{inputs: inputs, lock: lock, cache: cache, stp: stp, acl: acl, tool: tool, dest: dest, binary: c.binary, disk: disk}
+			for _, p := range fixtures {
+				for _, kind := range []string{"source", "package"} {
+					t.Run(p.repo+"/"+kind, func(t *testing.T) { m.check(t, p, kind) })
+				}
+			}
+		})
+	}
+}
+
+func consumerPaths(t *testing.T) (string, string, string) {
+	t.Helper()
 	inputs, repo, cache := os.Getenv("CONSUMER_DIR"), os.Getenv("SOURCE_GIT_DIR"), os.Getenv("BAZEL_REPO_CACHE")
 	if !filepath.IsAbs(inputs) || !filepath.IsAbs(repo) || !filepath.IsAbs(cache) {
 		t.Fatal("set CONSUMER_DIR, SOURCE_GIT_DIR and BAZEL_REPO_CACHE to absolute paths")
@@ -95,33 +121,13 @@ func TestConsumers(t *testing.T) {
 	}
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
-	lock := pinned(t, "CONSUMER_DIR", "MODULE.bazel.lock", consumerLock)
-	stp := extract(t, "rattler-stp-0.1.0.tar.gz", "2f43d188aeabacccef4606737de7aa93adcda79b8d21db69084d3f0e45b5c3e2")
-	acl := extract(t, "rattle_net_acl-0.0.2.tar.gz", "8738a584b22b9077d59ccbe0b8c04f67481fe67a147facd7d8fc88274c47f805")
-	legacy := t.TempDir()
-	command(t, legacy, "mkdir", "file")
-	put(t, filepath.Join(legacy, "REPO.bazel"), "")
-	put(t, filepath.Join(legacy, "file/BUILD.bazel"), `filegroup(name = "file", srcs = ["model.tar.gz"], visibility = ["//visibility:public"])`)
-	archive := pinned(t, "CONSUMER_DIR", "rattle_lz4_block-0.1.4.tar.gz", "3cb17a2d36206ad654bea263886f62f9ef39f63301d741f9edadb73fbf3390fd")
-	command(t, legacy, "cp", archive, "file/model.tar.gz")
-	for _, c := range compilers(t) {
-		t.Run(c.name, func(t *testing.T) {
-			tree, tool, dest := installCompiler(t, repo, c)
-			t.Logf("compiler tree %s", tree)
-			disk := bazelRoot(t)
-			m := matrixRun{inputs: inputs, lock: lock, cache: cache, stp: stp, acl: acl, legacy: legacy, tool: tool, dest: dest, binary: c.binary, disk: disk}
-			for _, p := range consumers {
-				for _, kind := range []string{"source", "package"} {
-					t.Run(p.repo+"/"+kind, func(t *testing.T) { m.check(t, p, kind) })
-				}
-			}
-		})
-	}
+	t.Setenv("GIT_NO_REPLACE_OBJECTS", "1")
+	return inputs, repo, cache
 }
 
 type matrixRun struct {
-	inputs, lock, cache, stp, acl, legacy string
-	tool, dest, binary, disk              string
+	inputs, lock, cache, stp, acl string
+	tool, dest, binary, disk      string
 }
 
 func (m matrixRun) check(t *testing.T, p consumer, kind string) {
@@ -143,7 +149,13 @@ func (m matrixRun) check(t *testing.T, p consumer, kind string) {
 			command(t, dir, "cp", m.lock, "MODULE.bazel.lock")
 		}
 		if p.repo == "rattle-rnd" {
-			opts = append(opts, "--inject_repository=lz4_v014_source="+m.legacy)
+			legacy := t.TempDir()
+			command(t, legacy, "mkdir", "file")
+			put(t, filepath.Join(legacy, "REPO.bazel"), "")
+			put(t, filepath.Join(legacy, "file/BUILD.bazel"), `filegroup(name = "file", srcs = ["model.tar.gz"], visibility = ["//visibility:public"])`)
+			archive := pinned(t, "CONSUMER_DIR", "rattle_lz4_block-0.1.4.tar.gz", "3cb17a2d36206ad654bea263886f62f9ef39f63301d741f9edadb73fbf3390fd")
+			command(t, legacy, "cp", archive, "file/model.tar.gz")
+			opts = append(opts, "--inject_repository=lz4_v014_source="+legacy)
 		}
 	} else {
 		pkg := p.unpackRelease(t, gitDir)

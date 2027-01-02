@@ -14,7 +14,7 @@ import (
 
 // Recreate the checkout's actual links above a private copy of the layout.
 // Never execute a link target outside the reviewed chain.
-func commands(t *testing.T, binary string) []string {
+func commandDir(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	for _, sub := range []string{"bin", "rattle/build"} {
@@ -22,9 +22,20 @@ func commands(t *testing.T, binary string) []string {
 			t.Fatal(err)
 		}
 	}
+	return dir
+}
+
+func commands(t *testing.T, binary string) []string {
+	t.Helper()
+	dir := commandDir(t)
 	if err := os.Symlink(binary, filepath.Join(dir, "rattle/build/rattle")); err != nil {
 		t.Fatal(err)
 	}
+	return commandLinks(t, dir)
+}
+
+func commandLinks(t *testing.T, dir string) []string {
+	t.Helper()
 	var paths []string
 	for _, name := range []string{"qedran", "rattle"} {
 		want := "../rattle/build/rattle"

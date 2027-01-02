@@ -63,6 +63,35 @@ var consumers = []consumer{
 	},
 }
 
+// Use only retained network fixtures for the diagnostic candidate.
+func networkFixtures(t *testing.T) []consumer {
+	t.Helper()
+	var selected []consumer
+	for _, repo := range []string{"rattler-arp", "rattler-ip", "rattler-stp", "rattle-acl-engine", "rattler-switch"} {
+		before := len(selected)
+		for _, p := range consumers {
+			if p.repo == repo {
+				selected = append(selected, p)
+			}
+		}
+		if len(selected) != before+1 {
+			t.Fatalf("expected one network fixture for %s", repo)
+		}
+	}
+	return selected
+}
+
+func TestNetworkFixtures(t *testing.T) {
+	fixtures := networkFixtures(t)
+	targets := 0
+	for _, fixture := range fixtures {
+		targets += len(strings.Fields(fixture.targets))
+	}
+	if len(fixtures) != 5 || targets != 33 {
+		t.Fatalf("unexpected selection: %d libraries, %d targets", len(fixtures), targets)
+	}
+}
+
 func TestConsumerPins(t *testing.T) {
 	repos := map[string]bool{}
 	total := 0

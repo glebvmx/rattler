@@ -5,16 +5,35 @@
 package regression
 
 import (
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
+const plusDigest = "b3ccb4f94202181d7b6af31be21124559b183bc5679f55cbc8d02355899a78e0"
+
+func plusCompiler(t *testing.T) compiler {
+	t.Helper()
+	return compiler{
+		name:   "0.1.1-rc.1",
+		tree:   "2c5a0f9d04ec4736c6e705c6a2e578acd03a5333",
+		binary: pinned(t, "CANDIDATE_PLUS", "rattle/build/rattle", plusDigest),
+	}
+}
+
 // This candidate changes the diagnostic only. Its usage text must still
 // match the original literal, which escapes only the opening newline and quotes.
 func TestCandidatePlusCLI(t *testing.T) {
-	binary := pinned(t, "CANDIDATE_PLUS", "rattle/build/rattle",
-		"b3ccb4f94202181d7b6af31be21124559b183bc5679f55cbc8d02355899a78e0")
+	c := plusCompiler(t)
+	dir := commandDir(t)
+	installed := filepath.Join(dir, "rattle/build/rattle")
+	if err := exec.Command("cp", "--", c.binary, installed).Run(); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyPin(installed, plusDigest); err != nil {
+		t.Fatal(err)
+	}
 	source := read(t, "../../rattle/compiler/cli/src/arguments.rt")
 	_, rest, start := strings.Cut(source, "pub const USAGE: &str = \"\\\n")
 	literal, _, end := strings.Cut(rest, "\";\n")
@@ -26,7 +45,10 @@ func TestCandidatePlusCLI(t *testing.T) {
 	valid := strings.Replace(missing, "A B", "A + B", 1)
 	bracket := strings.Replace(valid, "B>", "B", 1)
 	var primary [3]result
-	for i, path := range commands(t, binary) {
+	for i, path := range commandLinks(t, dir) {
+		if resolved, err := filepath.EvalSymlinks(path); err != nil || resolved != installed {
+			t.Fatalf("%s resolved to %q (%v)", path, resolved, err)
+		}
 		for _, tc := range []struct {
 			args []string
 			want result
@@ -52,5 +74,8 @@ func TestCandidatePlusCLI(t *testing.T) {
 			t.Fatal("diagnostics differ between qedran and rattle")
 		}
 		t.Log(filepath.Base(path), "five usage cases and three bounds cases passed")
+	}
+	if err := verifyPin(installed, plusDigest); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -29,6 +29,8 @@ zero when interpreted. It must still reject the fixture at limit one.
 These are selected compiler cases. Retain the [full verification requirements](../../VERIFICATION.md)
 for every new candidate.
 
+For the new diagnostic candidate, use the [separate procedure](PLUS.md).
+
 ## Backward compatibility
 
 The stand suite recreates the two checkout links in temporary directories

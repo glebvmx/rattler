@@ -29,11 +29,11 @@ func checkout(t *testing.T, repo, tree string) string {
 }
 
 func installCompiler(t *testing.T, repo string, c compiler) (string, string, string) {
-	tree := "9493ee9075eac51400db09d3dbdb5c37357a0a0f"
-	if c.name == "RC2" {
-		tree = "0910be818f0d294300395cfba2a0c40d577af4f7"
+	t.Helper()
+	if len(c.tree) != 40 {
+		t.Fatal("missing compiler tree pin")
 	}
-	dir := filepath.Join(checkout(t, repo, tree), "rattle")
+	dir := filepath.Join(checkout(t, repo, c.tree), "rattle")
 	if err := os.Mkdir(filepath.Join(dir, "build"), 0700); err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,10 @@ func installCompiler(t *testing.T, repo string, c compiler) (string, string, str
 	if err := exec.Command("cp", "--", c.binary, dest).Run(); err != nil {
 		t.Fatal(err)
 	}
-	return tree, dir, dest
+	if err := exec.Command("cmp", "--", c.binary, dest).Run(); err != nil {
+		t.Fatal(err)
+	}
+	return c.tree, dir, dest
 }
 
 func bazelRoot(t *testing.T) string {

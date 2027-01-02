@@ -15,7 +15,7 @@ import (
 )
 
 type compiler struct {
-	name, binary, rti, rtm string
+	name, tree, binary, rti, rtm string
 }
 
 func pinned(t *testing.T, env, name, want string) string {
@@ -35,11 +35,11 @@ func compilers(t *testing.T) []compiler {
 	t.Helper()
 	const bin = "rattle/build/rattle"
 	return []compiler{
-		{"A",
+		{"A", "9493ee9075eac51400db09d3dbdb5c37357a0a0f",
 			pinned(t, "CONTROL_A", bin, "d1f3a4fe775e090cf5aea9930d5a35e694679372661772f3e90e0321d9f6937f"),
 			pinned(t, "CORE_DIR", "core.rti", "92d491b809f5edd1659909b0862469c425d34cd38e239e80346180b1e60fb72f"),
 			pinned(t, "CORE_DIR", "core.rtm", "9aa8bf9edc0085b64f2694d035e21902879081628621d0736dbd087ccd80121f")},
-		{"RC2",
+		{"RC2", "0910be818f0d294300395cfba2a0c40d577af4f7",
 			pinned(t, "CONTROL_RC2", bin, "5aacba8b1d612a1d63e918c7bc3a2c0ed9b844bd33f535764a06f308b32da1aa"),
 			pinned(t, "CORE_RC2", "core.rti", "26f3d3373cfa0e175aad21cd4acc5756525886a0028ab6872e8ff8510950092b"),
 			pinned(t, "CORE_RC2", "core.rtm", "505ad28446bb6c192e2282a4f78f3a5525f8a9b7caf70e791c9754d2d5dd1f7c")},
