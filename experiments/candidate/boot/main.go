@@ -21,6 +21,7 @@ const (
 	base      = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 	tree      = "38d89cfa37bd69625c386158ae068c137b0a6311"
 	rc2Tree   = "0910be818f0d294300395cfba2a0c40d577af4f7"
+	plusTree  = "2c5a0f9d04ec4736c6e705c6a2e578acd03a5333"
 	source    = "sysroot/work/tree"
 	output    = source + "/rattle/build/"
 	antt      = "a3e5b8964a827af278d92a51187696cc14af0eaa1f309ee659bd1c45540f8469"
@@ -37,6 +38,9 @@ type profile struct {
 
 // Selecting a version fixes both the expected source tree and its audit prefix.
 func selection(args []string) (profile, []string) {
+	if len(args) > 0 && args[0] == "-plus" {
+		return profile{"0.1.1-rc.1", plusTree, false}, args[1:]
+	}
 	if len(args) > 0 && (args[0] == "-rc2" || args[0] == "-rc2-fd") {
 		return profile{"0.1.0-rc.2", rc2Tree, args[0] == "-rc2-fd"}, args[1:]
 	}
@@ -77,13 +81,30 @@ func (p profile) predecessor() error {
 	return checkPredecessor("audit/0.1.0-rc.2", failedStage0)
 }
 
-var inputs = []struct{ path, pin string }{
+type inputPin struct{ path, pin string }
+
+var inputs = []inputPin{
 	{"/work/retained/antt", antt},
 	{"/work/retained/Cargo.lock", lock},
 	{"/work/tree/rattle/bootstrap.sh", bootstrap},
 	{"/opt/rust/bin/rustc", "7f3a3bcb8d2a2e6c92144ae7fd9ae316977de6d00292019de530e2ccfebeb547"},
 	{"/opt/rust/bin/cargo", "0a7af02087e49355522e9bd5a3a48540cfac287eb30fdd4b5fd5a3f81d4a3031"},
 	{"/root/.cargo/config.toml", "c996c8b092084399592512ad70ba6a67273330bef10350387db7b5a2329a0358"},
+}
+
+// The new stand uses a direct Cargo source replacement under /opt/vendor.
+// Keep both earlier profiles pinned to their original configuration.
+func (p profile) pins() []inputPin {
+	if p.tree != plusTree {
+		return inputs
+	}
+	pins := append([]inputPin(nil), inputs...)
+	for i := range pins {
+		if pins[i].path == "/root/.cargo/config.toml" {
+			pins[i].pin = "fa364e19f269aa735a99c56638f6f893add5e690e159e711949ccdadc1b06ac1"
+		}
+	}
+	return pins
 }
 
 const call = "\nbuild_antt ${given:+--config profile.release.lto=false --config profile.release.codegen-units=16}\n"
@@ -229,7 +250,7 @@ func (p profile) snapshot(after bool) error {
 	if err := p.predecessor(); err != nil {
 		return err
 	}
-	for _, input := range inputs {
+	for _, input := range p.pins() {
 		if got, err := digest("sysroot" + input.path); err != nil || got != input.pin {
 			return fmt.Errorf("input mismatch %q", input.path)
 		}
@@ -354,13 +375,13 @@ func (p profile) start(script, identity string) error {
 func valid(args []string, revision string) bool {
 	return len(args) == 2 && (args[0] == "inspect" || args[0] == "start") &&
 		args[1] == revision && len(revision) == 40 && strings.Trim(revision, "0123456789abcdef") == "" &&
-		revision != strings.Repeat("0", 40) && revision != base && revision != tree && revision != rc2Tree
+		revision != strings.Repeat("0", 40) && revision != base && revision != tree && revision != rc2Tree && revision != plusTree
 }
 
 func run(args []string) error {
 	p, args := selection(args)
 	if !valid(args, reviewed) {
-		return errors.New("usage: boot [-rc2|-rc2-fd] inspect|start REVIEWED_COMMIT")
+		return errors.New("usage: boot [-rc2|-rc2-fd|-plus] inspect|start REVIEWED_COMMIT")
 	}
 	if err := p.fresh(); err != nil {
 		return err
@@ -388,7 +409,7 @@ func run(args []string) error {
 	if p.recoverFD {
 		identity += fmt.Sprintf("recovery=stage0-fd\nprior_start_sha256=%s\nprior_log_sha256=%s\nprior_finish_sha256=%s\n", failedStage0[0], failedStage0[1], failedStage0[2])
 	}
-	for _, input := range inputs {
+	for _, input := range p.pins() {
 		identity += input.pin + "  " + input.path + "\n"
 	}
 	fmt.Print(identity)

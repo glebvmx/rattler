@@ -1,5 +1,28 @@
 # Internal compiler bootstrap
 
+## Qedran 0.1.1-rc.1
+
+Use the [diagnostic profile](../README.md#diagnostic-candidate-011-rc1)
+with `-plus` for both staging and the supervisor. Its final patch SHA-256 is
+`6c851326b866c152708fb792f8482a8ae6c40ecb7edc93c276c67e6dc7accbbd`.
+The supervisor pins the dedicated stand's Cargo source replacement for
+`/opt/vendor` separately from RC1 and RC2. The Rust, Cargo, AnTT, generated
+lock and bootstrap script pins are unchanged.
+
+Reserve two fresh workspaces, `first` and `second`, under one operator-owned
+parent. Keep one audit directory per workspace and one shared exclusive
+stand lock. The supervisor enforces one start per workspace. The operator
+must guard the pair across workspaces. Never allocate a replacement.
+Inspect both with `./boot -plus inspect "$REV"` before either start.
+Run `./boot -plus start "$REV"` sequentially, in each workspace, with
+the same reviewed supervisor. Stop on an incomplete or failed attempt.
+Keep every receipt and verify the log digests and fixed points before
+comparing final compiler and AnTT bytes. Both runs use the same host.
+This cannot establish cross-machine reproducibility or compiler correctness.
+Do not apply the historical recovery procedure to this candidate.
+
+## Historical RC2 procedure
+
 Use one private, operator-controlled workspace on the approved offline Linux
 amd64 stand. Both upstream controls and RC1 have already been built.
 The procedure below selects RC2. There is no general retry, release,

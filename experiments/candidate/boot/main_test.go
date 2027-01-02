@@ -18,6 +18,19 @@ func TestInvocation(t *testing.T) {
 	for _, mode := range []string{"inspect", "start"} {
 		first, original := selection([]string{mode, rev})
 		second, next := selection([]string{"-rc2", mode, rev})
+		plus, args := selection([]string{"-plus", mode, rev})
+		if !valid(args, rev) || plus.tree != plusTree || plus.audit() != "audit/0.1.1-rc.1" || plus.recoverFD {
+			t.Fatal("diagnostic candidate", mode)
+		}
+		if plus.pins()[5].pin != "fa364e19f269aa735a99c56638f6f893add5e690e159e711949ccdadc1b06ac1" ||
+			second.pins()[5].pin != "c996c8b092084399592512ad70ba6a67273330bef10350387db7b5a2329a0358" {
+			t.Fatal("wrong Cargo configuration pin")
+		}
+		for i := 0; i < 5; i++ {
+			if plus.pins()[i] != second.pins()[i] {
+				t.Fatal("unexpected change in retained inputs", i)
+			}
+		}
 		if !valid(original, rev) || first.tree != tree || first.audit() != "audit/0.1.0-rc.1" {
 			t.Fatal("RC1", mode)
 		}
@@ -37,7 +50,7 @@ func TestInvocation(t *testing.T) {
 			t.Fatalf("accepted %q", args)
 		}
 	}
-	for _, bad := range []string{"", base, tree, rc2Tree, rev[:39], strings.Repeat("0", 40), strings.Repeat("z", 40)} {
+	for _, bad := range []string{"", base, tree, rc2Tree, plusTree, rev[:39], strings.Repeat("0", 40), strings.Repeat("z", 40)} {
 		if valid([]string{"start", bad}, bad) {
 			t.Fatalf("accepted revision %q", bad)
 		}

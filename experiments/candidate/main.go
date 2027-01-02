@@ -25,6 +25,8 @@ var profile = []change{
 	{"09-fill-with/candidate.patch", "38d89cfa37bd69625c386158ae068c137b0a6311"},
 }
 
+var plus = change{"11-compiler-fix/candidate.patch", "2c5a0f9d04ec4736c6e705c6a2e578acd03a5333"}
+
 var rc2 = []change{
 	{"13-includes/candidate.patch", "a9c20fb99a02c74749a171edc59df4a80ceac891"},
 	{"14-fn-promotion/candidate.patch", "0b8caa8b896fc69d02247e559cad8c463ae6338d"},
@@ -39,6 +41,8 @@ func selection(args []string) (string, []change) {
 		return args[0], profile
 	case len(args) == 2 && args[0] == "-rc2" && filepath.IsAbs(args[1]):
 		return args[1], append(profile, rc2...)
+	case len(args) == 2 && args[0] == "-plus" && filepath.IsAbs(args[1]):
+		return args[1], append(append(profile, rc2...), plus)
 	}
 	return "", nil
 }
@@ -107,7 +111,7 @@ func main() {
 	log.SetFlags(0)
 	dir, changes := selection(os.Args[1:])
 	if dir == "" {
-		log.Fatal("from experiments: go run ./candidate [-rc2] /absolute/path/to/fresh-upstream")
+		log.Fatal("from experiments: go run ./candidate [-rc2|-plus] /absolute/path/to/fresh-upstream")
 	}
 	tree, err := stage(dir, upstream, changes)
 	if err != nil {

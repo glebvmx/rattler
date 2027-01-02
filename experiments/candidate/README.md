@@ -1,4 +1,17 @@
-# Rattler candidate source
+# Qedran candidate source
+
+## Diagnostic candidate 0.1.1-rc.1
+
+Use `go run ./candidate -plus "$dst"` from `experiments` in the fresh
+checkout procedure below. This stages all ten RC2 patches followed by the
+[missing plus diagnostic](../11-compiler-fix/). The resulting tree is
+`2c5a0f9d04ec4736c6e705c6a2e578acd03a5333`. Its only difference
+from the RC2 tree is one token name in the CLI. The expected change is the
+wording of errors that request a plus sign. Check the location, exit status
+and a valid control separately. The [paired bootstrap](boot/README.md)
+uses this profile outside the frozen source. It does not publish a release.
+
+## Original profile
 
 This opt-in profile stages the following changes in a separate checkout. It leaves the fork's frozen source and original build path intact. No candidate executable is distributed.
 

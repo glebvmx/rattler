@@ -15,6 +15,9 @@ func TestSelection(t *testing.T) {
 	if dir != "/fresh" || len(combined) != 10 || !slices.Equal(combined[:5], profile) || !slices.Equal(combined[5:], rc2) {
 		t.Fatal("expected the five RC1 steps followed by the five RC2 steps")
 	}
+	if dst, next := selection([]string{"-plus", "/fresh"}); dst != dir || len(next) != 11 || !slices.Equal(next[:10], combined) || next[10] != plus {
+		t.Fatal("expected the complete RC2 profile followed by the diagnostic patch")
+	}
 	if dir, original := selection([]string{"/fresh"}); dir != "/fresh" || !slices.Equal(original, profile) {
 		t.Fatal("default selection changed")
 	}
