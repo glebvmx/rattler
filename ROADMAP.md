@@ -72,9 +72,11 @@ Have an external reviewer start from a clean public checkout with no project cre
 
 ### Parallel MIR generation
 
-**QEDRAN-03.** The [replay script](rattle/bootstrap/recheck/mir.sh) specifies one thread for a compiler built by AnTT. Trace that constraint through [`listing mir`](rattle/compiler/cli/listing/src/main.rt) and the [front end](rattle/compiler/cli/listing/src/front.rt). Identify which work can run concurrently while preserving crate dependencies and output order. Keep the single-threaded path as the default and reference.
+**QEDRAN-03.** Keep the [single-threaded replay](rattle/bootstrap/recheck/mir.sh) as the default and reference. [Stage 0](rattle/reference/README.md#known-faults) can store computed constants in thread-local memory. Before testing parallel execution, establish that references cannot outlive their threads in [`listing mir`](rattle/compiler/cli/listing/src/main.rt). Identify work the [front end](rattle/compiler/cli/verified/src/front.rt) can safely run concurrently while preserving crate dependencies and output order. If the runtime cannot support this, record the limitation and stop.
 
-Only if the runtime supports it, compare one and multiple threads in an isolated experiment with the same pinned executable, source archive and crate order. Measure MIR generation separately from building `listing` and checking proofs. Report elapsed time, CPU time and peak memory across repeated trials. Require byte-identical `verified.mir`, matching diagnostics and exit codes on invalid inputs, and independent checks of the same CLI claim by both AnTT kernels (`new` and `proved`) with unchanged assumptions. Document any unsupported mode or mismatch and retain the reference path.
+Compare one and multiple threads in isolation with the same pinned executable, source archive and crate order. Measure elapsed time, CPU time and peak memory for MIR generation separately from building `listing` and checking proofs. Require byte-identical `verified.mir` across repeated trials and matching diagnostics and exit codes on invalid inputs.
+
+Recheck the same CLI claim with both AnTT kernels (`new` and `proved`) under unchanged assumptions. The [claim excludes MIR generation](rattle/bootstrap/recheck/README.md#L50-L56), so report these checks separately from the byte comparisons.
 
 ### Automated documentation checks
 
