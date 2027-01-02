@@ -49,6 +49,7 @@ Use the [preserved compiler and RC2](experiments/candidate/RC2.md) for fast regr
 | P1 | RATTLER-09 · Selective Bazel tests | Select affected configured targets and run them with their dependencies. Distinguish analysis from executed tests. [Seven of ten candidates ran](experiments/19-selective/MATRIX.md) using forward paths. [A separate pool](experiments/19-selective/SHARED.md) selected ten tests for one library and zero for an unrelated input. Wider coverage remains open. |
 | P1 | RATTLER-10 · Incremental performance | Investigate the [343 µs paired slowdown](experiments/candidate/AUDIT.md#incremental-specialization) with the same edits, alternating order and fresh builds as controls. |
 | P1 | RATTLER-11 · Proof coverage | Trace the [seven library dependencies](docs/ADOPTION.md#what-the-retained-proof-suite-covers) without a linked direct pass before proposing new theorems. |
+| P1 | [QEDRAN-03](#parallel-mir-generation) · Parallel MIR generation | Investigate whether the independent replay can generate the verified CLI’s MIR faster while preserving its exact bytes and both kernel checks. |
 | P2 | RATTLER-12 · Further ports | Evaluate [other forks](docs/ECOSYSTEM.md) one change at a time, with provenance, licensing, rejection cases and compatibility evidence. |
 
 ## Backlog
@@ -68,6 +69,14 @@ Have an external reviewer start from a clean public checkout with no project cre
 ### First compiler fix
 
 **RATTLER-03.** The [missing plus diagnostic](experiments/11-compiler-fix/) has a minimal reproducer, a one-line candidate outside the frozen paths and an isolated failing-before, passing-after test. The running compiler still has the original diagnostic. Compare proof obligations, diagnostics, CLI and ABI compatibility and both pinned consumers. Require independent review and a separately approved development path before adopting the fix.
+
+### Parallel MIR generation
+
+**QEDRAN-03.** Keep the [single-threaded replay](rattle/bootstrap/recheck/mir.sh) as the default and reference. [Stage 0](rattle/reference/README.md#known-faults) can store computed constants in thread-local memory. Before testing parallel execution, establish that references cannot outlive their threads in [`listing mir`](rattle/compiler/cli/listing/src/main.rt). Identify work the [front end](rattle/compiler/cli/verified/src/front.rt) can safely run concurrently while preserving crate dependencies and output order. If the runtime cannot support this, record the limitation and stop.
+
+Compare one and multiple threads in isolation with the same pinned executable, source archive and crate order. Measure elapsed time, CPU time and peak memory for MIR generation separately from building `listing` and checking proofs. Require byte-identical `verified.mir` across repeated trials and matching diagnostics and exit codes on invalid inputs.
+
+Recheck the same CLI claim with both AnTT kernels (`new` and `proved`) under unchanged assumptions. The [claim excludes MIR generation](rattle/bootstrap/recheck/README.md#what-a-compilers-claim-leaves-out), so report these checks separately from the byte comparisons.
 
 ### Automated documentation checks
 
