@@ -15,7 +15,7 @@ Qedran is an independent research language for systems programming with AI agent
 An agent can propose code and a contract. [AnTT](antt/README.md) checks a proof against that contract.
 Each result depends on its specification, model and assumptions. **Full compiler correctness remains open.**
 
-[qedran.dev](https://qedran.dev/) · [Brand guide](BRAND.md) · [Quick start](#quick-start) · [Language guide](rattle/docs/GUIDE.md) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
+[qedran.dev](https://qedran.dev/) · [Brand guide](BRAND.md) · [Quick start](#quick-start) · [Language guide](https://qedran.dev/guide) · [Verification evidence](VERIFICATION.md) · [Networking projects](#projects-and-verified-properties)
 
 ## When does a packet expire?
 
@@ -68,7 +68,7 @@ checked commits, tests and tools. No result establishes end-to-end correctness.
   Literal-only blocks are exempt.
 <!-- catalog:end -->
 
-[Language guide](rattle/docs/GUIDE.md) · [Compiler](rattle/compiler/) · [Quick Start](#quick-start) · [FAQ](#faq) · [Project Status](#project-status) · [Roadmap](#roadmap) · [Contributing](#contributing)
+[Language guide](https://qedran.dev/guide) · [Compiler](rattle/compiler/) · [Quick Start](#quick-start) · [FAQ](#faq) · [Project Status](#project-status) · [Roadmap](#roadmap) · [Contributing](#contributing)
 
 **Research use only.** Run the compiler, build scripts and proof tools in isolation on trusted inputs. There is no end-to-end correctness or production safety guarantee. See [Security](SECURITY.md).
 
@@ -103,7 +103,7 @@ Qedran shares Rust’s ownership and borrowing syntax. In Qedran, a verified arr
 
 ### What is AnTT?
 
-[AnTT](antt/README.md) is the proof assistant used for Qedran contracts and proofs. A `requires` clause states what a verified caller must establish. An `ensures` clause describes what holds when the function returns. The [guide to contracts](rattle/docs/GUIDE.md#contracts) explains how these clauses refer to program values.
+[AnTT](antt/README.md) is the proof assistant used for Qedran contracts and proofs. A `requires` clause states what a verified caller must establish. An `ensures` clause describes what holds when the function returns. The [guide to contracts](https://qedran.dev/guide#contracts) explains how these clauses refer to program values.
 
 ### How do I build the Qedran compiler?
 
