@@ -21,7 +21,7 @@ reproduced from the public archives alone.
 Use a new, private, empty working directory on an isolated Linux machine,
 Bash 5, GNU coreutils, GNU findutils and dpkg-deb. Run unprivileged with
 networking disabled. Set `INVENTORY` to the absolute path of
-[debian.tsv at the reviewed revision](https://github.com/glebvmx/rattler/blob/01c26ffc95c8e859de8c1512c9562be47906df1e/docs/inputs/debian.tsv)
+[debian.tsv at the reviewed revision](https://github.com/glebvmx/qedran/blob/01c26ffc95c8e859de8c1512c9562be47906df1e/docs/inputs/debian.tsv)
 and `DEBS` to a read-only directory containing the 170 authenticated
 [Debian downloads](PUBLIC.md#signed-packages-and-offline-environment).
 Use ordinary archive names without backslashes or newlines. The inventory

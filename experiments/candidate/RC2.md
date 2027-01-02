@@ -11,7 +11,7 @@ the [frozen baseline](../../UPSTREAM.md).
 
 | Input or output | Identifier |
 |---|---|
-| Reviewed profile and recovery driver | [`ab71a98d394723b9b836b734167d8d29fb2e0fc4`](https://github.com/glebvmx/rattler/commit/ab71a98d394723b9b836b734167d8d29fb2e0fc4) |
+| Reviewed profile and recovery driver | [`ab71a98d394723b9b836b734167d8d29fb2e0fc4`](https://github.com/glebvmx/qedran/commit/ab71a98d394723b9b836b734167d8d29fb2e0fc4) |
 | Upstream commit | `3237c1496bb7566637d2bacf51c67d8c984d4e56` |
 | Staged Git tree | `0910be818f0d294300395cfba2a0c40d577af4f7` |
 | RC2 SHA-256, 111,904,288 bytes | `5aacba8b1d612a1d63e918c7bc3a2c0ed9b844bd33f535764a06f308b32da1aa` |
@@ -117,7 +117,7 @@ checked the retained outputs with zero new Bazel actions. It passed
 64 strict round trips against liblz4, 5,811 blocks, 85 CLI checks and
 5,771 differential cases including 4,096 fuzz inputs.
 
-**ACL 0.0.16-rc.1.** The [source snapshot](https://github.com/glebvmx/rattle-acl-engine/tree/2db62532f3745fd6a5d6f7f42ecd013114816cdd)
+**ACL 0.0.16-rc.1.** The [source snapshot](https://github.com/glebvmx/acl-engine/tree/2db62532f3745fd6a5d6f7f42ecd013114816cdd)
 used private profile `c778c39e301220fd9ce653027be24f18a431e17d`.
 The first dependency lookup stopped before analysis. Correcting the
 offline cache location allowed the suite to proceed. All 343 required

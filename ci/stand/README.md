@@ -1,6 +1,6 @@
 # Fork compiler CI
 
-The source of record for fork compiler work is [glebvmx/rattler](https://github.com/glebvmx/rattler). The first baseline uses the unchanged [source](https://github.com/glebvmx/rattler/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and the executables identified by [compiler.sha256](compiler.sha256). [Recover control A](../../RECOVERY.md#restore-control-a) by digest from the private archive. Stop if an input is missing or mismatched. No job may bootstrap a replacement.
+The source of record for fork compiler work is [glebvmx/qedran](https://github.com/glebvmx/qedran). The first baseline uses the unchanged [source](https://github.com/glebvmx/qedran/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56) and the executables identified by [compiler.sha256](compiler.sha256). [Recover control A](../../RECOVERY.md#restore-control-a) by digest from the private archive. Stop if an input is missing or mismatched. No job may bootstrap a replacement.
 
 ## Offline controls
 
@@ -61,7 +61,7 @@ to Baseline integrity and Independent review. A successful workflow by
 itself cannot detect a later revocation. Recheck each latest author,
 state and evidence hash against the approved head at merge time.
 
-The [ACL record](acl.sha256) covers the [published consumer](https://github.com/glebvmx/rattle-acl-engine/tree/c013d7827a6eb3a6ec6624c62dda8d66d32caed7).
+The [ACL record](acl.sha256) covers the [published consumer](https://github.com/glebvmx/acl-engine/tree/c013d7827a6eb3a6ec6624c62dda8d66d32caed7).
 The consumer ran its unmodified `scripts/verify.sh` with no arguments, with
 `--go` and with `--netns` before publication. All 187 input files matched
 the published tree. GitHub checks the digests of the toolchain policy and

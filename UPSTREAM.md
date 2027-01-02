@@ -1,6 +1,6 @@
 # Source and attribution
 
-The original repository is [anthropics/rattle](https://github.com/anthropics/rattle) (ID 1500835946). The original GitHub fork (ID 1515572435) was renamed from `glebvmx/rattle` to `glebvmx/rattler` on 2026-12-29. It resumed its first name to preserve the review history and both releases. [Qedran](https://github.com/glebvmx/rattler) (ID 1520372976) is now a standalone GitHub repository with the original history and attribution. See the [migration record](docs/MIGRATION.md).
+The original repository is [anthropics/rattle](https://github.com/anthropics/rattle) (ID 1500835946). The original GitHub fork (ID 1515572435) was renamed from `glebvmx/rattle` to `glebvmx/rattler` on 2026-12-29. It resumed its first name to preserve the review history and both releases. [Qedran](https://github.com/glebvmx/qedran) (ID 1520372976) is now a standalone GitHub repository with the original history and attribution. See the [migration record](docs/MIGRATION.md).
 
 | Snapshot | Value |
 |---|---|

@@ -4,7 +4,7 @@
 
 ## Source release v0.1.0
 
-**RATTLER-05 completed.** [v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/rattler/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
+**RATTLER-05 completed.** [v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/qedran/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
 
 [Download the source archive](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) · [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) · [Verify and restore](UPSTREAM.md#restore-the-v010-sources)
 
@@ -122,11 +122,12 @@ All 56 published assets across these three repositories matched their recorded s
 | NOS | [`rattler_ip-0.6.5`](https://github.com/glebvmx/ip-prefix/releases/tag/v0.6.5) | `95e4d678c6e27926494e03a623d90a91e8c10f31054d3e8ecf230a23c4e6872c` |
 | Switch and NOS | [`rattle_net_acl-0.0.2`](https://github.com/glebvmx/acl-engine/releases/tag/v0.0.2) | `8738a584b22b9077d59ccbe0b8c04f67481fe67a147facd7d8fc88274c47f805` |
 
-**Pending.** Recheck ownership, immutable ID and destination availability immediately before each rename. Keep published Go imports, Bazel modules and archived filenames stable.
-
-| Project | Planned path | Remaining check |
-| --- | --- | --- |
-| Qedran | `qedran` | Complete the [pre-change checks](docs/MIGRATION.md#qedran-rename). |
+**Compiler repository renamed on 2 January 2027.** [Qedran](https://github.com/glebvmx/qedran)
+retained its repository ID, branches and tags. The [migration record](docs/MIGRATION.md#qedran-rename)
+documents the change during candidate regression. The [independent history](UPSTREAM.md#qedran-history)
+preserves the previous branch tips for auditing. Candidate regression
+remains a separate check. Keep published Go imports, Bazel modules and
+archived filenames stable.
 
 Give each repository an English description and relevant GitHub topics. State whether the work is a design, an experiment or an implementation. Link the README to its documentation and evidence. Keep historical names in release and research records.
 
