@@ -76,7 +76,7 @@ Have an external reviewer start from a clean public checkout with no project cre
 
 Compare one and multiple threads in isolation with the same pinned executable, source archive and crate order. Measure elapsed time, CPU time and peak memory for MIR generation separately from building `listing` and checking proofs. Require byte-identical `verified.mir` across repeated trials and matching diagnostics and exit codes on invalid inputs.
 
-Recheck the same CLI claim with both AnTT kernels (`new` and `proved`) under unchanged assumptions. The [claim excludes MIR generation](rattle/bootstrap/recheck/README.md#L50-L56), so report these checks separately from the byte comparisons.
+Recheck the same CLI claim with both AnTT kernels (`new` and `proved`) under unchanged assumptions. The [claim excludes MIR generation](rattle/bootstrap/recheck/README.md#what-a-compilers-claim-leaves-out), so report these checks separately from the byte comparisons.
 
 ### Automated documentation checks
 
