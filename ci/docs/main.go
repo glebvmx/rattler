@@ -25,7 +25,7 @@ import (
 const (
 	baseline = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 	former   = "glebvmx/" + "rattle"
-	actions  = "https://github.com/glebvmx/rattler/actions/workflows/baseline.yml"
+	actions  = "https://github.com/glebvmx/qedran/actions/workflows/baseline.yml"
 	workflow = actions + "?query=branch%3Amain"
 	badge    = actions + "/badge.svg?branch=main&event=push"
 	logo     = "docs/brand/qedran/svg/vertical-light.svg"
@@ -373,7 +373,7 @@ func frozen(name string) bool {
 	return false
 }
 
-// Pages publishes docs/ under /rattler/. Check the site's quoted, root-relative
+// Pages publishes docs/ under /qedran/. Check the site's quoted, root-relative
 // references against tracked files, including directory index pages.
 var pageRef = regexp.MustCompile(`(?i)\b(?:href|src|srcset)\s*=\s*["']([^"']*)["']`)
 
@@ -384,10 +384,10 @@ func (t tree) checkPage(data string) error {
 			continue
 		}
 		u, err := url.Parse(link)
-		if err != nil || u.Host != "" || !strings.HasPrefix(u.Path, "/rattler/") {
+		if err != nil || u.Host != "" || !strings.HasPrefix(u.Path, "/qedran/") {
 			return fmt.Errorf("invalid site reference %q", link)
 		}
-		file := "docs/" + strings.TrimPrefix(u.Path, "/rattler/")
+		file := "docs/" + strings.TrimPrefix(u.Path, "/qedran/")
 		if strings.HasSuffix(file, "/") {
 			file += "index.html"
 		}

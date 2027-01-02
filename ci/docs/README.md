@@ -9,7 +9,7 @@ go vet ci/docs/*.go
 go run ci/docs/main.go
 ```
 
-The Pages check resolves quoted local `href` and `src` values under `/rattler/` to tracked files in `docs/`, including directory index pages. It does not render HTML or validate external site links.
+The Pages check resolves quoted local `href` and `src` values under `/qedran/` to tracked files in `docs/`, including directory index pages. It does not render HTML or validate external site links.
 
 The checker reads committed Git objects at HEAD. Untracked files cannot satisfy links. It checks the [Qedran README](../../README.md) for the logo, workflow badge and attribution link. The original README must appear verbatim in [UPSTREAM.md](../../UPSTREAM.md) and stay off the project page. Relative links and heading fragments are checked throughout the project documentation. It also checks the former fork name in scripts, CI and other fork files. Allow the historical rename, archived PR and Actions references, and the two published releases in their named documents. The former checkout URL remains invalid.
 

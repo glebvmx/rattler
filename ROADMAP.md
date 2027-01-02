@@ -4,7 +4,7 @@
 
 ## Source release v0.1.0
 
-**RATTLER-05 completed.** [v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/rattler/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
+**RATTLER-05 completed.** [v0.1.0](https://github.com/glebvmx/rattle/releases/tag/v0.1.0) was published on 31 December 2026 as the first source release. The [tag](https://github.com/glebvmx/qedran/tree/v0.1.0) pins the preserved compiler and patch series. The release archive supplies the ten reviewed changes together.
 
 [Download the source archive](https://github.com/glebvmx/rattle/releases/download/v0.1.0/rattler-0.1.0-source.tar.gz) · [SHA256SUMS](https://github.com/glebvmx/rattle/releases/download/v0.1.0/SHA256SUMS) · [Verify and restore](UPSTREAM.md#restore-the-v010-sources)
 

@@ -2,10 +2,22 @@
 
 ## Qedran rename
 
-The standalone repository already exists. Rename it in place from
-`glebvmx/rattler` to `glebvmx/qedran` only after the following checks.
-Keep its ID **1520372976**. The archived fork and published assets stay
-at their original locations. Never reuse the former repository name.
+On 2 January 2027 the owner renamed the standalone repository in place
+from `glebvmx/rattler` to [glebvmx/qedran](https://github.com/glebvmx/qedran).
+GitHub retained ID **1520372976**, all 142 branch tips, both tag objects,
+the 34 issue and pull request records, and all three active rulesets.
+The old GitHub URL redirects to the new one. Never reuse the former name.
+The archived fork and published assets remain at their original locations.
+
+The owner scheduled the rename during candidate regression. The rename
+did not change the running inputs, switch history or establish a regression
+result. The default branch remained `main`. Pages still serves `/docs`
+from that branch, with the project URL now under `/qedran/`.
+
+### Migration checklist
+
+The original sequence below records the planned checks. The timing
+exception above applies only to the repository name.
 
 1. Confirm the name checks, the CTX plan, independent review and the
    pre-change regression results. Record the current refs, open work,
