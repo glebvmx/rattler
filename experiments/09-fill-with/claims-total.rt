@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Append only in a negative run. A returned value gives no totality guarantee.
+#[total]
+pub fn claims_total(row: &mut [u8]) {
+    row.fill_with(|| 0)
+}

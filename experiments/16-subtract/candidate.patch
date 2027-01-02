@@ -1,0 +1,339 @@
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/LimbWords.antt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/LimbWords.antt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/LimbWords.antt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/LimbWords.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ -- Words of a long sum or difference: the step that takes a carry gives what the lines on words
+@@ -82,4 +83,10 @@ taken_twice_word a b c bit =
+     rw (sub_word (at Size.S64 BinOp.Sub a b) c, sub_word a b, word_minus a b c) omega
+
++-- a number that a line adds takes away what gives 2 ^ 64 with it
++pub added_back : (a n : ℕ)
++    → n < 2 ^ 64
++    → at Size.S64 BinOp.Add a n ≡ at Size.S64 BinOp.Sub a ((2 ^ 64 - n) % 2 ^ 64)
++added_back a n small = rw (add_word a n, sub_word a ((2 ^ 64 - n) % 2 ^ 64)) omega
++
+ -- the first flag says whether a + b reached 2 ^ 64
+ first_flag : (a b u r f : ℕ)
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/Limbing.antt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/Limbing.antt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/Limbing.antt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/lemmas/Walking/Words/Limbing.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ -- Why walk/arith/limbs.rt is right. A step of a carry chain is a sum of a word and a bit, so its
+@@ -19,9 +20,10 @@ from Rattle.simplify.specs.Lemmas.Walking.Tests.Waying use not_nop
+ from Rattle.simplify.specs.Lemmas.Walking.Words.Gathered use joined_word
+ from Rattle.simplify.specs.Lemmas.Walking.Words.LimbWords use
+-    Flag, borrowed_sum, borrowed_twice, carried, sum_word, taken_twice_word, taken_word, tested
++    Flag, added_back, borrowed_sum, borrowed_twice, carried, sum_word, taken_twice_word, taken_word,
++    tested
+ from Rattle.simplify.specs.Rules.Gathering use Joins
+ from Rattle.simplify.specs.Rules.Limbing use
+-    Alike, Flagged, LimbFlags, LimbRule, Made, Parts, Step, StepCarry, StepOf, SumCarry, Three,
+-    limb_carry, limb_word
++    Alike, Flagged, Less, LimbFlags, LimbRule, Made, Parts, Step, StepCarry, StepOf, SumCarry,
++    Three, limb_carry, limb_word
+ from Rattle.simplify.specs.Walk.Conditions use TestHolding
+ from Rattle.simplify.specs.Walk.Conditions.FlagArms use IsBit
+@@ -184,4 +186,33 @@ made_word fs sc out v (Operand.Reg q) op l r d k has e =
+           (sh.0 area ρ ρ' ε m under))
+
++-- a line that takes a word away
++pub Less-made : (out : Func) (v : Values) (x : Operand) (t : Two)
++    → Made out v BinOp.Sub x (Option.some t)
++    → Less out v x (Option.some t)
++Less-made out v x t made =
++    (made.0, made.1, λ fs sc k has. made_word fs sc out v x BinOp.Sub t.x t.y made.2 k has made.3)
++
++-- a line that adds a number
++pub Less-added : (out : Func) (v : Values) (x : Operand) (t : Two) (k : Known) (n : ℕ)
++    → Made out v BinOp.Add x (Option.some t)
++    → KnownIs k v t.y
++    → k.lo ≡ k.hi
++    → k.lo < 2 ^ 64
++    → n ≡ (2 ^ 64 - k.lo) % 2 ^ 64
++    → Less out v x (Option.some (record { x = t.x; y = Operand.Imm n }))
++Less-added out v x t k n made known exact small is_n =
++    (made.0, tt,
++      λ fs sc K has.
++        let m = made_word fs sc out v x BinOp.Add t.x t.y made.2 K has made.3 in
++        let fits : n < 2 ^ 64 = rw is_n omega in
++        (m.0, fits,
++          λ area ρ ρ' ε mem under.
++            let told = Known-Tells fs sc out v t.y k K m.1 known area ρ ρ' ε mem under in
++            let low : k.lo ≤ operand ρ' t.y = told.0 in
++            let high : operand ρ' t.y ≤ k.hi = told.1 in
++            let same : operand ρ' t.y ≡ k.lo = omega in
++            m.2 area ρ ρ' ε mem under
++            ∙ rw (same, is_n) (added_back (operand ρ' t.x) k.lo small)))
++
+ Makes-limb : (less : Bool) (d a b c : Reg)
+     → Makes
+@@ -389,5 +420,5 @@ Valued-taken w w' dest a sum t x f r p ax cf step =
+ pub Valued-taken_twice :
+     (w w' : Walk) (dest : Dest) (d c : Operand) (t : Two) (x f : Reg) (r : Operand)
+-    → Made (out_of w) (values_of w) BinOp.Sub d (Option.some t)
++    → Less (out_of w) (values_of w) d (Option.some t)
+     → IsBit (values_of w) c
+     → t.x ≡ Operand.Reg x
+@@ -398,5 +429,5 @@ Valued-taken_twice w w' dest d c t x f r made bit xa cf step =
+     Valued-by w w' dest (Three (Operand.Reg x) t.y (Operand.Reg f)) (Both d c) _ _ r step
+       λ fs sc told pre.
+-        let m = made_word fs sc _ _ d BinOp.Sub t.x t.y made.2 told.knows pre.0 made.3 in
++        let m = made.2 fs sc told.knows pre.0 in
+         ((rw xa at m.0, m.1, rw cf at pre.1),
+           λ area ρ ρ' ε mem under v e.
+@@ -516,5 +547,5 @@ pub Valued-borrowed_twice :
+     → Flagged (out_of w) (values_of w) first (Option.some x)
+     → Flagged (out_of w) (values_of w) second (Option.some y)
+-    → Made (out_of w) (values_of w) BinOp.Sub y.x (Option.some d)
++    → Less (out_of w) (values_of w) y.x (Option.some d)
+     → Alike (values_of w) d.x x.x
+     → Alike (values_of w) d.y x.y
+@@ -531,5 +562,5 @@ Valued-borrowed_twice w w' dest op first second x y d a f r fx fy made ax ay bit
+         let f₁ = flag_word fs sc _ _ first x.x x.y fx.2 K pre.0 fx.3 in
+         let f₂ = flag_word fs sc _ _ second y.x y.y fy.2 K pre.1 fy.3 in
+-        let m = made_word fs sc _ _ y.x BinOp.Sub d.x d.y made.2 K f₂.0 made.3 in
++        let m = made.2 fs sc K f₂.0 in
+         ((rw da at m.0, m.1, rw cf at f₂.1),
+           λ area ρ ρ' ε mem under v e.
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/proofs/Answers/Walk/Arith/Limbs.antt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/proofs/Answers/Walk/Arith/Limbs.antt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/proofs/Answers/Walk/Arith/Limbs.antt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/proofs/Answers/Walk/Arith/Limbs.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ from RattleGenerated.Prelude use ThisTarget
+@@ -12,6 +13,6 @@ from Rattle.machine.types use Size
+ use Rattle.simplify.crate.needs {𝓁} as goal
+ from Rattle.simplify.specs.Lemmas.Walking.Words.Limbing use
+-    Flags-rule, Rule-turned, Valued-borrowed_sum, Valued-borrowed_twice, Valued-carried,
+-    Valued-carry_after, Valued-step, Valued-step_carry, Valued-summed, Valued-taken,
++    Flags-rule, Less-added, Less-made, Rule-turned, Valued-borrowed_sum, Valued-borrowed_twice,
++    Valued-carried, Valued-carry_after, Valued-step, Valued-step_carry, Valued-summed, Valued-taken,
+     Valued-taken_twice, Valued-tested
+ from Rattle.simplify.specs.Lemmas.Walking.Words.PairSteps use Rule-bits
+@@ -61,5 +62,5 @@ walk-arith-limbs-borrowed_twice-returns known = λ j.
+       (rw known.in_ok-x.is at known.below-x.ensures.value)
+       (rw known.in_ok-y.is at known.below-y.ensures.value)
+-      (rw known.in_ok-d.is at known.made_by-d.ensures.value)
++      (rw known.in_ok-d.is at known.less_by-d.ensures.value)
+       (known.alike.ensures.value (passes _ (true_of_not _ (first_of (grind_qf, grind usual)))))
+       (known.alike-2.ensures.value (passes _ (true_of_not _ (first_of (grind_qf, grind usual)))))
+@@ -103,4 +104,18 @@ walk-arith-limbs-carry_after-returns known =
+       known.range.ensures.value.0
+
++pub walk-arith-limbs-less_by-returns-in-Some : goal.walk-arith-limbs-less_by-returns-in-Some-goal
++walk-arith-limbs-less_by-returns-in-Some known =
++    Less-made _ _ known.args.d known.in-Some.field-0
++      (rw known.in-Some.is at known.made_by.ensures.value)
++
++pub walk-arith-limbs-less_by-returns : goal.walk-arith-limbs-less_by-returns-goal
++walk-arith-limbs-less_by-returns known =
++    let ex = known.is_exact.ensures.value in
++    let exact = ex.0 (passes _ (true_of_not _ (first_of (grind_qf, grind usual)))) in
++    rw known.imm.ensures.value
++      (Less-added _ _ known.args.d known.in_ok-of.field-0 known.known_of-k.result known.neg.result
++        (rw known.in_ok-of.is at known.made_by-of.ensures.value) known.known_of-k.ensures.value
++        exact ex.2 known.neg.ensures.value)
++
+ pub walk-arith-limbs-rule-returns-in-Some-2 : goal.walk-arith-limbs-rule-returns-in-Some-2-goal
+ walk-arith-limbs-rule-returns-in-Some-2 known =
+@@ -170,5 +185,5 @@ walk-arith-limbs-taken_twice-returns known =
+     Valued-taken_twice known.args.w.old _ known.args.dest known.args.d known.args.c
+       known.in_ok-of.field-0 known.in-Reg.reg known.in-Reg-c.reg known.both.result
+-      (rw known.in_ok-of.is at known.made_by-of.ensures.value)
++      (rw known.in_ok-of.is at known.less_by-of.ensures.value)
+       (known.is_bit.ensures.value (passes _ (true_of_not _ (first_of (grind_qf, grind usual)))))
+       known.in-Reg.is known.in-Reg-c.is known.both.ensures.value
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/specs/Rules/Limbing.antt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/specs/Rules/Limbing.antt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/specs/Rules/Limbing.antt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/specs/Rules/Limbing.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ -- What walk/arith/limbs.rt reads of the lines of a long sum or difference, and what it leaves.
+@@ -13,5 +14,5 @@ from Rattle.simplify.specs.Walk.Conditions use TestHolding
+ from Rattle.simplify.specs.Walk.Conditions.FlagArms use IsBit
+ from Rattle.simplify.specs.Walk.Told use
+-    Both, Has, Live, Valued, expr_word, inst_word, no_reg, word_of
++    Both, Has, Knows, Live, Valued, expr_word, inst_word, no_reg, word_of
+ from Rattle.simplify.specs.Walk.Values use DefIs, Resolved
+ from Rattle.simplify.types use
+@@ -20,4 +21,5 @@ from Rattle.simplify.types use
+     walk-tables-value_table-Limbs as Limbs, walk-tables-values-Values as Values
+ from Rattle.walk_rules.specs.Lemmas.Arms.Kit use On
++from Rattle.walk_rules.specs.Lemmas.Gives use Equal
+ from Rattle.walk_theory.specs.Facts use Fact
+ from RattleLemmas.Widths use of_bool, w64
+@@ -44,4 +46,17 @@ Made out v op x (Option.some t) =
+     Live out t.x × Live out t.y × (d : Reg) × DefIs (Inst.Bin op Size.S64 d t.x t.y) out v x
+
++-- with Some t, the word reads as t.x less t.y at 64 bits
++abbrev pub Less : Func → Values → Operand → Option Two → Type 0
++Less out v x Option.none = Unit {0}
++Less out v x (Option.some t) =
++    Live out t.x
++    × Live out t.y
++    × ((fs : List Fact) (sc : ℕ → Bool)
++        → Knows fs sc out v
++        → Has sc x
++        → Has sc t.x
++          × Has sc t.y
++          × Equal fs (λ ρ. operand ρ x) (On Size.S64 BinOp.Sub t.x t.y))
++
+ -- with Some s, the word is that of the step
+ abbrev pub StepOf : Func → Values → Bool → Operand → Option Limbs → Type 0
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/src/walk/arith/limbs.rt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/src/walk/arith/limbs.rt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/src/walk/arith/limbs.rt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/src/walk/arith/limbs.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ //! Sums and differences of limbs, as lines that take a carry and give one.
+@@ -10,6 +11,6 @@ ghost { from Rattle.mid.types use BinOp, Operand };
+ ghost {
+   from Rattle.simplify.specs.Rules.Limbing use
+-    Alike, Flagged, LimbFlags, LimbRule, LimbTested, Made, Parts, Step as Step_, StepCarry, StepOf,
+-    SumCarry
++    Alike, Flagged, Less, LimbFlags, LimbRule, LimbTested, Made, Parts, Step as Step_, StepCarry,
++    StepOf, SumCarry
+ };
+ ghost { from Rattle.simplify.specs.Walk.Conditions use LiveTest };
+@@ -32,5 +33,6 @@ use crate::walk::words::pairs::steps;
+ use machine::{Size, Width};
+ use mid::{BinOp, Cond, Inst, Operand, Reg, Test, ThreeOp};
+-use mid_func::operand::same;
++use mid_func::operand::{imm, same};
++use support::word;
+
+ /// Two operands, of a test or of an operation.
+@@ -65,4 +67,23 @@ fn made_by(w: &Walk, op: BinOp, a: Operand) -> Option<Two>
+ }
+
++/// The parts of a difference. A line that takes away a number adds what gives 2^64 with it.
++fn less_by(w: &Walk, d: Operand) -> Option<Two>
++    requires { WalkOk w.now × Live (out_of w.now) d }
++    ensures { Less (out_of w.now) (values_of w.now) d result }
++{
++    if let Some(of) = made_by(w, BinOp::Sub, d) {
++        return Some(of);
++    }
++    let of = made_by(w, BinOp::Add, d)?;
++    let k = w.t.values.known_of(of.y);
++    if !k.is_exact() {
++        return None;
++    }
++    Some(Two {
++        x: of.x,
++        y: imm(word::neg(k.lo)),
++    })
++}
++
+ /// The operands of the test `x < y` that set the flag.
+ fn below(w: &Walk, a: Operand) -> Option<Two>
+@@ -284,5 +305,13 @@ fn taken(w: &mut Walk, dest: Dest, a: Operand, sum: Operand) -> Option<Operand>
+ }
+
+-/// `(a - b) - c`, where `c` is the carry of a step.
++/// Whether a test made the bit, and a line above asked if `x` is below `y`. So the difference is the
++/// second limb of a long one.
++fn follows_test(w: &Walk, of: Two, bit: Operand) -> bool
++    requires { WalkOk w.now × Live (out_of w.now) bit }
++{
++    below(w, bit).is_some() && was_tested(w, of.x, of.y)
++}
++
++/// `(a - b) - c`, where `c` is the carry of a step or of the first limb.
+ fn taken_twice(w: &mut Walk, dest: Dest, d: Operand, c: Operand) -> Option<Operand>
+     requires {
+@@ -291,6 +320,9 @@ fn taken_twice(w: &mut Walk, dest: Dest, d: Operand, c: Operand) -> Option<Opera
+     ensures { LimbRule w.old w.new dest Size.S64 BinOp.Sub d c result }
+ {
+-    let of = made_by(w, BinOp::Sub, d)?;
+-    if !is_bit(w, c) || !is_carry(w, c) {
++    let of = less_by(w, d)?;
++    if !is_bit(w, c) {
++        return None;
++    }
++    if !is_carry(w, c) && !follows_test(w, of, c) {
+         return None;
+     }
+@@ -417,5 +449,5 @@ fn borrowed_twice(
+     let x = below(w, first)?;
+     let y = below(w, second)?;
+-    let d = made_by(w, BinOp::Sub, y.x)?;
++    let d = less_by(w, y.x)?;
+     if !alike(w, d.x, x.x) {
+         return None;
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/choosing/joins.rt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/choosing/joins.rt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/choosing/joins.rt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/choosing/joins.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ //! Tests that join, masks that a shift does not need, the carries and tops of limbs, low sides of
+@@ -198,5 +199,6 @@ fn signed_products(r: &mut Run) {
+ /// A flag on a sum whose wrap a line tests is a step of a chain, and so is a plain bit in such a sum
+ /// that is taken away. A plain bit taken from a difference is not, though a line tests that
+-/// difference.
++/// difference. The second limb of a long difference is two steps, its word and its borrow, also where
++/// it takes away a number.
+ fn limb_steps(r: &mut Run) {
+     words::limb_step(&mut r.f);
+@@ -206,4 +208,8 @@ fn limb_steps(r: &mut Run) {
+     words::limb_taken_twice(&mut r.f);
+     assert!(scans::steps_of(r.simplified(false)) == 0);
++    for number in [None, Some(5), Some(HELD), Some(0x2246_98fc_094c_f91b)] {
++        words::limb_borrowed(&mut r.f, number);
++        assert!(scans::steps_of(r.simplified(false)) == 2);
++    }
+ }
+
+diff --git a/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/numbers/words.rt b/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/numbers/words.rt
+--- a/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/numbers/words.rt
++++ b/rattle/compiler/backend/codegen/optimizing/passes/simplify/tests/shapes/src/numbers/words.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-16, adapted from Open Rattle #1385.
+
+ //! A choice between words that fit 32 bits, sums with terms that arrive late, shifts that drop a
+@@ -363,4 +364,23 @@ pub fn limb_taken_twice(f: &mut Func) {
+ }
+
++/// The second limb of a long difference: `(x - y) - bit` and its borrow, where a test made the bit.
++/// It takes away the number, if there is one, and not `y`.
++pub fn limb_borrowed(f: &mut Func, number: Option<u64>) {
++    let entry = open(f, 1);
++    let (x, y, _, bit) = limb_words(f);
++    let taken = match number {
++        Some(n) => imm(n),
++        None => reg(y),
++    };
++    let (first, second, borrow, both) = (local(f), local(f), local(f), local(f));
++    bin(f, BinOp::Sub, first, reg(x), taken);
++    let borrowed = below(f, x, taken);
++    bin(f, BinOp::Sub, second, reg(first), reg(bit));
++    let again = below(f, first, reg(bit));
++    bin(f, BinOp::Or, borrow, reg(borrowed), reg(again));
++    bin(f, BinOp::Xor, both, reg(second), reg(borrow));
++    give(f, entry, reg(both));
++}
++
+ /// The carries of `x + y` and of that sum and one more, a flag or, if not `is_bit`, a word.
+ pub fn adds_on(f: &mut Func, is_bit: bool) {

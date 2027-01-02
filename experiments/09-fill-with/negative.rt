@@ -1,0 +1,23 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+// Same caller with the order of the first two expected writes reversed.
+
+ghost { from native.List use replicate };
+
+pub fn reset(row: &mut [u8])
+    ensures { row.new ≡ replicate (length row.old) 0 }
+{
+    row.fill_with(|| 0)
+}
+
+pub fn number() -> [u32; 3]
+    ensures { result ≡ [ 42, 41, 43 ] }
+{
+    let mut values = [0; 3];
+    let mut position = 40_u32;
+    values.fill_with(|| {
+        position = position.wrapping_add(1);
+        position
+    });
+    values
+}

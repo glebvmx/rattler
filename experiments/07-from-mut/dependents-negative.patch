@@ -1,0 +1,11 @@
+diff --git a/rattle/tests/library/sequences/rnd07_dependents/src/lib.rt b/rattle/tests/library/sequences/rnd07_dependents/src/lib.rt
+--- a/rattle/tests/library/sequences/rnd07_dependents/src/lib.rt
++++ b/rattle/tests/library/sequences/rnd07_dependents/src/lib.rt
+@@ -5,6 +5,6 @@
+ pub fn clear(slot: &mut bool) -> bool
+     ensures { result ≡ slot.old }
+-    ensures { slot.new ≡ false }
++    ensures { slot.new ≡ true }
+ {
+     rnd07::exchange(slot, false)
+ }

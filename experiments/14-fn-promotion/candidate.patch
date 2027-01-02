@@ -1,0 +1,195 @@
+diff --git a/rattle/compiler/borrowck/tests/fn_param_promotion.rt b/rattle/compiler/borrowck/tests/fn_param_promotion.rt
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ecbcede886bccbf8002d8f25a833392672ee393
+--- /dev/null
++++ b/rattle/compiler/borrowck/tests/fn_param_promotion.rt
+@@ -0,0 +1,23 @@
++// Copyright 2026 Open Rattle contributors
++// SPDX-License-Identifier: Apache-2.0
++
++#![dialect(Rust)]
++
++// Function pointers are contravariant in their parameters and covariant in their results:
++// promoting a borrowed empty slice whose function parameter carries `'static` is refused.
++
++fn take_param(more: &'static [fn(&'static u8)]) -> usize {
++    more.len()
++}
++
++fn bad_fn_param_promotion() {
++    take_param(&[]);
++}
++
++fn take_result(more: &'static [fn(u8) -> &'static str]) -> usize {
++    more.len()
++}
++
++fn fn_return_promotion() {
++    take_result(&[]);
++}
+diff --git a/rattle/compiler/borrowck/tests/fn_param_promotion.stderr b/rattle/compiler/borrowck/tests/fn_param_promotion.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..853b0622940bcf09dfabe19710ec5219a94f065b
+--- /dev/null
++++ b/rattle/compiler/borrowck/tests/fn_param_promotion.stderr
+@@ -0,0 +1,11 @@
++error: a borrowed value doesn't live long enough
++  --> fn_param_promotion.rt:14:19
++   |
++14 |     take_param(&[]);
++   |                   ^
++note: the borrow is at fn_param_promotion.rt:14:16
++   |
++14 |     take_param(&[]);
++   |                ^^^
++
++found 1 error
+diff --git a/rattle/compiler/typeck/proofs/Answers/Checker/Constants/Promotion.antt b/rattle/compiler/typeck/proofs/Answers/Checker/Constants/Promotion.antt
+index 9d75c9b0e5ae9b986c1e2514a46f63d6fb0b79cd..75394fbaffadb3409d9486b7551bb921a1512a9a 100644
+--- a/rattle/compiler/typeck/proofs/Answers/Checker/Constants/Promotion.antt
++++ b/rattle/compiler/typeck/proofs/Answers/Checker/Constants/Promotion.antt
+@@ -1,5 +1,6 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler using Open Rattle #2311, Copyright 2026 Open Rattle contributors.
+
+ from RattleGenerated.Prelude use ThisTarget
+ mod Promotion {𝓁} ⦃this_target : ThisTarget⦄ where
+@@ -9,7 +10,8 @@ from Prim.Native.Nat use ◌+◌, ◌-◌
+ from Rattle.goal_lemmas.specs.Bridge {𝓁} use usual
+ use Rattle.goal_lemmas.specs.Loops as loops
+ use Rattle.typeck.crate.needs {𝓁} as goal
+-from Rattle.typeck.specs.Ids use HasExpr
++from Rattle.typeck.specs.Ids use HasExpr, HasTy
++from RattleLemmas.Proofs.Quantifiers use All-tail
+ from RattleLemmas.Proofs.Rules use common_steps, elements
+ from RattleLemmas.Quantifiers use All
+ from std.List use ◌∷◌
+@@ -96,6 +98,15 @@ checker-constants-promotion-impl-Checker-frozen_fields-loop-variant-preserved kn
+       rw known.in-Some.is at known.next.ensures.value.lower in
+     loops.counted_step variant-loop variant-steps grind_qf
+
++pub checker-constants-promotion-impl-Checker-is_covariant-has_any_lifetime-requires :
++    goal.checker-constants-promotion-impl-Checker-is_covariant-has_any_lifetime-requires-goal
++checker-constants-promotion-impl-Checker-is_covariant-has_any_lifetime-requires known =
++    let result = known.in-Some-split_first.field-0.0.now in
++    let parameters = known.in-Some-split_first.field-0.1.now in
++    let split : known.children.result.now ≡ result ∷ parameters = grind in
++    All-tail (HasTy known.args.self.now.cx) result parameters
++      (rw split at known.children.ensures.value)
++
+ pub checker-constants-promotion-impl-Checker-is_covariant-loop-parts-preserved :
+     goal.checker-constants-promotion-impl-Checker-is_covariant-loop-parts-preserved-goal
+ checker-constants-promotion-impl-Checker-is_covariant-loop-parts-preserved known =
+diff --git a/rattle/compiler/typeck/src/checker/constants/promotion.rt b/rattle/compiler/typeck/src/checker/constants/promotion.rt
+index de876d5f804ec69a1534a3ab0f3ffdb35a00a250..86afae357e2d597b2cd7c431d54947359c18c362 100644
+--- a/rattle/compiler/typeck/src/checker/constants/promotion.rt
++++ b/rattle/compiler/typeck/src/checker/constants/promotion.rt
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler using Open Rattle #2311, Copyright 2026 Open Rattle contributors.
+
+ //! Moves a borrowed constant value to a static of its own, so that the borrow can be `'static`.
+
+@@ -547,14 +548,27 @@ impl Checker<'_> {
+     {
+         let mut parts = Preorder::new(ty);
+         while let Some(part) = parts.next() {
+-            let passes_on = match self.cx.head(part) {
++            let head = self.cx.head(part);
++            let mut lifetimes = self.cx.lifetimes(part).iter();
++            let has_higher_ranked =
++                lifetimes.any(|it| matches!(it, Lifetime::HigherRanked { .. }));
++            let passes_on = match head {
+                 Head::Named(id) => is_all_covariant(self.cx.definition(id).1.variances()),
+                 head => matches!(
+                     head,
+                     Head::Reference(Access::Shared) | Head::Array | Head::Tuple | Head::Dyn
+                 ),
+             };
+-            if passes_on {
++            // A function pointer is covariant in its result and contravariant in its parameters.
++            if !has_higher_ranked
++                && matches!(head, Head::Function { .. })
++                && let Some((result, parameters)) = self.cx.children(part).split_first()
++            {
++                if self.has_any_lifetime(parameters) {
++                    return false;
++                }
++                parts.push(*result);
++            } else if passes_on && !has_higher_ranked {
+                 parts.enter(self.cx.children(part));
+             } else if self.has_lifetime(part) {
+                 return false;
+@@ -566,7 +580,13 @@ impl Checker<'_> {
+     fn has_lifetime(&self, ty: Ty) -> bool
+         requires { HasTy self.now.cx ty }
+     {
+-        self.cx.any_part(&[ty], |part| {
++        self.has_any_lifetime(&[ty])
++    }
++
++    fn has_any_lifetime(&self, types: &[Ty]) -> bool
++        requires { HasTys self.now.cx types.now }
++    {
++        self.cx.any_part(types, |part| {
+             let mut lifetimes = self.cx.lifetimes(part).iter();
+             lifetimes.any(|it| !matches!(it, Lifetime::HigherRanked { .. }))
+         })
+diff --git a/rattle/tests/dialect/accepted/fn_return_dyn_promotion/BUILD.bazel b/rattle/tests/dialect/accepted/fn_return_dyn_promotion/BUILD.bazel
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4d906d13676b1474a36eea46ca2516fa855c414
+--- /dev/null
++++ b/rattle/tests/dialect/accepted/fn_return_dyn_promotion/BUILD.bazel
+@@ -0,0 +1,9 @@
++# Copyright 2026 Open Rattle contributors
++# SPDX-License-Identifier: Apache-2.0
++
++load("//tests:defs.bzl", "program_test")
++
++program_test(
++    name = "fn_return_dyn_promotion",
++    deps = ["//library/std"],
++)
+diff --git a/rattle/tests/dialect/accepted/fn_return_dyn_promotion/src/main.rt b/rattle/tests/dialect/accepted/fn_return_dyn_promotion/src/main.rt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee7fff4c0fda386fbd635294607da650b3800510
+--- /dev/null
++++ b/rattle/tests/dialect/accepted/fn_return_dyn_promotion/src/main.rt
+@@ -0,0 +1,35 @@
++// Copyright 2026 Open Rattle contributors
++// SPDX-License-Identifier: Apache-2.0
++
++#![dialect(Rust)]
++
++//! A borrowed empty slice of function pointers returning a covariant type (such as `Box<dyn Trait>` or `&'static str`) may be promoted.
++
++trait Kernel {
++    fn check(&self) -> u8;
++}
++
++type Maker = fn(u8) -> Box<dyn Kernel>;
++
++fn count(more: &'static [(&'static str, Maker)]) -> usize {
++    more.len()
++}
++
++fn count_str(more: &'static [fn(u8) -> &'static str]) -> usize {
++    more.len()
++}
++
++fn count_hrtb(more: &'static [for<'a> fn(&'a str) -> &'a str]) -> usize {
++    more.len()
++}
++
++fn count_hrtb_box(more: &'static [for<'a> fn(&'a str) -> Box<dyn Kernel>]) -> usize {
++    more.len()
++}
++
++fn main() {
++    assert!(count(&[]) == 0);
++    assert!(count_str(&[]) == 0);
++    assert!(count_hrtb(&[]) == 0);
++    assert!(count_hrtb_box(&[]) == 0);
++}

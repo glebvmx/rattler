@@ -1,0 +1,11 @@
+-- Copyright 2026 Open Rattle contributors
+-- SPDX-License-Identifier: Apache-2.0
+-- Adapted from Open Rattle #2302 for a core-only caller.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.rnd09.crate.needs {𝓁} use reset-returns-goal
+
+pub reset-returns : reset-returns-goal
+reset-returns known = grind (known.fill_with.ensures.same 0 λ _ _ _ _ _ made. grind made)

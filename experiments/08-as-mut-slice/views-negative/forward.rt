@@ -1,0 +1,9 @@
+
+// SPDX-License-Identifier: Apache-2.0
+
+pub fn stale_payload(window: &mut Window)
+    requires { window.old.payload ≡ [ 3, 9 ] }
+    ensures { window.new.payload ≡ [ 3, 9 ] }
+{
+    forward(window);
+}

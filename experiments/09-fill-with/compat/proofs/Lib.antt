@@ -1,0 +1,31 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.rnd09_compat.crate.needs {𝓁} as needs
+from Rattle.alloc.specs.Vec use Makes as Legacy
+from Rattle.core.specs.Traits.Calls use Makes as Current
+from Rattle.std.contracts use collections-vec_deque-VecDeque-read-Hidden
+from std.List use List
+from std.Path use refl, ◌≡◌
+
+-- The old and new names must compute to the same predicate for open terms.
+pub same_predicate : {State A : Type 0} (post : State → Unit {0} → A → State → Type 𝓁)
+    (initial : State) (xs : List A) → Legacy post initial xs ≡ Current post initial xs
+same_predicate _ _ _ = refl
+
+-- Name the generated fields so dropping or renaming them breaks this test.
+pub relay-returns-clause-order : needs.relay-returns-clause-order-goal
+relay-returns-clause-order _ known = grind (known.fill_with.ensures.elements)
+
+pub relay-returns-clause-count : needs.relay-returns-clause-count-goal
+relay-returns-clause-count _ known = grind (known.fill_with.ensures.len)
+
+pub vector-returns : needs.vector-returns-goal
+vector-returns _ known = grind (known.resize_with.ensures.elements)
+
+pub queue-returns :
+    ⦃deques : collections-vec_deque-VecDeque-read-Hidden {𝓁}⦄
+    → needs.queue-returns-goal
+queue-returns _ known = grind (known.resize_with.ensures.elements)

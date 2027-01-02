@@ -1,0 +1,183 @@
+diff --git a/rattle/library/alloc/specs/Vec.antt b/rattle/library/alloc/specs/Vec.antt
+--- a/rattle/library/alloc/specs/Vec.antt
++++ b/rattle/library/alloc/specs/Vec.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ -- A vector owns its allocator and one of its blocks, which has the elements and then room for more.
+@@ -10,4 +11,5 @@
+ from Rattle.core.specs.Unsafe.Allocator.Words use HeapModel, may_free
+ from Rattle.core.specs.Lemmas.Auto use auto
++pub from Rattle.core.specs.Traits.Calls use Makes
+ from Rattle.core.specs.Traits.Iterator use Steps, YieldsFirst, YieldsLast
+ from Rattle.core.specs.Traits.Iterator.Ending use Remaining
+@@ -80,9 +82,4 @@
+       × (kept ≡ cond is_kept (x ∷ later) later)
+
+-  -- Calls of a closure can give these elements in turn.
+-  abbrev pub Makes : (gives : State → Unit {0} → A → State → Type 𝓁) → State → List A → Type 𝓁
+-  Makes _ _ [] = Unit
+-  Makes gives state (x ∷ rest) = (next : State) × gives state tt x next × Makes gives next rest
+-
+ -- A closure gives this function of what it is lent, and changes nothing.
+ abbrev pub Tests {𝓁} : {A : Type 0} (gives : MutValue A → Bool → Type 𝓁) (test : A → Bool) → Type 𝓁
+diff --git a/rattle/library/core/specs/Traits/Calls.antt b/rattle/library/core/specs/Traits/Calls.antt
+--- a/rattle/library/core/specs/Traits/Calls.antt
++++ b/rattle/library/core/specs/Traits/Calls.antt
+@@ -1,8 +1,11 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ -- What is known of a closure that is called many times, from its `post`.
+ --
+ -- A closure keeps the captures that it only reads, so an answer may depend on those.
++
++from std.List use List, [], ◌∷◌
+
+ mod _ {ℓ} {F Arguments R : Type 0} where
+@@ -22,2 +25,8 @@
+       → post it arguments result after
+       → Gives arguments result
++
++mod _ {𝓁} {State A : Type 0} where
++  -- Calls of a closure can give these elements in turn.
++  abbrev pub Makes : (gives : State → Unit {0} → A → State → Type 𝓁) → State → List A → Type 𝓁
++  Makes _ _ [] = Unit
++  Makes gives state (x ∷ rest) = (next : State) × gives state tt x next × Makes gives next rest
+diff --git a/rattle/library/core/src/slice/moves.rt b/rattle/library/core/src/slice/moves.rt
+--- a/rattle/library/core/src/slice/moves.rt
++++ b/rattle/library/core/src/slice/moves.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ //! Moving many elements at once. Each method panics if its positions or lengths don't fit.
+@@ -131,4 +132,11 @@
+     where
+         T: Drop,
++        ensures elements { specs.calls.Makes F-FnMut.post make self.new }
++        ensures len { length self.new ≡ length self.old }
++        ensures same {
++            (value : T)
++            → specs.calls.EachCall F-FnMut.post make (λ _ made. made ≡ value)
++            → self.new ≡ specs.slice.replicate (length self.old) value
++        }
+     {
+         for item in self {
+diff --git a/rattle/library/core/proofs/Invariants/Slice.antt b/rattle/library/core/proofs/Invariants/Slice.antt
+--- a/rattle/library/core/proofs/Invariants/Slice.antt
++++ b/rattle/library/core/proofs/Invariants/Slice.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ -- The loops that overwrite a slice from its front.
+@@ -7,4 +8,5 @@
+ from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+ use Rattle.core.crate.given {𝓁} as asked_for
++from Rattle.core.specs.Traits.Calls use Makes
+ from Rattle.core.specs.Traits.Clone use AreClones, Relation, or_itself
+ from Rattle.core.specs.Unsafe.Slot use filled
+@@ -104,2 +106,14 @@
+   loop-index-measure = λ now. now.len - now.index;
+ }
++
++-- Connect the output of the remaining calls to the complete slice.
++abbrev pub slice-moves-impl-MutSlice-a-T-fill_with :
++    (g : _) → asked_for.slice-moves-impl-MutSlice-a-T-fill_with-given g
++slice-moves-impl-MutSlice-a-T-fill_with g = record {
++  loop-item = λ now.
++      let tail = now.item-iterator.rest in
++      (now.item-iterator.len ≡ length tail.old)
++      × (length tail.new ≡ length tail.old → length now.args.self.new ≡ length now.args.self.old)
++      × (Makes g.F-FnMut.post now.make tail.new
++          → Makes g.F-FnMut.post now.args.make now.args.self.new);
++}
+diff --git a/rattle/library/core/proofs/Invariants.antt b/rattle/library/core/proofs/Invariants.antt
+--- a/rattle/library/core/proofs/Invariants.antt
++++ b/rattle/library/core/proofs/Invariants.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ -- What core's goals are stated with, besides its contracts.
+@@ -182,5 +183,6 @@
+     slice-slots-fill_with_copies, slice-slots-put_clones_of, slice-slots-put_copies,
+     slice-slots-put_blocks, slice-slots-put_clones, slice-edit-fill_each, slice-copying-fill_copies,
+-    slice-moves-impl-MutSlice-a-T-clone_each_from, slice-moves-impl-MutSlice-a-T-swap_each_with
++    slice-moves-impl-MutSlice-a-T-clone_each_from, slice-moves-impl-MutSlice-a-T-fill_with,
++    slice-moves-impl-MutSlice-a-T-swap_each_with
+ pub from Rattle.core.crate.invariants.Sort {𝓁} use
+     IsBeforePivot, IsHeapBut, IsInserting, IsMerging, IsPastPivot, IsRun, Layout,
+diff --git a/rattle/library/core/proofs/Sequences/Slice/Filling.antt b/rattle/library/core/proofs/Sequences/Slice/Filling.antt
+--- a/rattle/library/core/proofs/Sequences/Slice/Filling.antt
++++ b/rattle/library/core/proofs/Sequences/Slice/Filling.antt
+@@ -1,4 +1,6 @@
+ -- Copyright 2026 Anthropic PBC
++-- Copyright 2026 Open Rattle contributors
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ -- A list whose front is copies of one value.
+@@ -7,4 +9,5 @@
+ from Prim.Native.Nat use suc, ℕ, ◌+◌, ◌<◌, ◌≤◌
+ use Rattle.core.crate.needs {𝓁} as needs
++from Rattle.core.specs.Traits.Calls use EachCall, Makes, Reaches, at_start, called
+ from native.List use
+     drop, length, length-append, length-replicate, replicate, replicate-append-replicate, set,
+@@ -13,5 +16,5 @@
+ from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+ from std.Logic use inl, inr
+-from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
++from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+ mod _ {A : Type 0} (value : A) where
+@@ -81,2 +84,25 @@
+     ∙ are_copies
+     ∙ ap (λ n. replicate n it.args.value) is_all
++
++-- After every reachable call, the rest is still made of the same value.
++constant_output {ℓ} :
++    {State A : Type 0} (post : State → Unit {0} → A → State → Type ℓ) (value : A) {start : State}
++    → EachCall post start (λ _ made. made ≡ value)
++    → (state : State) (values : List A) → Reaches post start state
++    → Makes post state values
++    → values ≡ replicate (length values) value
++unfolding replicate
++constant_output _ _ _ _ [] _ _ = refl
++constant_output post value same state (x ∷ xs) reached (next, step, rest) =
++    ap₂ (λ head tail. head ∷ tail) (same state tt x next reached step)
++      (constant_output post value same next xs (called state tt x next reached step) rest)
++
++pub slice-moves-impl-MutSlice-a-T-fill_with-returns-clause-same :
++    needs.slice-moves-impl-MutSlice-a-T-fill_with-returns-clause-same-goal
++slice-moves-impl-MutSlice-a-T-fill_with-returns-clause-same g known value same =
++    let last = known.loop-item in
++    let (_, _, complete) = last.invariant in
++    let empty : last.item-iterator.rest.new ≡ [] = grind in
++    let outputs = complete (subst (Makes g.F-FnMut.post last.make) (sym empty) tt) in
++    constant_output g.F-FnMut.post value same known.args.make known.args.self.new at_start outputs
++    ∙ ap (λ n. replicate n value) known.ranges.self-last_length
+diff --git a/rattle/library/core/proofs/Lib.antt b/rattle/library/core/proofs/Lib.antt
+--- a/rattle/library/core/proofs/Lib.antt
++++ b/rattle/library/core/proofs/Lib.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for the fill_with contract study, adapted from Open Rattle #2302.
+
+ mod proofs {𝓁} where
+@@ -1174,5 +1175,6 @@
+     slice-loading-store_u64-by_hand, slice-loading-load_u64-by_hand
+ pub from Rattle.core.crate.proofs.Sequences.Slice.Filling {𝓁} use
+-    slice-copying-fill_copies-loop-done-preserved, slice-copying-fill_copies-returns
++    slice-copying-fill_copies-loop-done-preserved, slice-copying-fill_copies-returns,
++    slice-moves-impl-MutSlice-a-T-fill_with-returns-clause-same
+ pub from Rattle.core.crate.proofs.Sequences.Slice.Copying {𝓁} use
+     slice-copying-copy_all-by_hand, slice-copying-copy_run-by_hand, slice-copying-to_array-by_hand

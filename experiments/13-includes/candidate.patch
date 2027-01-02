@@ -1,0 +1,284 @@
+diff --git a/rattle/compiler/driver/src/modules.rt b/rattle/compiler/driver/src/modules.rt
+index 068f559f7..e354ddb0f 100644
+--- a/rattle/compiler/driver/src/modules.rt
++++ b/rattle/compiler/driver/src/modules.rt
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified by Rattler for token-aware include_str! dependency discovery.
+
+ //! Finding a crate's files. The module `a::b` is in `a/b.rt`, `a/b.rs` or `a/b/mod.rs`, beside the root,
+ //! unless a `#[path]` says otherwise.
+@@ -550,8 +551,8 @@ fn read<F: Files>(
+         Ok(source) => source,
+         Err(error) => return Err((place.path.clone(), error)),
+     };
+-    let surroundings = included::surroundings(files, top, place.path.as_str(), source.as_str());
+     let extension = place.extension();
++    let surroundings = included::surroundings(files, top, place.path.as_str(), &source, extension);
+     let (contents, is_new) = match old.get(&place.id) {
+         Some(old) if old.extension == extension && old.is_from(&source) => (old.clone(), false),
+         _ => (Contents::parse(source, extension, configuration), true),
+diff --git a/rattle/compiler/driver/src/modules/included.rt b/rattle/compiler/driver/src/modules/included.rt
+index 4b2a7a7e9..1ba34488d 100644
+--- a/rattle/compiler/driver/src/modules/included.rt
++++ b/rattle/compiler/driver/src/modules/included.rt
+@@ -1,29 +1,97 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified by Rattler, adapted from openrattleorg/rattle#2313.
+
+ //! The files that a source includes. They are read with it, before any macro is expanded.
+
+ use super::paths::{folder_of, within};
+-use super::read_source;
++use super::rs_files;
++use base::SourceFile;
++use crate::error::Error;
+ use files::Files;
+-use resolve::Surroundings;
+-use syntax::TokenKind::{OpenBrace, OpenBracket, OpenParen};
+-use syntax::{escapes, token_after};
++use resolve::{Extension, Surroundings};
++use syntax::TokenKind::{Bang, End, Identifier, OpenBrace, OpenBracket, OpenParen, SlashStar};
++use syntax::{escapes, first_token, token_after, trivia_len};
+
+ /// `top` is the folder of the crate's root. A file that can't be read is left out, since only a call that
+ /// is expanded needs its file.
+-pub(super) fn surroundings<F: Files>(files: &F, top: &str, path: &str, text: &str) -> Surroundings {
+-    let (mut included, mut included_paths, mut rest) = (Vec::new(), Vec::new(), text);
+-    while let Some((before, after)) = rest.split_once('!') {
+-        if before.trim_end().ends_with("include_str")
++pub(super) fn surroundings<F: Files>(
++    files: &F,
++    top: &str,
++    path: &str,
++    source: &SourceFile,
++    extension: Extension,
++) -> Surroundings {
++    let text = source.as_str();
++    let (mut included, mut included_paths) = (Vec::new(), Vec::new());
++    if !text.contains("include_str") {
++        return Surroundings {
++            path: String::from(path),
++            included,
++            included_paths,
++        };
++    }
++    // Scan before cfg erasure. Even a disabled call can supply a file to
++    // another macro in this module. Only .rs sources have a preamble.
++    let code = if extension == Extension::Rs {
++        rs_files::without_preamble(text)
++    } else {
++        None
++    };
++    let text = match &code {
++        Some(it) => it.as_str(),
++        None => text,
++    };
++    // Contracts, ghost code and proof blocks use a different comment syntax.
++    // Reuse the parser's spans, including nested items and bodies. No diagnostic
++    // from the .rs contract check is issued here.
++    let mut clauses = Vec::new();
++    if extension == Extension::Rt && syntax::may_have_antt(text) {
++        for (span, error) in rs_files::contracts_in(&syntax::parse_borrowed(source)).0 {
++            if matches!(error, Error::ContractInRsFile) {
++                clauses.push(span);
++            }
++        }
++        clauses.sort_unstable_by_key(|it| it.start());
++        clauses.reverse();
++    }
++    let (bytes, mut at) = (text.as_bytes(), 0usize);
++    let mut named = false;
++    while at < bytes.len() {
++        let start = at.saturating_add(trivia_len(&bytes[at..]));
++        if start >= bytes.len() {
++            break;
++        }
++        if let Some(span) = clauses.last()
++            && (span.start() as usize) <= start
++        {
++            let end = span.start().saturating_add(span.len()) as usize;
++            clauses.pop();
++            if end > start {
++                at = end;
++                named = false;
++            }
++            continue;
++        }
++        let (kind, len) = first_token(&bytes[start..]);
++        if matches!(kind, End | SlashStar) {
++            break;
++        }
++        let end = start.saturating_add(len.max(1));
++        if named && kind == Bang
++            && let Some(after) = text.get(end..)
+             && let Some(written) = literal_argument(after)
+             && let Some(full) = within(top, folder_of(path), written.as_str())
+-            && let Ok(source) = &read_source(files, full.as_str())
++            && let Ok(source) = &super::read_source(files, full.as_str())
+         {
+             included.push((written.clone(), String::from(source.as_str())));
+             included_paths.push(full.clone());
+         }
+-        rest = after;
++        // Name resolution runs later. Preserve the previous suffix rule for
++        // identifiers since an import can rename the builtin in a constant.
++        named = kind == Identifier
++            && text.get(start..end).is_some_and(|word| word.ends_with("include_str"));
++        at = end;
+     }
+     Surroundings {
+         path: String::from(path),
+diff --git a/rattle/compiler/driver/src/modules/rs_files.rt b/rattle/compiler/driver/src/modules/rs_files.rt
+index becffddfd..e8b8936d9 100644
+--- a/rattle/compiler/driver/src/modules/rs_files.rt
++++ b/rattle/compiler/driver/src/modules/rs_files.rt
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified by Rattler for token-aware include_str! dependency discovery.
+
+ //! What a `.rs` file may not have: a contract, ghost code or a dialect.
+
+@@ -63,7 +64,7 @@ pub(crate) fn errors_in(file: &ParsedFile) -> Vec<(Span, Error)> {
+ }
+
+ /// It also says whether all of the file parses.
+-fn contracts_in(file: &File<'_>) -> (Vec<(Span, Error)>, bool) {
++pub(super) fn contracts_in(file: &File<'_>) -> (Vec<(Span, Error)>, bool) {
+     let (mut scratch, mut errors, mut is_all_read) = (Scratch::new(), Vec::new(), true);
+     let mut findings = Findings::new(find_antt(file, 0, &mut scratch));
+     while let Some(finding) = findings.next() {
+diff --git a/rattle/compiler/driver/tests/src/paths.rt b/rattle/compiler/driver/tests/src/paths.rt
+index 60d3694f3..d213fa6f8 100644
+--- a/rattle/compiler/driver/tests/src/paths.rt
++++ b/rattle/compiler/driver/tests/src/paths.rt
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified by Rattler, adapted from openrattleorg/rattle#2313.
+
+ //! What a `#[path]` may not lead to.
+
+@@ -124,3 +125,86 @@ fn a_new_path_loads_the_crate_again() {
+     files.insert(ROOT, b"#[path = \"c.rs\"] mod a;".to_vec());
+     assert!(session.read_again(&files, ROOT, 0) == Change::Structure);
+ }
++
++#[test]
++fn included_files_follow_tokens_not_comments_or_strings() {
++    let cases = [
++        "// include_str!(\"a.txt\")",
++        "/// include_str!(\"a.txt\")",
++        "/* include_str!(\"a.txt\") */",
++        "/* /* nested */ include_str!(\"a.txt\") */",
++        "/* unclosed include_str!(\"a.txt\")",
++        "const S: &str = \"include_str!(\\\"a.txt\\\")\";",
++        "const R: &str = r#\"include_str!(\"a.txt\")\"#;",
++        "const B: &str = r##\"include_str!(\"a.txt\")\"##;",
++        "const C: char = '!'; include_str_extra!(\"a.txt\");",
++        "fn f() { include_str_extra!(\"a.txt\"); }",
++    ];
++    for text in cases {
++        let files = memory(&[(ROOT, text), ("src/a.txt", "hello")]);
++        let mut session = open();
++        assert!(session.load(&files, ROOT, &Pool::new(1)).is_ok());
++        let found: usize = session
++            .modules()
++            .iter()
++            .map(|it| it.included_paths().len())
++            .sum();
++        assert_eq!(found, 0, "{text}");
++    }
++
++    let files = memory(&[(ROOT, "const S: &str = core::include_str!(\"a.txt\");"), ("src/a.txt", "a")]);
++    let mut qualified = open();
++    assert!(qualified.load(&files, ROOT, &Pool::new(1)).is_ok());
++    assert_eq!(qualified.modules()[0].included_paths(), &[String::from("src/a.txt")]);
++
++    let alias = "use core::include_str as my_include_str; const S: &str = my_include_str!(\"a.txt\");";
++    let files = memory(&[(ROOT, alias), ("src/a.txt", "a")]);
++    let mut renamed = open();
++    assert!(renamed.load(&files, ROOT, &Pool::new(1)).is_ok());
++    assert_eq!(renamed.modules()[0].included_paths(), &[String::from("src/a.txt")]);
++
++    let disabled = "#[cfg(test)] fn sample() { include_str!(\"a.txt\"); }";
++    for root in [ROOT, "src/lib.rt"] {
++        let files = memory(&[(root, disabled), ("src/a.txt", "a")]);
++        let mut session = open();
++        assert!(session.load(&files, root, &Pool::new(1)).is_ok());
++        assert_eq!(session.modules()[0].included_paths(), &[String::from("src/a.txt")]);
++    }
++
++    let real = [
++        (ROOT, "include_str /* note */ !(\"a.txt\")"),
++        (ROOT, "include_str\n!(\"a.txt\")"),
++        (ROOT, "include_str!(\"a.txt\")"),
++        ("src/lib.rt", "include_str!(\"a.txt\")"),
++    ];
++    for (root, call) in real {
++        let prefix = if root == ROOT {
++            "\u{feff}#!/usr/bin/env -S /*\n"
++        } else {
++            "fn f() ensures { ⊤ {- /* include_str!(\"fake\") -} } {}\n"
++        };
++        let text = format!("{prefix}pub fn sample() -> &'static str {{ {call} }}");
++        let mut files = memory(&[(root, text.as_str()), ("src/a.txt", "hello"), ("src/fake", "bad")]);
++        let (mut session, pool) = (open(), Pool::new(1));
++        assert!(session.load(&files, root, &pool).is_ok());
++        let [module] = session.modules() else { panic!("one module"); };
++        assert_eq!(module.included_paths(), &[String::from("src/a.txt")]);
++        assert_eq!(module.included_texts(), vec!["hello"]);
++        files.insert("src/fake", b"irrelevant".to_vec());
++        assert!(session.is_as_read(&files, root, 0));
++        files.insert("src/a.txt", b"changed".to_vec());
++        assert!(!session.is_as_read(&files, root, 0));
++    }
++}
++
++#[test]
++fn included_files_still_require_an_in_tree_utf8_file() {
++    for name in ["../out", "invalid", "missing"] {
++        let text = format!("pub fn sample() -> &'static str {{ include_str!(\"{name}\") }}");
++        let mut files = memory(&[(ROOT, text.as_str()), ("out", "not in src")]);
++        files.insert("src/invalid", vec![0xff]);
++        let (mut session, pool) = (open(), Pool::new(1));
++        assert!(session.load(&files, ROOT, &pool).is_ok());
++        assert!(session.modules().iter().all(|it| it.included_paths().is_empty()));
++    }
++}
+diff --git a/rattle/tests/unproved/sessions.sh b/rattle/tests/unproved/sessions.sh
+index fd524ee9f..d49514400 100755
+--- a/rattle/tests/unproved/sessions.sh
++++ b/rattle/tests/unproved/sessions.sh
+@@ -231,6 +231,28 @@ rebuild 52
+ printf 6 > digit
+ rebuild 54
+
++# Rattler RND-13: require expansion in fresh and incremental programs.
++printf '%s\n' '#!/usr/bin/env -S /*' 'pub fn get() -> u8 { include_str!("digit").as_bytes()[0] }' > inc.rs
++program 'mod inc; fn main() -> u8 { inc::get() }' 54
++program 'fn f() ensures { ⊤ {- /* -} } {} fn main() -> u8 { include_str!("digit").as_bytes()[0] }' 54
++program 'fn main() -> u8 { include_str /* gap */ !("digit").as_bytes()[0] }' 54
++printf 7 > digit
++rebuild 55
++printf '\377' > digit
++rebuild none
++rm digit
++rebuild none
++printf 6 > digit
++rebuild 54
++program 'use core::include_str as my_include_str; const DATA: &str = my_include_str!("digit"); fn main() -> u8 { DATA.as_bytes()[0] }' 54
++printf 8 > digit
++rebuild 56
++program 'use core::include_str as read_text;
++    #[cfg(test)] fn sample() { include_str!("digit"); }
++    const DATA: &str = read_text!("digit"); fn main() -> u8 { DATA.as_bytes()[0] }' 56
++printf 6 > digit
++rebuild 54
++
+ # The executable is running, or has become a link to a file, which stays as it was.
+ echo '#![dialect(Rust)] use core::hint::black_box; fn main() -> u8 { while black_box(true) {} 60 }' > app.rt
+ echo >&"${COPROC[1]}"

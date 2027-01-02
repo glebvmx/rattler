@@ -1,0 +1,11 @@
+diff --git a/rattle/compiler/cli/src/messages/compile.rt b/rattle/compiler/cli/src/messages/compile.rt
+--- a/rattle/compiler/cli/src/messages/compile.rt
++++ b/rattle/compiler/cli/src/messages/compile.rt
+@@ -208,6 +208,7 @@ fn token_name(kind: TokenKind) -> &'static str {
+         TokenKind::CloseBrace => "`}`",
+         TokenKind::Lt => "`<`",
+         TokenKind::Gt => "`>`",
++        TokenKind::Plus => "`+`",
+         TokenKind::Or => "`|`",
+         TokenKind::Eq => "`=`",
+         TokenKind::FatArrow => "`=>`",

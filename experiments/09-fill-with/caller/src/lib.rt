@@ -1,0 +1,23 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+// Adapted from Open Rattle #2302 with a zeroing case and a counter starting at 40.
+
+ghost { from native.List use replicate };
+
+pub fn reset(row: &mut [u8])
+    ensures { row.new ≡ replicate (length row.old) 0 }
+{
+    row.fill_with(|| 0)
+}
+
+pub fn number() -> [u32; 3]
+    ensures { result ≡ [ 41, 42, 43 ] }
+{
+    let mut values = [0; 3];
+    let mut position = 40_u32;
+    values.fill_with(|| {
+        position = position.wrapping_add(1);
+        position
+    });
+    values
+}

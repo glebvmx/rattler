@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#![total]
+
+pub fn mark(byte: &mut u8)
+    ensures { byte.new ≡ 42 }
+{
+    core::array::from_mut(byte)[0] = 41;
+}

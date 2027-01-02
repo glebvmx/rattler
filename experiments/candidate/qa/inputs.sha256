@@ -1,0 +1,4 @@
+f4cb7b70f38419a277539059ab9af4b6b28e260312b305845d31bb4bad04bddc  ci/stand/main.go
+3e6c8652d57398a34173458ec5805fe612216f9bef5b51cc895c0a1c743f5b14  ci/stand/main_test.go
+da5e2448ca2c705b4e5245e81a245f23aaa75d0c49912411729f4be997ead773  ci/stand/compiler.sha256
+62e786d126134bd8d1ffcdbc4d4ff90b92d14b6c6dc69e4de1e6e0900dfc00fa  experiments/02-caches/graph/main.go

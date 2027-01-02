@@ -1,0 +1,6 @@
+# The existing repository documentation stays on GitHub.
+exclude:
+  - ADOPTION.md
+  - ECOSYSTEM.md
+  - ctx
+  - inputs

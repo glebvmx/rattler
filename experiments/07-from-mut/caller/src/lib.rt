@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#![total]
+
+// Swap the two owners through the borrowed array, including non-Copy elements.
+pub fn exchange<T>(left: &mut T, right: T) -> T
+    ensures { result ≡ left.old }
+    ensures { left.new ≡ right }
+{
+    let loan = core::array::from_mut(left);
+    core::mem::replace(&mut loan[0], right)
+}
+
+pub fn mark(byte: &mut u8)
+    ensures { byte.new ≡ 41 }
+{
+    core::array::from_mut(byte)[0] = 41;
+}

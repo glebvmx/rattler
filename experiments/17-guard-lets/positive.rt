@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+
+fn pick(pair: (Option<Option<u8>>, Option<Option<u8>>)) -> u8 {
+    match pair {
+        (slot, _) | (_, slot) if let Some(inner) = slot && let Some(value) = inner => value,
+        _ => 0,
+    }
+}
+
+fn main() -> u8 {
+    match (
+        pick((Some(Some(1)), Some(Some(2)))),
+        pick((None, Some(Some(2)))),
+        pick((Some(None), Some(Some(3)))),
+        pick((Some(None), None)),
+    ) {
+        (1, 2, 3, 0) => 0,
+        _ => 1,
+    }
+}

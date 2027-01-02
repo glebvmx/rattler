@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Appended to TokenKind and token_name extracted by the stand test.
+fn main() -> u8 {
+    match token_name(TokenKind::Gt) {
+        "`>`" => (),
+        _ => return 2,
+    }
+    match token_name(TokenKind::Minus) {
+        "another token" => (),
+        _ => return 3,
+    }
+    match token_name(TokenKind::Plus) {
+        "`+`" => 0,
+        "another token" => 1,
+        _ => 4,
+    }
+}

@@ -1,0 +1,298 @@
+diff --git a/rattle/compiler/cli/src/messages/compile.rt b/rattle/compiler/cli/src/messages/compile.rt
+--- a/rattle/compiler/cli/src/messages/compile.rt
++++ b/rattle/compiler/cli/src/messages/compile.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ //! The wording of the errors in a crate's source.
+@@ -343,6 +344,4 @@ fn elaborate_error(error: elaborate::Error) -> &'static str {
+         Error::GuardMayWriteSubject =>
+             "a guard could write this through a raw pointer between two tests, so match a copy",
+-        Error::LetGuardOnAlternatives =>
+-            "a second `let` in the guard of this pattern with `|` isn't supported yet",
+         Error::UnorderedAlternatives =>
+             "a guard isn't supported where two separate `|`s may each match twice",
+diff --git a/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLet.antt b/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLet.antt
+--- a/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLet.antt
++++ b/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLet.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ from RattleGenerated.Prelude use ThisTarget
+@@ -21,11 +22,11 @@ walk-guards-impl-Walk-a-share_let-variable-place-requires-clause-known known =
+     let variable-holds = variable-loop.holds in
+     let variable-fits = loops.counted_fits variable-loop variable-same in
+-    let variable-steps : known.loop-variable.variable-iterator ≡ known.in-Some-next.field-0.now
++    let variable-steps : known.loop-variable.variable-iterator ≡ known.in-Some.field-0.now
+           ∷ known.borrow-next.new =
+-      rw known.in-Some-next.is at known.next.ensures.value.lower in
++      rw known.in-Some.is at known.next.ensures.value.lower in
+     let variable-test = loops.counted_inside variable-loop variable-same variable-steps in
+     let variable-item =
+       loops.counted_item variable-loop variable-same variable-steps
+-        known.in-Some-next.field-0.now in
++        known.in-Some.field-0.now in
+     first_of
+       (grind_qf, grind usual, search bounds, grind (usual, common_steps), grind (usual, elements))
+@@ -38,11 +39,11 @@ walk-guards-impl-Walk-a-share_let-loop-variable-preserved known =
+     let variable-holds = variable-loop.holds in
+     let variable-fits = loops.counted_fits variable-loop variable-same in
+-    let variable-steps : known.loop-variable.variable-iterator ≡ known.in-Some-next.field-0.now
++    let variable-steps : known.loop-variable.variable-iterator ≡ known.in-Some.field-0.now
+           ∷ known.borrow-next.new =
+-      rw known.in-Some-next.is at known.next.ensures.value.lower in
++      rw known.in-Some.is at known.next.ensures.value.lower in
+     let variable-test = loops.counted_inside variable-loop variable-same variable-steps in
+     let variable-item =
+       loops.counted_item variable-loop variable-same variable-steps
+-        known.in-Some-next.field-0.now in
++        known.in-Some.field-0.now in
+     loops.counted_step variable-loop variable-steps (
+       first_of (grind_qf, grind usual, search bounds, grind (usual, common_steps),
+diff --git a/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLets.antt b/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLets.antt
+new file mode 100644
+--- /dev/null
++++ b/rattle/compiler/elaborate/proofs/Answers/Walk/Guards/ImplWalkAShareLets.antt
+@@ -0,0 +1,32 @@
++-- Copyright 2026 Open Rattle contributors
++-- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-17, adapted from Open Rattle #2151.
++
++from RattleGenerated.Prelude use ThisTarget
++mod ImplWalkAShareLets {𝓁} ⦃this_target : ThisTarget⦄ where
++from Prim.Native.Nat use ◌-◌
++from Rattle.elaborate.crate.needs {𝓁} use
++    walk-guards-impl-Walk-a-share_lets-loop-patterns-preserved-goal
++from Rattle.elaborate.specs.Lemmas.Bounds use bounds
++use Rattle.goal_lemmas.specs.Bridge {𝓁} as bridge
++from Rattle.goal_lemmas.specs.Bridge {𝓁} use usual
++from Rattle.typeck.specs.Ids use HasPattern
++from RattleLemmas.Proofs.Quantifiers use All-pop
++from RattleLemmas.Proofs.Rules use common_steps
++from RattleLemmas.Quantifiers use All
++from std.Option use some
++from std.Path use subst⁻¹, sym, ◌∙◌, ◌≡◌
++
++-- Sharing the last pattern's variables leaves the tree as it was, so the
++-- patterns before it still belong to the tree.
++pub walk-guards-impl-Walk-a-share_lets-loop-patterns-preserved :
++    walk-guards-impl-Walk-a-share_lets-loop-patterns-preserved-goal
++walk-guards-impl-Walk-a-share_lets-loop-patterns-preserved known =
++    let (kept, each) = known.loop-patterns.invariant in
++    let shared = known.share_let.ensures.value in
++    (first_of (grind bounds, grind (usual, bounds), grind (usual, common_steps)),
++      (let split =
++         bridge.popped _ (sym known.in-Some.is ∙ known.pop.ensures.last) known.pop.ensures.rest in
++       subst⁻¹ (λ tree. All (HasPattern tree) known.borrow-pop.new) shared.1.0
++         (All-pop (HasPattern known.loop-patterns.self.tree.now) _ known.borrow-pop.new
++             (some known.in-Some.field-0) split each).0))
+diff --git a/rattle/compiler/elaborate/proofs/Answers/Walk/Guards.antt b/rattle/compiler/elaborate/proofs/Answers/Walk/Guards.antt
+--- a/rattle/compiler/elaborate/proofs/Answers/Walk/Guards.antt
++++ b/rattle/compiler/elaborate/proofs/Answers/Walk/Guards.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ from RattleGenerated.Prelude use ThisTarget
+@@ -6,4 +7,5 @@ mod Guards {𝓁} ⦃this_target : ThisTarget⦄ where
+ pub mod ImplWalkAWaysFromParts
+ pub mod ImplWalkAViewSlice
++pub mod ImplWalkAShareLets
+ pub mod ImplWalkAShareLet
+ pub mod ImplWalkALetsIn
+diff --git a/rattle/compiler/elaborate/proofs/Invariants/Walk/Guards.antt b/rattle/compiler/elaborate/proofs/Invariants/Walk/Guards.antt
+--- a/rattle/compiler/elaborate/proofs/Invariants/Walk/Guards.antt
++++ b/rattle/compiler/elaborate/proofs/Invariants/Walk/Guards.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ from RattleGenerated.Prelude use ThisTarget
+@@ -12,5 +13,6 @@ from Rattle.elaborate.crate.given {𝓁} use
+     walk-guards-impl-Walk-a-lets_in-given, walk-guards-impl-Walk-a-matters_to_guard-given,
+     walk-guards-impl-Walk-a-next_unchosen-given, walk-guards-impl-Walk-a-set_variables-given,
+-    walk-guards-impl-Walk-a-share_let-given, walk-guards-impl-Walk-a-view-given,
++    walk-guards-impl-Walk-a-share_let-given, walk-guards-impl-Walk-a-share_lets-given,
++    walk-guards-impl-Walk-a-view-given,
+     walk-guards-impl-Walk-a-view_other_arms-given, walk-guards-impl-Walk-a-view_parts-given,
+     walk-guards-impl-Walk-a-view_slice-given, walk-guards-impl-Walk-a-ways_from_parts-given,
+@@ -109,4 +111,10 @@ walk-guards-impl-Walk-a-share_let = record {
+ }
+
++abbrev pub walk-guards-impl-Walk-a-share_lets : walk-guards-impl-Walk-a-share_lets-given {0}
++walk-guards-impl-Walk-a-share_lets = record {
++  loop-patterns = λ now.
++      Keeps now.self-initial.old now.self.old × All (HasPattern now.self.old) now.patterns;
++}
++
+ abbrev pub walk-guards-impl-Walk-a-view : walk-guards-impl-Walk-a-view-given {0}
+ walk-guards-impl-Walk-a-view = record {
+diff --git a/rattle/compiler/elaborate/proofs/Invariants.antt b/rattle/compiler/elaborate/proofs/Invariants.antt
+--- a/rattle/compiler/elaborate/proofs/Invariants.antt
++++ b/rattle/compiler/elaborate/proofs/Invariants.antt
+@@ -1,4 +1,5 @@
+ -- Copyright 2026 Anthropic PBC
+ -- SPDX-License-Identifier: Apache-2.0
++-- Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ mod invariants {𝓁} where
+@@ -254,5 +255,6 @@ pub from Rattle.elaborate.crate.invariants.Walk.Guards {𝓁} use
+     walk-guards-impl-Walk-a-lets_in, walk-guards-impl-Walk-a-matters_to_guard,
+     walk-guards-impl-Walk-a-next_unchosen, walk-guards-impl-Walk-a-set_variables,
+-    walk-guards-impl-Walk-a-share_let, walk-guards-impl-Walk-a-view,
++    walk-guards-impl-Walk-a-share_let, walk-guards-impl-Walk-a-share_lets,
++    walk-guards-impl-Walk-a-view,
+     walk-guards-impl-Walk-a-view_other_arms, walk-guards-impl-Walk-a-view_parts,
+     walk-guards-impl-Walk-a-view_slice, walk-guards-impl-Walk-a-ways_from_parts,
+diff --git a/rattle/compiler/elaborate/src/error.rt b/rattle/compiler/elaborate/src/error.rt
+--- a/rattle/compiler/elaborate/src/error.rt
++++ b/rattle/compiler/elaborate/src/error.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ //! What can be wrong with a body whose types are right.
+@@ -22,6 +23,4 @@ pub enum Error {
+     /// others.
+     PartlyDestructured,
+-    /// Under a guard with several `let`s, alternatives bind a variable or may both match.
+-    LetGuardOnAlternatives,
+     /// Under a guard, two separate `|`s may each match twice, and one binds a variable.
+     UnorderedAlternatives,
+diff --git a/rattle/compiler/elaborate/src/walk/guards.rt b/rattle/compiler/elaborate/src/walk/guards.rt
+--- a/rattle/compiler/elaborate/src/walk/guards.rt
++++ b/rattle/compiler/elaborate/src/walk/guards.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ //! An arm's guard, which runs after its pattern is tested and before it is bound.
+@@ -106,5 +107,5 @@ impl<'a> Walk<'a> {
+         let span = self.tree.pattern_span(it.pattern);
+         let mut choices = self.checked_choices(it.pattern, it.guard);
+-        self.share_let(it.guard);
++        self.share_lets(it.guard);
+         let matched = self.open.draft.open(span, Name::None, Op::Block);
+         then!(self, todo, [Task::Jump(span, otherwise), Task::Close(span)]);
+@@ -150,7 +151,4 @@ impl<'a> Walk<'a> {
+                 .report(span, Error::Reached(limits::Limit::GuardedAlternatives));
+         }
+-        if self.lets_in(guard).len() > 1 {
+-            self.cx.report(span, Error::LetGuardOnAlternatives);
+-        }
+         if self.ways_to_match(pattern) == Ways::Unordered {
+             self.cx.report(span, Error::UnorderedAlternatives);
+@@ -344,12 +342,19 @@ impl<'a> Walk<'a> {
+     }
+
+-    /// Declares the variables of a guard's `let` once for all of its copies.
+-    fn share_let(&mut self, guard: Expr)
++    /// Declares the variables of a guard's `let`s once for all of its copies.
++    fn share_lets(&mut self, guard: Expr)
+         requires known { IsReady self.old × HasExpr self.old guard }
+         ensures { Keeps self.old self.new }
+     {
+-        let Some(pattern) = self.lets_in(guard).pop() else {
+-            return;
+-        };
++        let mut patterns = self.lets_in(guard);
++        while let Some(pattern) = patterns.pop() {
++            self.share_let(pattern);
++        }
++    }
++
++    fn share_let(&mut self, pattern: Pattern)
++        requires known { IsReady self.old × HasPattern self.old pattern }
++        ensures { Keeps self.old self.new }
++    {
+         let scope = self.open.draft.innermost_scope();
+         self.declare_bindings(scope, pattern);
+diff --git a/rattle/compiler/elaborate/tests/cases/lib.rt b/rattle/compiler/elaborate/tests/cases/lib.rt
+--- a/rattle/compiler/elaborate/tests/cases/lib.rt
++++ b/rattle/compiler/elaborate/tests/cases/lib.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ mod levels;
+@@ -29,5 +30,5 @@ fn default_binding_mode(lock: fn() -> Guard<'static>) { let (_a, _b) = lock().pa
+ fn overlapping(x: u8, c: bool) { match x { 1 | _ if c => {} _ => {} } } //
+ fn overlapping_fields(x: (u8, u8), c: bool) { match x { (1, _) | (_, 1) if c => {} _ => {} } } //
+-fn let_guard(x: u8, y: Option<u8>) { match x { 1 | _ if let Some(_) = y && let 0 = x => {} _ => {} } } // LetGuardOnAlternatives
++fn let_guard(x: u8, y: Option<u8>) { match x { 1 | _ if let Some(_) = y && let 0 = x => {} _ => {} } } //
+ fn disjoint(x: Option<u8>, c: bool) { match x { None | Some(1 | 2..=3) if c => {} _ => {} } } //
+
+diff --git a/rattle/tests/dialect/moves/expected.txt b/rattle/tests/dialect/moves/expected.txt
+--- a/rattle/tests/dialect/moves/expected.txt
++++ b/rattle/tests/dialect/moves/expected.txt
+@@ -6,2 +6,3 @@
+ 1 2 then 3 closure
+ 1 then 2 guard
++1 7 then 7 2 6 1 7 then 7 2 lets
+diff --git a/rattle/tests/dialect/moves/src/main.rt b/rattle/tests/dialect/moves/src/main.rt
+--- a/rattle/tests/dialect/moves/src/main.rt
++++ b/rattle/tests/dialect/moves/src/main.rt
+@@ -1,4 +1,5 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified for Rattler RND-17, adapted from Open Rattle #2151.
+
+ #![dialect(Rust)]
+@@ -55,4 +56,23 @@ fn in_each_try_of_a_guard() {
+ }
+
++fn with_two_lets() {
++    match (1, 2) {
++        (n, _) | (_, n)
++            if let loud = Loud(n)
++                && let 2 = loud.0
++                && let other = Loud(n + 5) =>
++        {
++            print!("{} then ", other.0)
++        }
++        _ => {}
++    }
++    match (1, 2) {
++        (n, _) | (_, n) if let loud = Loud(n) && let other = Loud(n + 5) && loud.0 == 2 => {
++            print!("{} then ", other.0)
++        }
++        _ => {}
++    }
++}
++
+ fn two_fields() {
+     let mut boxed = pair(1);
+@@ -82,3 +102,5 @@ fn main() {
+     in_each_try_of_a_guard();
+     println!("guard");
++    with_two_lets();
++    println!("lets");
+ }
+diff --git a/rattle/tests/errors/patterns.stderr b/rattle/tests/errors/patterns.stderr
+--- a/rattle/tests/errors/patterns.stderr
++++ b/rattle/tests/errors/patterns.stderr
+@@ -57,10 +57,4 @@ error: only a `const fn` can be called here, and no thread local can be used
+    |            ^^^
+
+-error: a second `let` in the guard of this pattern with `|` isn't supported yet
+-  --> patterns.rt:64:9
+-   |
+-64 |         (it, _) | (_, it) if let 1 = it && let 2 = it => {}
+-   |         ^^^^^^^^^^^^^^^^^
+-
+ error: a guard isn't supported where two separate `|`s may each match twice
+   --> patterns.rt:71:9
+@@ -107,3 +101,3 @@ error: this pattern may not match
+     |     ^^^^^^^^^^^^
+
+-found 16 errors
++found 15 errors

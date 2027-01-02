@@ -1,0 +1,419 @@
+--- a/ci/stand/main.go
++++ b/ci/stand/main.go
+@@ -22,0 +23,4 @@
++const candidate = "38d89cfa37bd69625c386158ae068c137b0a6311"
++const anttCore = "610bdd7ae001a945a52f2b4cb34c5cefafabdbf77dacbf0976edfeb58a7dca0a"
++const plan = "9f38543f1c10c09b07ff5d5a5dd0680da4ddbe26627a817ace3cb1222441771f"
++
+@@ -41,0 +46,27 @@
++
++// Ignore cached file metadata and skip flags in the operator's index.
++const sourceCheck = `(
++  tmp=$(mktemp -d)
++  trap 'rm -rf -- "$tmp"' EXIT
++  export GIT_INDEX_FILE="$tmp/index" GIT_NO_REPLACE_OBJECTS=1
++  clean_git() {
++    git -c core.fileMode=true -c core.symlinks=true -c core.fsmonitor=false \
++      -c core.sparseCheckout=false -c core.splitIndex=false "$@"
++  }
++  clean_git read-tree "$pinned"
++  clean_git update-index --really-refresh
++  clean_git diff-files --quiet --no-ext-diff --no-textconv --
++  clean_git ls-files --others --directory -z > "$tmp/extra"
++  while IFS= read -r -d '' path; do
++    case "$path" in
++      rattle/build/) test -d rattle/build && test ! -L rattle/build || exit 1 ;;
++      rattle/bazel-bin|rattle/bazel-out|rattle/bazel-rattle|rattle/bazel-testlogs)
++        test -L "$path"
++        IFS= read -r -d '' dest < <(realpath -ez -- "$path")
++        [[ "$dest" == /work/bazel/* && "$dest" != *$'\n'* ]]
++        ;;
++      *) echo "unexpected path: $path" >&2; exit 1 ;;
++    esac
++  done < "$tmp/extra"
++)
++`
+@@ -47 +78,3 @@
+-git diff --exit-code HEAD --
++pinned=` + candidate + `
++test "$(git write-tree)" = "$pinned"
++git diff --exit-code --
+@@ -50 +83 @@
+-cd rattle
++` + sourceCheck + `cd rattle
+@@ -62,3 +95,20 @@
+-const backend = `test -x build/cargo/release/antt
+-sha256sum build/cargo/release/antt bootstrap/recheck/claims/verified.antt
+-export BIN="$1"
++
++// Preserve the reviewed graph order and the extra test logic in the
++// original stand's LC_ALL=C compiler/*logic expansion.
++const fullLogic = `test "${#caches[@]}" -eq 566
++test "${caches[0]}" = "$BIN/bazel/checked_linux_logic"
++index=1
++expanded=("${caches[0]}")
++for prefix in backend_ front_ ''; do
++  base="$BIN/compiler/${prefix}logic"
++  extra="$BIN/compiler/${prefix}test_logic"
++  test "${caches[index]}" = "$base"
++  ((index += 1))
++  IFS= read -r -d '' physical < <(realpath -ez -- "$extra")
++  [[ -d $extra && $physical == "$extra" ]] || { echo "invalid test logic $extra" >&2; exit 1; }
++  expanded+=("$base" "$extra")
++done
++caches=("${expanded[@]}" "${caches[@]:4}")
++test "${#caches[@]}" -eq 569
++`
++const readCaches = `[[ "$BIN" == /work/bazel/* ]]
+@@ -67,2 +117,51 @@
+-test "${#caches[@]}" -gt 1
+-test -d "${caches[-1]}"
++` + fullLogic + `printf '%s\n' "${caches[@]}" > /work/full-cache-list
++sha256sum /work/cache-list /work/full-cache-list
++`
++const graph = bz + "aquery" + opts + `--output=jsonproto --include_commandline=true --include_artifacts=false 'mnemonic("RattleVerdict", //compiler/cli/verified:verified)' > /work/verdict.json
++export RATTLE_CACHE_PLAN=/work/bazel/verified.plan
++/usr/local/bin/cache-plan compiler/cli/verified /work/verdict.json > "$RATTLE_CACHE_PLAN"
++sha256sum /work/verdict.json "$RATTLE_CACHE_PLAN"
++IFS= read -r -d '' BIN < <(realpath -ez -- bazel-bin)
++[[ "$BIN" != *$'\n'* ]]
++export BIN
++` + readCaches
++const generated = "compiler/backend/abi/tables/listings/src/lib.rt compiler/proving/logic-hashes/src/lib.rt compiler/cli/source-hash/src/lib.rt"
++const listing = `(
++  source bootstrap/steps.sh
++  export ANTT_CACHE_DIR="$PWD/build/source-cache"
++  generate_sources
++)
++for f in ` + generated + `; do test -s "build/$f"; sha256sum "build/$f"; done
++bootstrap/recheck/listing.sh build/listing
++test -x build/listing
++sha256sum build/listing
++`
++const mir = `RUN_UNDER= bootstrap/recheck/mir.sh build/listing compiler/cli/verified > build/verified.mir
++test -s build/verified.mir
++sha256sum build/verified.mir
++`
++const compareFiles = `for f in ` + generated + `; do
++  left="$PWD/build/$f"
++  right="$BIN/$f"
++  for path in "$left" "$right"; do
++    test -s "$path"
++    test -f "$path"
++    test ! -L "$path"
++    IFS= read -r -d '' canonical < <(realpath -ez -- "$path")
++    test "$canonical" = "$path"
++  done
++  [[ ! "$left" -ef "$right" ]]
++  cmp "$left" "$right"
++done
++`
++const backend = `test -x build/cargo/release/antt
++export ANTT_CORE="$PWD/build/cargo/release/antt-core"
++test -x "$ANTT_CORE"
++export RATTLE_CACHE_PLAN=/work/bazel/verified.plan
++[[ ",$(findmnt -no VFS-OPTIONS --mountpoint /work/bazel)," == *,ro,* ]]
++sha256sum build/cargo/release/antt bootstrap/recheck/claims/verified.antt
++IFS= read -r -d '' BIN < <(realpath -ez -- "$1")
++test "$BIN" = "$1"
++export BIN
++[[ "$BIN" == /work/bazel/* ]]
++` + compareFiles + readCaches + `test -d "${caches[-1]}"
+@@ -216,0 +316,32 @@
++func candidateArgs(args []string, control, antt string) bool {
++	if len(args) != 3 || (args[0] != "verify" && args[0] != "verify-pause" && args[0] != "inspect") {
++		return false
++	}
++	seen := map[string]bool{control: true, antt: true, anttCore: true, bazel: true, plan: true}
++	for _, digest := range args[1:] {
++		if len(digest) != 64 || strings.Trim(digest, "0123456789abcdef") != "" || seen[digest] {
++			return false
++		}
++		seen[digest] = true
++	}
++	return true
++}
++
++// Keep this supervisor and its output root. The operator may archive only
++// disposable bazel-bin/tests outputs, preserving logs and compiler inputs.
++func pause() {
++	write("results/archive.ready", hash("results/upstream.log"))
++	token := hash("results/archive.ready")
++	log.Println("paused after //..., waiting for results/archive.continue")
++	for {
++		_, err := os.Lstat("results/archive.continue")
++		if !os.IsNotExist(err) {
++			must(err)
++			break
++		}
++		time.Sleep(10 * time.Second)
++	}
++	check("results/archive.continue", token)
++	write("results/archive.finish", token)
++}
++
+@@ -219,4 +350 @@
+-	if len(os.Args) != 2 || (os.Args[1] != "verify" && os.Args[1] != "inspect") {
+-		log.Fatal("usage: stand inspect|verify")
+-	}
+-	compiler, antt, err := pins(manifest)
++	control, antt, err := pins(manifest)
+@@ -223,0 +352,4 @@
++	if !candidateArgs(os.Args[1:], control, antt) {
++		log.Fatal("usage: stand inspect|verify|verify-pause CANDIDATE_SHA256 CACHE_PLAN_TOOL_SHA256")
++	}
++	compiler, helper := os.Args[2], os.Args[3]
+@@ -229,2 +361,23 @@
+-	for _, root := range []string{qa, replay} {
+-		check(root+tree+"build/rattle", compiler)
++	checkTools := func() {
++		for _, root := range []string{qa, replay} {
++			check(root+tree+"build/rattle", compiler)
++		}
++		check(replay+tree+"build/cargo/release/antt", antt)
++		check(replay+tree+"build/cargo/release/antt-core", anttCore)
++		check(qa+"/sysroot/usr/bin/bazel", bazel)
++		check(qa+"/sysroot/usr/local/bin/cache-plan", helper)
++	}
++	checkTools()
++	inputs := fmt.Sprintf("base=%s staged=%s compiler=%s antt=%s core=%s bazel=%s helper=%s plan=%s",
++		sha, candidate, compiler, antt, anttCore, bazel, helper, plan)
++	log.Println(inputs)
++	for _, path := range []string{
++		qa + "/sysroot/work/bazel", qa + "/sysroot/work/verdict.json",
++		qa + "/sysroot/work/cache-list", qa + "/sysroot/work/full-cache-list", replay + "/sysroot/work/full-cache-list",
++		replay + "/sysroot/work/bazel", replay + "/sysroot/work/recheck", replay + "/sysroot/work/cache-list",
++		replay + tree + "build/compiler", replay + tree + "build/listing", replay + tree + "build/verified.mir",
++		replay + tree + "build/verified", replay + tree + "build/source-cache",
++	} {
++		if _, err := os.Lstat(path); !os.IsNotExist(err) {
++			log.Fatal("expected fresh workspace, found ", path)
++		}
+@@ -232,3 +384,0 @@
+-	check(replay+tree+"build/cargo/release/antt", antt)
+-	check(qa+"/sysroot/usr/bin/bazel", bazel)
+-	log.Printf("source=%s compiler=%s antt=%s bazel=%s", sha, compiler, antt, bazel)
+@@ -238,3 +387,0 @@
+-	if _, err := os.Lstat(qa + "/sysroot/work/bazel"); !os.IsNotExist(err) {
+-		log.Fatal("need a fresh Bazel output root")
+-	}
+@@ -243 +390 @@
+-	write("results/inputs", sha+" "+compiler+" "+antt+" "+bazel)
++	write("results/inputs", inputs)
+@@ -247 +394,8 @@
+-		check(qa+tree+"build/rattle", compiler)
++		checkTools()
++		if job.name == "upstream" && ok && os.Args[1] == "verify-pause" {
++			pause()
++			mounts, err = os.ReadFile("/proc/self/mountinfo")
++			must(err)
++			must(separate(base, string(mounts)))
++			checkTools()
++		}
+@@ -260,0 +415,6 @@
++	if !step("graph", qa, graph) {
++		log.Fatal("configured verdict query failed")
++	}
++	checkTools()
++	check(qa+"/sysroot/work/bazel/verified.plan", plan)
++	check(qa+"/sysroot"+bin+"/rattle", compiler)
+@@ -262,2 +422,2 @@
+-		{"listing", "bootstrap/recheck/listing.sh build/listing"},
+-		{"mir", "RUN_UNDER= bootstrap/recheck/mir.sh build/listing compiler/cli/verified > build/verified.mir\ntest -s build/verified.mir"},
++		{"listing", listing},
++		{"mir", mir},
+@@ -266 +425,0 @@
+-		check(replay+tree+"build/cargo/release/antt", antt)
+@@ -269,0 +429 @@
++		checkTools()
+@@ -271,2 +431,3 @@
+-	check(replay+tree+"build/cargo/release/antt", antt)
+-	check(replay+tree+"build/rattle", compiler)
++	check(qa+"/sysroot/work/bazel/verified.plan", plan)
++	check(qa+"/sysroot"+bin+"/rattle", compiler)
++	check(replay+"/sysroot/work/full-cache-list", hash(qa+"/sysroot/work/full-cache-list"))
+--- a/ci/stand/main_test.go
++++ b/ci/stand/main_test.go
+@@ -4,0 +5 @@
++	"fmt"
+@@ -28 +29 @@
+-	for _, script := range []string{ns, pre + full, pre + proofs, pre + verified, pre + backend} {
++	for _, script := range []string{ns, pre + full, pre + proofs, pre + verified, pre + graph, pre + listing, pre + mir, pre + backend} {
+@@ -36 +37 @@
+-	for _, cmd := range []string{full, proofs, verified} {
++	for _, cmd := range []string{full, proofs, verified, graph} {
+@@ -83,0 +85,174 @@
++}
++
++func TestCandidatePins(t *testing.T) {
++	control, antt, err := pins(manifest)
++	if err != nil {
++		t.Fatal(err)
++	}
++	c, h := strings.Repeat("1", 64), strings.Repeat("2", 64)
++	for _, mode := range []string{"inspect", "verify", "verify-pause"} {
++		if !candidateArgs([]string{mode, c, h}, control, antt) {
++			t.Fatal(mode)
++		}
++	}
++	for _, args := range [][]string{
++		nil, {"verify"}, {"verify", c}, {"resume", c, h}, {"verify", c, h, h},
++		{"verify", control, h}, {"verify", c, anttCore}, {"verify", antt, h},
++		{"verify", c, c}, {"verify", c[:63], h}, {"inspect", c, h[1:] + "g"},
++	} {
++		if candidateArgs(args, control, antt) {
++			t.Fatal("accepted invalid input", args)
++		}
++	}
++}
++
++func TestCandidateCommands(t *testing.T) {
++	for _, want := range []struct{ cmd, part string }{
++		{pre, "git write-tree"}, {pre, candidate}, {pre, "git diff --exit-code --"},
++		{full, "test" + opts + "//..."}, {proofs, "test" + opts + "//compiler:proved //compiler:verdicts"},
++		{verified, "build" + opts + "//compiler/cli/verified"}, {graph, "aquery" + opts},
++		{graph, "/usr/local/bin/cache-plan compiler/cli/verified"}, {graph, "RattleVerdict"},
++		{listing, "generate_sources"}, {listing, "bootstrap/recheck/listing.sh build/listing"},
++		{mir, "mir.sh build/listing compiler/cli/verified > build/verified.mir"},
++		{backend, "export ANTT_CORE="}, {backend, "export RATTLE_CACHE_PLAN="},
++		{backend, "cmp "}, {backend, "findmnt "}, {ns, "remount,bind,ro"},
++	} {
++		if !strings.Contains(want.cmd, want.part) {
++			t.Errorf("missing %q", want.part)
++		}
++	}
++	for _, cmd := range []string{pre, graph, listing, mir, backend} {
++		if strings.Contains(cmd, "cargo build") || strings.Contains(cmd, "build_antt") {
++			t.Error("candidate verification cannot rebuild AnTT")
++		}
++	}
++}
++
++func TestFullLogic(t *testing.T) {
++	bin := t.TempDir()
++	checked := bin + "/bazel/checked_linux_logic"
++	compiler := bin + "/compiler/"
++	base := []string{checked}
++	want := []string{checked}
++	var extras []string
++	for _, prefix := range []string{"backend_", "front_", ""} {
++		dir := compiler + prefix + "test_logic"
++		if err := os.MkdirAll(dir, 0700); err != nil {
++			t.Fatal(err)
++		}
++		base = append(base, compiler+prefix+"logic")
++		want = append(want, compiler+prefix+"logic", dir)
++		extras = append(extras, dir)
++	}
++	for i := 0; i < 562; i++ {
++		row := fmt.Sprintf("%s/ordered-%d", bin, i)
++		base = append(base, row)
++		want = append(want, row)
++	}
++	check := func(rows []string, success bool) {
++		t.Helper()
++		cmd := exec.Command("bash", "-euc", "mapfile -t caches\n"+fullLogic+`printf '%s\n' "${caches[@]}"`)
++		cmd.Env = []string{"PATH=/usr/bin:/bin", "LC_ALL=C", "BIN=" + bin}
++		cmd.Stdin = strings.NewReader(strings.Join(rows, "\n") + "\n")
++		out, err := cmd.Output()
++		if success {
++			if err != nil || string(out) != strings.Join(want, "\n")+"\n" {
++				t.Fatalf("changed ordered replay, error %v", err)
++			}
++		} else if err == nil || len(out) != 0 {
++			t.Fatal("accepted invalid or partial expansion")
++		}
++	}
++	check(base, true)
++	check(base[:565], false)
++	base[1], base[2] = base[2], base[1]
++	check(base, false)
++	base[1], base[2] = base[2], base[1]
++	for _, dir := range extras {
++		if err := os.Rename(dir, dir+"\n"); err != nil {
++			t.Fatal(err)
++		}
++		check(base, false)
++		if err := os.Symlink(dir+"\n", dir); err != nil {
++			t.Fatal(err)
++		}
++		check(base, false)
++		if err := os.Remove(dir); err != nil {
++			t.Fatal(err)
++		}
++		if err := os.Rename(dir+"\n", dir); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++func TestFreshSourceCheck(t *testing.T) {
++	dir := t.TempDir()
++	probe := func(ok bool, script string) {
++		t.Helper()
++		cmd := exec.Command("bash", "-ec", "set -uo pipefail\n"+script)
++		cmd.Dir = dir
++		if out, err := cmd.CombinedOutput(); (err == nil) != ok {
++			t.Fatalf("want success=%v: %v %s", ok, err, out)
++		}
++	}
++	probe(true, `git init -q
++mkdir -p rattle/build
++echo original > rattle/input
++echo "*.ignored" > .gitignore
++git add .gitignore rattle/input
++git write-tree > rattle/build/pin`)
++	check := "pinned=$(cat rattle/build/pin)\n" + sourceCheck
++	probe(true, check)
++	probe(true, "touch unexpected.ignored")
++	probe(false, check)
++	probe(true, "rm unexpected.ignored; git update-index --assume-unchanged rattle/input; echo modified > rattle/input; git diff --exit-code --")
++	probe(false, check)
++	probe(true, "echo original > rattle/input")
++	probe(true, check)
++}
++
++func TestGeneratedComparison(t *testing.T) {
++	dir := t.TempDir()
++	run := func(ok bool) {
++		t.Helper()
++		cmd := exec.Command("bash", "-ec", "set -uo pipefail\nBIN=$PWD/qa\n"+compareFiles)
++		cmd.Dir = dir
++		if out, err := cmd.CombinedOutput(); (err == nil) != ok {
++			t.Fatalf("want success=%v: %v %s", ok, err, out)
++		}
++	}
++	for _, f := range strings.Fields(generated) {
++		for _, base := range []string{"build", "qa"} {
++			path := filepath.Join(dir, base, f)
++			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, []byte("same"), 0600); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++	run(true)
++	f := strings.Fields(generated)[0]
++	left, right := filepath.Join(dir, "build", f), filepath.Join(dir, "qa", f)
++	for _, link := range []func(string, string) error{os.Symlink, os.Link} {
++		if err := os.Remove(right); err != nil {
++			t.Fatal(err)
++		}
++		if err := link(left, right); err != nil {
++			t.Fatal(err)
++		}
++		run(false)
++	}
++	// Command substitution would strip the LF from the canonical path.
++	if err := os.Remove(right); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(right+"\n", []byte("same"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Symlink(right+"\n", right); err != nil {
++		t.Fatal(err)
++	}
++	run(false)

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is Rattler Lang?</title>
+<meta name="description" content="Follow one verification experiment in the Rattler fork of Rattle. Two empty lists can compare equal after both commands fail. Here is how to test for that.">
+<link rel="canonical" href="https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/">
+<link rel="alternate" hreflang="en" href="https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/">
+<link rel="alternate" hreflang="x-default" href="https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What is Rattler Lang?">
+<meta property="og:description" content="Follow one verification experiment in the Rattler fork of Rattle. Two empty lists can compare equal after both commands fail. Here is how to test for that.">
+<meta property="og:url" content="https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/">
+<meta property="og:image" content="https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png">
+<meta property="og:image:alt" content="Rattler Lang">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "url": "https://glebvmx.github.io/rattler/articles/what-is-rattler-lang/", "name": "What is Rattler Lang?", "description": "Follow one verification experiment in the Rattler fork of Rattle. Two empty lists can compare equal after both commands fail. Here is how to test for that.", "inLanguage": "en", "image": "https://glebvmx.github.io/rattler/brand/qedran/social-1200x630.png", "headline": "What is Rattler Lang?", "about": {"@type": "SoftwareSourceCode", "name": "Rattler Lang", "codeRepository": "https://github.com/glebvmx/rattler"}}</script>
+<link rel="icon" type="image/svg+xml" href="/rattler/brand/qedran/favicon.svg">
+<link rel="stylesheet" href="/rattler/site.css">
+</head>
+<body>
+<main>
+<nav><a href="https://glebvmx.github.io/">Gleb Orlioglo</a><a href="/rattler/">Qedran</a></nav>
+<header><div><span>Research notes</span><h1>What is Rattler Lang?</h1></div></header>
+<p><strong>Archive.</strong> This article predates the change of name to <a href="https://qedran.dev/">Qedran</a>. It retains the original terminology and results.</p>
+<article><p><a href="https://github.com/glebvmx/rattler">Rattler Lang</a> is an independently maintained research fork of Anthropic’s Rattle programming language. Rattle combines Rust-like systems programming with contracts and proofs in AnTT. The fork preserves the original compiler and explores ways to check the evidence behind a verified build. A particularly revealing experiment fits inside a few lines of Bash.</p>
+<h2>When two failures look like agreement</h2>
+<p>Imagine checking a proof against a cached specification. First you need to establish that the specification used for the proof agrees with the one in the source. The <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/rattle/bootstrap/recheck/recheck.sh#L156-L164">original recheck script</a> extracts and sorts entries from two listings, then passes both streams to <code>diff</code> using Bash process substitution.</p>
+<p>The subtlety is what each command can observe. The comparison knows which bytes arrived. It has no way to tell whether both commands finished successfully. Suppose the initial check finds the expected claim, then sorting fails on both sides of the comparison. Each stream can be empty. The comparison reports equality.</p>
+<p><a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/experiments/01-recheck/README.md">Rattler’s RND-01 experiment</a> reproduces this failure using synthetic listings. Its <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/experiments/01-recheck/candidate.patch">candidate patch</a> saves each list separately and requires each extraction to succeed before comparing the files. There is a second useful test. A command emits the entire expected list, then exits with status 27. Even a check for nonempty files would miss this case.</p>
+<h2>Read the result for yourself</h2>
+<p>Start with a trusted full checkout of revision <a href="https://github.com/glebvmx/rattler/tree/c42721ab2b368a9eefe4a84ebda5738e48d09dce">c42721ab2</a> in an isolated Linux environment. The <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/BUILD.md#public-checks">public checks</a> describe the tool requirements. From the repository root, run the focused Go test with Bash and Git available.</p>
+<pre><code class="language-sh">cd experiments
+GOPROXY=off GOTOOLCHAIN=local go test -count=1 -v ./01-recheck
+</code></pre>
+<p>Look at the expectations in the <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/experiments/01-recheck/recheck_test.go">test cases</a>. Both versions should accept matching lists and reject a changed claim or an unexpected axiom. In the simulated sorting failure, the test for the original script passes <strong>when the comparison mistakenly succeeds</strong>. The candidate must stop. The two status-27 cases also check that the comparison never starts.</p>
+<p>That distinction matters when reading a green test result. The experiment demonstrates how a script handles failures. Neither proof kernel runs here. The patch stays in the experiment directory at this revision, and the <a href="https://github.com/glebvmx/rattler/blob/c42721ab2b368a9eefe4a84ebda5738e48d09dce/UPSTREAM.md">preserved compiler sources</a> remain available for comparison.</p>
+<p>The failure scenario comes from <a href="https://github.com/rattlelang/rattle/commit/eb7b1d6930d766c59d5d03c401fbb6a3e289d3e5">Rishi Jindal’s work on rattlelang</a>. <a href="https://github.com/guizo-lang/guizo/commit/9e0dd12bb3672a75c9dda541236cf1e362061f92">Guizo</a> also adopted the change.</p>
+</article>
+<section>
+<h2>Further reading</h2>
+<a href="/rattler/">Qedran</a>
+<a href="/rattler/articles/rattler-rattle-rust/">Language design and verification compared with Rust</a>
+<a href="/rattler/articles/rattler-antt/">Checking program proofs with AnTT</a>
+</section>
+<footer><a href="https://github.com/glebvmx/rattler">Qedran on GitHub</a><a href="https://github.com/glebvmx/rattler/blob/main/LICENSE">Apache 2.0 license</a></footer>
+</main>
+</body>
+</html>

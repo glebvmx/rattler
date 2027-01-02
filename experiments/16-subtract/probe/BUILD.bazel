@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "subtract",
+    fallback = False,
+    o3 = True,
+    whole_program = True,
+    deps = ["//library/std"],
+)

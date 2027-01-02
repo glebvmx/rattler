@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#![total]
+
+ghost { from native.List use get_elem? as at, set };
+
+// Use the trait explicitly. A slice's inherent methods must not mask a gap.
+pub fn exchange<T>(mut row: &mut [T], slot: usize, new: T) -> T
+    requires { slot < length row.old }
+    ensures { at row.old slot ≡ Some result }
+    ensures { row.new ≡ set row.old slot new }
+{
+    let slice = AsMutSlice::<T>::as_mut(&mut row);
+    core::mem::replace(&mut slice[slot], new)
+}
+
+pub fn lend<T, const N: usize>(row: &mut [T; N]) -> &mut [T]
+    ensures { result.old ≡ row.old }
+    ensures { result.new ≡ row.new }
+{
+    AsMutSlice::<T>::as_mut(row)
+}
+
+// One more reference exercises forwarding after the inner loan ends.
+pub fn overwrite(mut row: &mut [u8; 2])
+    requires { row.old ≡ [ 3, 9 ] }
+    ensures { row.new ≡ [ 9, 9 ] }
+{
+    let slice = AsMutSlice::<u8>::as_mut(&mut row);
+    slice[0] = slice[1];
+}

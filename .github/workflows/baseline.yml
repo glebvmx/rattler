@@ -1,0 +1,148 @@
+name: Baseline
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
+
+# Supersede outdated PR descriptions and commits. Keep each protected push.
+concurrency:
+  group: baseline-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+  GOENV: "off"
+  GOWORK: "off"
+  GOPROXY: "off"
+  GOTOOLCHAIN: local
+  GOFLAGS: ""
+
+jobs:
+  inputs:
+    name: Baseline inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Prepare the GitHub Flavored Markdown parser
+        run: |
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install --no-install-recommends -y cmark-gfm
+          cmark-gfm --version
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the trusted base explanation with the reviewed policy
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          cd "$(mktemp -d "$RUNNER_TEMP/policy.XXXXXXXX")"
+          file=experiments/06-trusted-base/main.go
+          case "$BASE" in
+            7dc23c29b3a497de476cf940c00e26fddf1b048b|998b353efad8fd499b37479f148b47281de15b11)
+              # The two imported bases trust only the historical repository ID.
+              test "$GITHUB_REPOSITORY_ID" = 1520372976
+              git -C "$GITHUB_WORKSPACE" --no-replace-objects show "$HEAD_SHA:$file" > gate.go
+              echo 'b55dd601cbae159a2a81539820f3d1e21debf4eadd65b59579960e63c67b6a20  gate.go' | sha256sum --strict -c -
+              ;;
+            *)
+              git -C "$GITHUB_WORKSPACE" --no-replace-objects show "$BASE:$file" > gate.go
+              ;;
+          esac
+          GOWORK=off GO111MODULE=off GOPROXY=off GOTOOLCHAIN=local go run gate.go "$BASE" "$HEAD_SHA"
+      - name: Verify clean checkout, ancestry and frozen inputs
+        run: bash ci/public.sh integrity
+      - name: Test Go drivers, compiler command links and experiments
+        run: bash ci/public.sh tests
+      - name: Check Markdown, Pages and ecosystem inventory offline
+        run: bash ci/public.sh docs
+      - name: Check Bazel inventory and cache rejection cases
+        run: bash ci/public.sh dependencies
+
+  regression:
+    name: Regression (${{ matrix.suite }})
+    needs: inputs
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [upstream, lz4, acl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+      - name: Verify public inputs without stand credentials
+        run: go run ci/baseline.go inputs-${{ matrix.suite }}
+
+  integrity:
+    name: ${{ github.event_name == 'workflow_dispatch' && 'Diagnostic integrity' || 'Baseline integrity' }}
+    needs: [inputs, regression]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      statuses: read
+    env:
+      INPUTS: ${{ needs.inputs.result }}
+      REGRESSION: ${{ needs.regression.result }}
+    steps:
+      - name: Require source checks and all three input checks
+        run: test "$INPUTS" = success && test "$REGRESSION" = success
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compile the status reader before granting status access
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          POLICY_REV: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          set -eu
+          checker="$RUNNER_TEMP/evidence.go"
+          git --no-replace-objects show "$POLICY_REV:ci/baseline.go" > "$checker"
+          # The imported status reader accepts only the historical ID.
+          case "$POLICY_REV" in
+            7dc23c29b3a497de476cf940c00e26fddf1b048b|998b353efad8fd499b37479f148b47281de15b11)
+              test "$GITHUB_REPOSITORY_ID" = 1520372976
+              git --no-replace-objects show "$EXPECTED_SHA:ci/baseline.go" > "$checker"
+              echo "375219edcc3b6adf3e007c2d7983b03dc45d1bd0fa02ceaf73a92365dbc88bdc  $checker" | sha256sum --strict -c -
+              ;;
+          esac
+          cd "$RUNNER_TEMP"
+          GO111MODULE=off go build -o evidence "$checker"
+      - name: Check all three evidence digests in one status snapshot
+        id: evidence
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: $RUNNER_TEMP/evidence await
+      - name: Report exact revision and evidence scope
+        if: always()
+        env:
+          EVIDENCE: ${{ steps.evidence.outcome }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          {
+            echo "### Qedran · $EVENT"
+            echo "Revision \`$EXPECTED_SHA\`"
+            echo
+            echo "| Public checks | Upstream, LZ4, ACL inputs | Stand attestations |"
+            echo "| --- | --- | --- |"
+            echo "| $INPUTS | $REGRESSION | $EVIDENCE |"
+            echo
+            echo "No compiler bootstrap or fresh proof run. Manual diagnostics omit attestations and cannot satisfy the PR gate."
+          } >> "$GITHUB_STEP_SUMMARY"

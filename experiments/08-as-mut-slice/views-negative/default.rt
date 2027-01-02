@@ -1,0 +1,9 @@
+
+// SPDX-License-Identifier: Apache-2.0
+
+pub fn stale_guard(empty: &mut Empty)
+    requires { empty.old.guard ≡ 7 }
+    ensures { empty.new.guard ≡ 7 }
+{
+    let _view = AsMutSlice::<u8>::as_mut(empty);
+}

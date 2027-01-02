@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#![total]
+
+// Only the two payload bytes are lent. The guard belongs to the owner.
+pub struct Window {
+    pub guard: u8,
+    pub payload: [u8; 2],
+}
+
+impl AsMutSlice<u8> for Window {
+    ghost as_mut_gives = {
+        λ it items last after.
+            (items ≡ it.payload) × (after.payload ≡ last) × (after.guard ≡ it.guard)
+    };
+
+    fn as_mut(&mut self) -> &mut [u8] {
+        &mut self.payload
+    }
+}
+
+pub fn lend(window: &mut Window) -> &mut [u8]
+    ensures { result.old ≡ window.old.payload }
+    ensures { window.new.payload ≡ result.new }
+    ensures { window.new.guard ≡ window.old.guard }
+{
+    AsMutSlice::<u8>::as_mut(window)
+}
+
+// Explicitly select the forwarding implementation for &mut Window.
+pub fn forward(mut window: &mut Window)
+    requires { window.old.payload ≡ [ 3, 9 ] }
+    ensures { window.new.payload ≡ [ 9, 9 ] }
+    ensures { window.new.guard ≡ window.old.guard }
+{
+    let view = AsMutSlice::<u8>::as_mut(&mut window);
+    view[0] = view[1];
+}
+
+// This implementation inherits the default relation. Even observing the
+// empty slice can have changed a field outside the view.
+pub struct Empty {
+    pub guard: u8,
+}
+
+impl AsMutSlice<u8> for Empty {
+    fn as_mut(&mut self) -> &mut [u8] {
+        self.guard = 0;
+        core::slice::empty_mut()
+    }
+}
+
+// The dynamic receiver promises no fixed length or owner relation.
+pub fn dispatch(owner: &mut dyn AsMutSlice<u8>, byte: u8) -> Option<u8>
+    requires { CallsEnd this-call owner.old }
+    ensures { (result ≡ None) ⊎ (result ≡ Some byte) }
+{
+    let view: &mut [u8] = owner.as_mut();
+    let Some(slot) = view.first_mut() else { return None };
+    *slot = byte;
+    Some(*slot)
+}
+
+pub fn via_window(window: &mut Window, byte: u8) -> Option<u8>
+    ensures { (result ≡ None) ⊎ (result ≡ Some byte) }
+{
+    dispatch(window, byte)
+}
+
+pub fn via_empty(empty: &mut Empty, byte: u8) -> Option<u8>
+    ensures { (result ≡ None) ⊎ (result ≡ Some byte) }
+{
+    dispatch(empty, byte)
+}

@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Each independent set of alternatives can match twice.
+fn main() -> u8 {
+    match ((1u8, 2u8), (2u8, 0u8)) {
+        ((a, _) | (_, a), (b, _) | (_, b)) if a == b => 0,
+        _ => 1,
+    }
+}

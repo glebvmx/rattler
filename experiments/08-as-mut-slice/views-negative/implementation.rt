@@ -1,0 +1,19 @@
+
+// SPDX-License-Identifier: Apache-2.0
+
+pub struct Broken {
+    pub guard: u8,
+    pub payload: [u8; 2],
+}
+
+impl AsMutSlice<u8> for Broken {
+    ghost as_mut_gives = {
+        λ it items last after.
+            (items ≡ it.payload) × (after.payload ≡ last) × (after.guard ≡ it.guard)
+    };
+
+    fn as_mut(&mut self) -> &mut [u8] {
+        self.guard = 0;
+        &mut self.payload
+    }
+}

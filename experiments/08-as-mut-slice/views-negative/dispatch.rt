@@ -1,0 +1,10 @@
+
+// SPDX-License-Identifier: Apache-2.0
+
+pub fn fixed_length(owner: &mut dyn AsMutSlice<u8>) -> usize
+    requires { CallsEnd this-call owner.old }
+    ensures { result ≡ 2 }
+{
+    let view: &mut [u8] = owner.as_mut();
+    view.len()
+}

@@ -1,0 +1,106 @@
+diff --git a/rattle/compiler/cli/rattle/src/build/round.rt b/rattle/compiler/cli/rattle/src/build/round.rt
+index 06e0132f0..2cd558598 100644
+--- a/rattle/compiler/cli/rattle/src/build/round.rt
++++ b/rattle/compiler/cli/rattle/src/build/round.rt
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified by Rattler, adapted from openrattleorg/rattle#1615.
+
+ //! Brings every crate of an incremental build up to date: interfaces in waves, and then all the objects at once.
+
+@@ -298,8 +299,10 @@ fn to_specialize<'a>(
+     let (exports, mut turns) = (exports_of(crates), Vec::new());
+     let are_new = !are_all_shared(offered, &exports);
+     for it in listed {
+-        if (are_new || !has_code(it.position, crates))
+-            && let Some(below) = below_if_stale(it.position, listed, &exports, crates)
++        if let Some(code) = specialized_at(it.position, crates)
++            && code.needs_exports(are_new)
++            && let Some(below) = exports_below(it.position, listed, &exports)
++            && code.may_be_stale(&below)
+         {
+             add_turn(it, Step::Specialize(below), crates, &mut turns);
+         }
+@@ -313,11 +316,6 @@ fn are_all_shared(old: &[Export], new: &[Export]) -> bool {
+     old.len() == new.len() && old.iter().zip(new.iter()).all(|(a, b)| Arc::ptr_eq(a, b))
+ }
+
+-#[never_panics]
+-fn has_code(position: usize, crates: &[Option<Kept>]) -> bool {
+-    matches!(specialized_at(position, crates), Some(it) if it.is_specialized())
+-}
+-
+ #[never_panics]
+ fn specialized_at(position: usize, crates: &[Option<Kept>]) -> Option<&Specialized> {
+     crates.get(position)?.as_ref()?.specialized.as_ref()
+@@ -335,22 +333,6 @@ fn exports_of(crates: &[Option<Kept>]) -> Vec<Export> {
+     exports
+ }
+
+-#[never_panics]
+-fn below_if_stale(
+-    position: usize,
+-    listed: &[Crate<'_>],
+-    exports: &[Export],
+-    crates: &[Option<Kept>],
+-) -> Option<Vec<Export>> {
+-    let specialized = specialized_at(position, crates)?;
+-    let below = exports_below(position, listed, exports)?;
+-    if specialized.may_be_stale(&below) {
+-        Some(below)
+-    } else {
+-        None
+-    }
+-}
+-
+ /// A crate is listed after its dependencies, so one pass backward finds them all. A built crate may be
+ /// listed without its own, so all of those count, as in a fresh build.
+ #[never_panics]
+diff --git a/rattle/compiler/cli/rattle/src/build/specialized.rt b/rattle/compiler/cli/rattle/src/build/specialized.rt
+index f50dba601..4d7fdf0c8 100644
+--- a/rattle/compiler/cli/rattle/src/build/specialized.rt
++++ b/rattle/compiler/cli/rattle/src/build/specialized.rt
+@@ -1,5 +1,6 @@
+ // Copyright 2026 Anthropic PBC
+ // SPDX-License-Identifier: Apache-2.0
++// Modified by Rattler, adapted from openrattleorg/rattle#1615.
+
+ //! Specializes one crate of an incremental build, and only when the MIR that it reaches has changed.
+
+@@ -144,10 +145,10 @@ impl Specialized {
+         }
+     }
+
+-    /// Whether it needs nothing, if the exports below are as they were.
++    /// A built crate exports bodies to others but has no MIR of its own to specialize.
+     #[never_panics]
+-    pub fn is_specialized(&self) -> bool {
+-        self.own.is_none() || (self.object.is_some() && self.reached.is_some())
++    pub fn needs_exports(&self, exports_changed: bool) -> bool {
++        self.own.is_some() && (exports_changed || self.object.is_none() || self.reached.is_none())
+     }
+
+     #[never_panics]
+diff --git a/rattle/tests/unproved/sessions.sh b/rattle/tests/unproved/sessions.sh
+index fd524ee9f..6f5a57666 100755
+--- a/rattle/tests/unproved/sessions.sh
++++ b/rattle/tests/unproved/sessions.sh
+@@ -1,6 +1,7 @@
+ #!/bin/bash
+ # Copyright 2026 Anthropic PBC
+ # SPDX-License-Identifier: Apache-2.0
++# Modified by Rattler, adapted from openrattleorg/rattle#1615.
+
+ # More edits than incremental.sh has: those that patch the executable, that touch the disk in odd ways,
+ # and that change a built crate's files. It runs the programs, so it needs a sandbox. Its last argument
+@@ -171,6 +172,9 @@ build_low "${low/'{ 2 }'/'{ 12 }'}"
+ rebuild 16
+ build_low "${low/'{ 3 }'/'{ 23 }'}"
+ rebuild 26
++# Only the generic body changes this time.
++build_low "$low"
++rebuild 6
+ wider=${low/'pub it: u8'/'pub first: u64, pub it: u8'}
+ build_low "${wider/'it: 1'/'first: 0, it: 31'}"
+ rebuild 36

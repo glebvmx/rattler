@@ -1,0 +1,13 @@
+The patch adapts files from openrattleorg/rattle. The notice below refers to
+that project and its source tree. See the accompanying README for the port.
+
+Rattle
+Copyright 2026 Anthropic PBC
+
+This product includes software developed at Anthropic PBC.
+
+Open Rattle
+This is a modified version of Rattle, maintained by the Open Rattle contributors
+(https://github.com/openrattleorg/rattle). It is not affiliated with or endorsed
+by Anthropic PBC. The original files it changes are listed, with the reasons, in
+FORK-CHANGES.yaml; the details are in this repository's Git history.

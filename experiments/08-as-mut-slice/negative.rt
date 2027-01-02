@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#![total]
+
+pub fn overwrite(mut row: &mut [u8; 2])
+    requires { row.old ≡ [ 3, 9 ] }
+    ensures { row.new ≡ [ 3, 9 ] }
+{
+    let slice = AsMutSlice::<u8>::as_mut(&mut row);
+    slice[0] = slice[1];
+}

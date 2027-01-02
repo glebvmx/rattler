@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+
+#![total]
+
+pub fn clear(slot: &mut bool) -> bool
+    ensures { result ≡ slot.old }
+    ensures { slot.new ≡ false }
+{
+    rnd07::exchange(slot, false)
+}
+
+// The one-element view here contains another array.
+pub fn replace_pair(slot: &mut [u16; 2], next: [u16; 2]) -> [u16; 2]
+    ensures { result ≡ slot.old }
+    ensures { slot.new ≡ next }
+{
+    let view = core::array::from_mut(slot);
+    rnd07::exchange(&mut view[0], next)
+}
+
+// A ticket implements neither Copy nor Drop. Both owners must survive.
+pub struct Ticket {
+    pub id: u32,
+}
+
+pub fn round_trip(slot: &mut Ticket, spare: Ticket) -> Ticket
+    ensures { result ≡ spare }
+    ensures { slot.new ≡ slot.old }
+{
+    let old = rnd07::exchange(slot, spare);
+    rnd07::exchange(slot, old)
+}

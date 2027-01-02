@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Subtract a fixed two-word amount from a balance and count wraps.
+
+use std::hint::black_box;
+
+const HIGH: u64 = 0x2246_98fc_094c_f91b;
+const LOW: u64 = 0x8000_0000_0000_0001;
+
+#[inline(never)]
+fn subtract_many(mut high: u64, mut low: u64, mut rounds: u64) -> (u64, u64, u64) {
+    let mut wraps = 0u64;
+    while rounds != 0 {
+        let (next_low, borrow) = low.overflowing_sub(LOW);
+        let (next_high, wrapped) = high.borrowing_sub(HIGH, borrow);
+        high = next_high;
+        low = next_low;
+        wraps = wraps.wrapping_add(wrapped as u64);
+        rounds = rounds.wrapping_sub(1);
+    }
+    (high, low, wraps)
+}
+
+#[unconfined]
+fn report(high: u64, low: u64, rounds: u64) {
+    let (hi, lo, wraps) = subtract_many(black_box(high), black_box(low), black_box(rounds));
+    println!("{} {} {}", hi, lo, wraps);
+}
+
+#[unconfined]
+fn main() {
+    if std::env::args().len() > 1 {
+        report(0, 0, 0);
+        report(0, 0, 1);
+        report(u64::MAX, u64::MAX, 1);
+        report(HIGH, LOW, 1);
+        report(HIGH, LOW.wrapping_sub(1), 1);
+        report(HIGH, LOW.wrapping_add(1), 1);
+        report(HIGH.wrapping_sub(1), LOW, 1);
+        report(HIGH.wrapping_add(1), LOW.wrapping_sub(1), 1);
+        report(0, u64::MAX, 1);
+        report(u64::MAX, 0, 1);
+        return;
+    }
+    report(0, 0, 100_000_000);
+}

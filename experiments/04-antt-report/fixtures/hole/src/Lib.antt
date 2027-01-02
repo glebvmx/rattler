@@ -1,0 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+abbrev pub keep : (A : Type 0) → A → A
+keep A x = ?rest
