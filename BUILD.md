@@ -18,7 +18,7 @@ EXPECTED_SHA="$REV" bash ci/public.sh
 
 Run individual groups with `bash ci/public.sh integrity`, `tests`, `docs` or `dependencies` after exporting `EXPECTED_SHA`. The documentation group includes the offline ecosystem inventory and site links. The dependency group tests the pinned Bazel payload list and rejection of damaged cache fixtures. It does not download or reconstruct a cache.
 
-The integrity check compares the frozen paths against the original commit, checks ancestry and verifies the input manifest. The Go tests exercise CI and experiment logic. They do not build the compiler or discharge proofs. The [public recovery bundle](RECOVERY.md) restores the original upstream tree alone. The fork's CI files and CLI symlinks require the fork checkout.
+The integrity check requires the [single Qedran root](UPSTREAM.md#qedran-history), compares its tree with the preserved main tip and verifies the upstream ancestry of that tip. It also compares the frozen paths at HEAD against the original commit and verifies the input manifest. The Go tests exercise CI and experiment logic. They do not build the compiler or discharge proofs. The [public recovery bundle](RECOVERY.md) restores the original upstream tree alone. The fork's CI files and CLI symlinks require the fork checkout.
 
 The [documentation checker](ci/docs/README.md) reads the committed tree. Its optional public URL audit runs separately from the offline checks.
 

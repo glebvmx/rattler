@@ -14,6 +14,17 @@ The initial commit is unsigned. Verify the full commit and tree IDs and the sepa
 
 Keep [LICENSE](LICENSE), [NOTICE](NOTICE) and all nested licenses and notices. Check the conditions of each third-party component before redistributing it separately. Document modifications to upstream files. Preserve independent authorship and never rewrite published upstream history.
 
+## Qedran history
+
+Independent development starts at `d48cf27f3ca194407aef0a5d2ccafff062089e02`.
+Its tree is identical to the earlier main tip `f02b5b94df2cc488b106d8b60ede957c153b1c64`.
+The snapshot imports existing work and preserves its authorship in the
+original history. Sujay Jayakar authored the initial Anthropic release
+on `upstream/main`. The preservation tag, licenses and notices remain
+unchanged. Use a full clone with the historical branches to audit both
+lines. Port reviewed changes by applying their diffs without merging
+the old history into the independent branch.
+
 ## Update policy
 
 Preserve the initial upstream/main ref and the baseline tag at the captured SHA. Fetch subsequent upstream heads into separate local tracking refs. Record the exact parent and proposed commit, review changed licenses, proof assumptions and build inputs, and use a reviewed pull request for any incorporation. Never merge another fork into the baseline.

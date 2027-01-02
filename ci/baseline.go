@@ -196,6 +196,20 @@ func confirm(sha string, wait bool, suites ...string) {
 	}
 }
 
+// The Qedran snapshot starts a separate line of development. Reject unrelated
+// roots, including a merge that would bring the old history back into HEAD.
+func checkHistory() {
+	const root = "d48cf27f3ca194407aef0a5d2ccafff062089e02"
+	const previous = "f02b5b94df2cc488b106d8b60ede957c153b1c64"
+	roots, err := exec.Command("git", "--no-replace-objects", "rev-list", "--max-parents=0", "HEAD").Output()
+	check(err)
+	if string(roots) != root+"\n" {
+		log.Fatalf("expected the single Qedran root %s, got %q", root, roots)
+	}
+	run(".", "git", "--no-replace-objects", "merge-base", "--is-ancestor", source, previous)
+	run(".", "git", "--no-replace-objects", "diff", "--exit-code", "--no-ext-diff", "--no-textconv", previous, root, "--")
+}
+
 func main() {
 	if len(os.Args) != 2 {
 		log.Fatal("expected integrity, [inputs-]upstream, [inputs-]lz4, [inputs-]acl, await or final")
@@ -212,8 +226,8 @@ func main() {
 		return
 	}
 	if suite == "integrity" {
-		run(".", "git", "merge-base", "--is-ancestor", source, "HEAD")
-		run(".", "git", "diff", "--exit-code", source, "HEAD", "--", "antt", "rattle", "skills", "x86-model", "AGENTS.md", "CLAUDE.md", "LICENSE", "NOTICE")
+		checkHistory()
+		run(".", "git", "--no-replace-objects", "diff", "--exit-code", "--no-ext-diff", "--no-textconv", source, "HEAD", "--", "antt", "rattle", "skills", "x86-model", "AGENTS.md", "CLAUDE.md", "LICENSE", "NOTICE")
 		run(".", "sha256sum", "--strict", "-c", "ci/build-inputs.sha256")
 		return
 	}
