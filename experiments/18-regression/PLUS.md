@@ -9,6 +9,24 @@ driver commit and candidate pins, one intent per step, stdout, stderr,
 exit status and artifact hashes outside the disposable checkout. Inspect
 each result before the next step. Never retry an existing intent blindly.
 
+Bind the same persistent candidate ledger at `/evidence` on each run.
+Provision its compiler SHA-256 directory once. Verify the mount against
+the original reservation before every step. Each test exclusively creates
+one subdirectory (`cli`, `network`, `nos` or `benchmark`) under that digest.
+Reconcile any existing directory with the operator's intent, exact SHA,
+processes and logs. Do not change the mount or delete a receipt to retry.
+Require both a fresh named pass with exit zero and a finish receipt.
+Never infer success from a receipt alone.
+
+For each candidate build the [driver](plus_consumers_test.go) overrides
+the AnTT source repository with a copy of the verified executable. It
+queries the configured dependencies before building, rejects Rust or
+Cargo actions and checks for the compiler copy rule. Review the saved
+`aquery.log` and `build.log`, command arguments and `execution.json` per
+target group. Match action owners and outputs against the graph and
+inspect cache hits before attributing execution. An analyzed dependency
+alone provides no execution evidence.
+
 Use the [candidate binary pin and tree](plus_test.go). Set these absolute
 paths before running individual commands from the reviewed checkout.
 
@@ -58,8 +76,7 @@ still require their own candidate evidence.
 
 Set `NOS_GIT_DIR` to a read-only copy containing
 [the reviewed NOS input](https://github.com/glebvmx/qedran-nos/tree/595056dac116afce12a01086a051eee498b93810/replay).
-Set `NOS_RESULT` to a new directory name outside all checkouts and caches.
-The test creates it exclusively before starting Bazel.
+The persistent `nos` reservation retains its graph and execution log.
 
 ```sh
 go test -count=1 -v -timeout=75m -tags=stand,plus,consumers -run '^TestCandidatePlusNOS$' ./18-regression
@@ -76,32 +93,16 @@ a new packet engine, an image build or guest networking.
 
 ## Candidate benchmark
 
-Use the first command block of [Measure generated code](../16-subtract/README.md#measure-generated-code)
-once with this staged tree and compiler digest in a separate disposable
-checkout. Verify the Bazel-selected compiler with `cmp` against the pinned
-binary before accepting results. Keep the boundary and chain comparisons,
-build log, disassembly and program digest. Do not repeat the old paired
-series. For the single candidate, set `EXP` to the absolute
-`experiments/16-subtract` path and `CPU` to one allowed logical CPU.
-From the fresh result directory containing `subtract`, use Bash and GNU time.
+Use the [generated code fixture](../16-subtract/README.md#measure-generated-code)
+only on the candidate. Set `BENCH_CPU` to one allowed logical CPU. The
+[driver](plus_bench_test.go) checks ten boundaries and the output of each
+100-million-iteration run. Inspect the retained executable and disassembly
+with `objdump -d -M intel` before interpreting any performance effect.
 
-```bash
-set -euo pipefail
-export LC_ALL=C
-sha256sum --strict -c program.sha256
-mkdir samples
-lscpu > samples/cpu.txt
-printf '%s\n' "$CPU" > samples/affinity
-for i in {1..13}; do
-  TIMEFORMAT='%3R'
-  { time /usr/bin/time -f '%M' -o "samples/$i.rss" \
-    taskset -c "$CPU" ./subtract >"samples/$i.out" 2>"samples/$i.err"; } 2>"samples/$i.time"
-  cmp "$EXP/chain.stdout" "samples/$i.out"
-  test ! -s "samples/$i.err"
-done
-sha256sum --strict -c program.sha256
+```sh
+go test -count=1 -v -timeout=75m -tags=stand,plus,consumers -run '^TestCandidatePlusBenchmark$' ./18-regression
 ```
 
-Retain the first three warmups separately. Report elapsed seconds and
-peak RSS in KiB for rounds 4–13. Include timing overhead, startup, scheduling and
-output. These observations cannot establish a speedup across hosts.
+Retain the first three warmups separately. Report elapsed nanoseconds and
+peak child RSS in KiB for rounds 4–13. The figures include taskset,
+startup, scheduling and output. They cannot establish a cross-host speedup.

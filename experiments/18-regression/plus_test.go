@@ -5,13 +5,43 @@
 package regression
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const plusDigest = "b3ccb4f94202181d7b6af31be21124559b183bc5679f55cbc8d02355899a78e0"
+
+// The operator mounts the same persistent candidate ledger at /evidence
+// in every disposable environment. Never reopen a reserved step.
+func reserve(t *testing.T, step string) string {
+	t.Helper()
+	out := filepath.Join("/evidence", plusDigest, step)
+	if err := os.Mkdir(out, 0700); err != nil {
+		t.Fatalf("cannot reserve %s (inspect existing receipts before any action): %v", step, err)
+	}
+	record := func(name string) {
+		body := time.Now().UTC().Format(time.RFC3339Nano) + " " + t.Name() + " " + plusDigest + "\n"
+		if err := os.WriteFile(filepath.Join(out, name), []byte(body), 0600); err != nil {
+			t.Error(err)
+		}
+	}
+	record("intent")
+	if t.Failed() {
+		t.FailNow()
+	}
+	t.Cleanup(func() {
+		if t.Failed() || t.Skipped() {
+			record("incomplete")
+		} else {
+			record("finish")
+		}
+	})
+	return out
+}
 
 func plusCompiler(t *testing.T) compiler {
 	t.Helper()
@@ -26,6 +56,7 @@ func plusCompiler(t *testing.T) compiler {
 // match the original literal, which escapes only the opening newline and quotes.
 func TestCandidatePlusCLI(t *testing.T) {
 	c := plusCompiler(t)
+	reserve(t, "cli")
 	dir := commandDir(t)
 	installed := filepath.Join(dir, "rattle/build/rattle")
 	if err := exec.Command("cp", "--", c.binary, installed).Run(); err != nil {

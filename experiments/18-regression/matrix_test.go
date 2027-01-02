@@ -78,18 +78,18 @@ func networkFixtures(t *testing.T) []consumer {
 			t.Fatalf("expected one network fixture for %s", repo)
 		}
 	}
+	targets := 0
+	for _, fixture := range selected {
+		targets += len(strings.Fields(fixture.targets))
+	}
+	if len(selected) != 5 || targets != 33 {
+		t.Fatalf("unexpected selection: %d libraries, %d targets", len(selected), targets)
+	}
 	return selected
 }
 
 func TestNetworkFixtures(t *testing.T) {
-	fixtures := networkFixtures(t)
-	targets := 0
-	for _, fixture := range fixtures {
-		targets += len(strings.Fields(fixture.targets))
-	}
-	if len(fixtures) != 5 || targets != 33 {
-		t.Fatalf("unexpected selection: %d libraries, %d targets", len(fixtures), targets)
-	}
+	networkFixtures(t)
 }
 
 func TestConsumerPins(t *testing.T) {

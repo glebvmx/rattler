@@ -84,15 +84,18 @@ func checkOutputs(t *testing.T, dir, label string) {
 }
 
 func TestConsumers(t *testing.T) {
-	runConsumers(t, compilers(t), consumers)
+	runConsumers(t, compilers(t), consumers, nil)
 }
 
-func runConsumers(t *testing.T, profiles []compiler, fixtures []consumer) {
+type codeBuilder func(t *testing.T, dir, key string, opts, labels []string)
+
+func runConsumers(t *testing.T, profiles []compiler, fixtures []consumer, build codeBuilder) {
 	t.Helper()
 	inputs, repo, cache := consumerPaths(t)
 	lock := pinned(t, "CONSUMER_DIR", "MODULE.bazel.lock", consumerLock)
 	stp := extract(t, "rattler-stp-0.1.0.tar.gz", "2f43d188aeabacccef4606737de7aa93adcda79b8d21db69084d3f0e45b5c3e2")
 	acl := extract(t, "rattle_net_acl-0.0.2.tar.gz", "8738a584b22b9077d59ccbe0b8c04f67481fe67a147facd7d8fc88274c47f805")
+	completed := 0
 	for _, c := range profiles {
 		t.Run(c.name, func(t *testing.T) {
 			tree, tool, dest := installCompiler(t, repo, c)
@@ -101,10 +104,18 @@ func runConsumers(t *testing.T, profiles []compiler, fixtures []consumer) {
 			m := matrixRun{inputs: inputs, lock: lock, cache: cache, stp: stp, acl: acl, tool: tool, dest: dest, binary: c.binary, disk: disk}
 			for _, p := range fixtures {
 				for _, kind := range []string{"source", "package"} {
-					t.Run(p.repo+"/"+kind, func(t *testing.T) { m.check(t, p, kind) })
+					if !t.Run(p.repo+"/"+kind, func(t *testing.T) {
+						m.check(t, p, kind, build)
+						completed++
+					}) {
+						t.FailNow()
+					}
 				}
 			}
 		})
+	}
+	if build != nil && completed != len(profiles)*len(fixtures)*2 {
+		t.Fatalf("incomplete candidate matrix: %d cases", completed)
 	}
 }
 
@@ -130,7 +141,7 @@ type matrixRun struct {
 	tool, dest, binary, disk      string
 }
 
-func (m matrixRun) check(t *testing.T, p consumer, kind string) {
+func (m matrixRun) check(t *testing.T, p consumer, kind string, build codeBuilder) {
 	gitDir := filepath.Join(m.inputs, p.repo+".git")
 	labels := strings.Fields(p.targets)
 	var dir string
@@ -192,7 +203,14 @@ rattle_library(name = "client", deps = [%q, "@rattle//library/std"])
 		command(t, dir, "cmp", m.binary, "bazel-bin/external/rattle+/rattle")
 		return string(out)
 	}
-	bazel(t, "build", append([]string{"--define=checked=off", "--output_groups=code"}, labels...)...)
+	if build == nil {
+		bazel(t, "build", append([]string{"--define=checked=off", "--output_groups=code"}, labels...)...)
+	} else {
+		build(t, dir, p.repo+"-"+kind, append(opts, "--define=checked=off", "--output_groups=code"), labels)
+		command(t, dir, "cmp", m.lock, "MODULE.bazel.lock")
+		command(t, dir, "cmp", m.binary, m.dest)
+		command(t, dir, "cmp", m.binary, "bazel-bin/external/rattle+/rattle")
+	}
 	if kind == "package" {
 		checkOutputs(t, dir, labels[0])
 		checkOutputs(t, dir, "//external/"+p.module+"+/"+strings.TrimPrefix(labels[1], "@"+p.module+"//"))
