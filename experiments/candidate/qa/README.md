@@ -1,5 +1,24 @@
 # Offline QA of the staged compiler candidate
 
+## Diagnostic profile
+
+For Qedran 0.1.1-rc.1 apply [plus.patch](plus.patch) after the two
+historical overlays below, before compiling or testing the final driver.
+Use the same Git flags and record all three patch digests. The extra
+overlay requires tree `2c5a0f9d04ec4736c6e705c6a2e578acd03a5333`
+from `candidate -plus` and rejects the RC2 compiler in all three modes.
+Use this tree in both checkout checks instead of the RC2 tree.
+
+Before copying either binary, validate both [bootstrap](../boot/README.md)
+receipts, log digests and fixed points. Require the two final compilers
+to match byte for byte. Supply their common SHA-256 from the independent
+receipts and retain the original AnTT pin. The driver rejects known
+older compilers, but that alone cannot authenticate the new digest.
+Record the CLI diagnostics separately. Keep the baseline statuses tied
+to control A throughout.
+
+## Historical RC2 setup
+
 The [profile patch](candidate.patch) applies only to a private copy of
 the pinned Rattler stand driver. The original driver and its manifest
 remain the baseline. The commands below select RC2. Its additional

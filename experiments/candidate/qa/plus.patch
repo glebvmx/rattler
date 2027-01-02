@@ -1,0 +1,15 @@
+--- a/ci/stand/main.go
++++ b/ci/stand/main.go
+@@ -23 +23,2 @@
+-const candidate = "0910be818f0d294300395cfba2a0c40d577af4f7"
++const candidate = "2c5a0f9d04ec4736c6e705c6a2e578acd03a5333"
++const rc2Compiler = "5aacba8b1d612a1d63e918c7bc3a2c0ed9b844bd33f535764a06f308b32da1aa"
+@@ -321 +322 @@
+-	seen := map[string]bool{control: true, rc1Compiler: true, antt: true, anttCore: true, bazel: true, plan: true}
++	seen := map[string]bool{control: true, rc1Compiler: true, rc2Compiler: true, antt: true, anttCore: true, bazel: true, plan: true}
+--- a/ci/stand/main_test.go
++++ b/ci/stand/main_test.go
+@@ -100 +100,2 @@
+-		{"inspect", rc1Compiler, h}, {"verify", rc1Compiler, h}, {"verify-pause", rc1Compiler, h},
++		{"inspect", rc1Compiler, h}, {"verify", rc1Compiler, h}, {"verify-pause", rc1Compiler, h},
++		{"inspect", rc2Compiler, h}, {"verify", rc2Compiler, h}, {"verify-pause", rc2Compiler, h},
