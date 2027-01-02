@@ -1,7 +1,7 @@
 schema_version: 1
 namespace: qedran
 source:
-  project: glebvmx/rattler
+  project: glebvmx/qedran
   path: docs/ctx/project.yaml
 milestones:
   - id: RATTLER-MIGRATION
@@ -32,7 +32,7 @@ tasks:
     milestone: RATTLER-MIGRATION
     priority: 0
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Verify the new ID, HTTPS origin, standalone status and the snapshot of transferred refs.
       - Check archived reviews, both releases, asset digests, protected refs and the live site.
@@ -44,7 +44,7 @@ tasks:
     milestone: RATTLER-CI
     priority: 0
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Verify one run per PR update and separate checks for each protected push.
       - Reject missing evidence, incomplete jobs, incorrect revisions and revoked results.
@@ -57,7 +57,7 @@ tasks:
     milestone: RATTLER-COMPILER
     priority: 1
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Identify the changed build inputs and record both hosts, exact inputs, toolchains, paths and resource settings.
       - Compare optimized stages within each run and Rattle and AnTT bytes across hosts.
@@ -69,7 +69,7 @@ tasks:
     milestone: RATTLER-VERIFICATION
     priority: 1
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Publish a license-reviewed dependency manifest, checksums, consumer lockfiles and cache preparation steps.
       - Explain how to verify pins independently and obtain inputs that cannot be redistributed.
@@ -82,7 +82,7 @@ tasks:
     milestone: RATTLER-COMPILER
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Supply a minimal Rattle reproducer, the failing baseline and the passing candidate.
       - Check a nearby negative case, proof obligations, CLI, ABI and both pinned consumers.
@@ -94,7 +94,7 @@ tasks:
     milestone: RATTLER-CI
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Test broken anchors, missing assets, stale paths and legitimate historical references.
       - Compare the embedded upstream README with the pinned Git blob.
@@ -106,7 +106,7 @@ tasks:
     milestone: RATTLER-BASELINE
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Verify the v0.1.0 digest and restored tree recorded in ROADMAP.md and release/README.md.
       - Record the original revision and verification limits without granting a new build authorization.
@@ -117,7 +117,7 @@ tasks:
     milestone: RATTLER-BASELINE
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Preserve the original bin/rattler evidence. Check bin/qedran and its relative bin/rattle alias in the current checkout with ci/commands_test.go.
       - Record the original revision and verification limits without granting a new build authorization.
@@ -128,7 +128,7 @@ tasks:
     milestone: RATTLER-BASELINE
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Trace diagnostics, failure controls and interpreted results to experiments/18-regression/README.md.
       - Record the original revision and verification limits without granting a new build authorization.
@@ -139,7 +139,7 @@ tasks:
     milestone: RATTLER-BASELINE
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Trace the native ABI examples and both compiler profiles to experiments/18-regression/CONSUMERS.md.
       - Record the original revision and verification limits without granting a new build authorization.
@@ -150,7 +150,7 @@ tasks:
     milestone: RATTLER-COMPILER
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Compare selected targets and dependencies with executed tests. Report analysis separately.
       - Review the exact revision and link the evidence for the authorized scope.
@@ -161,7 +161,7 @@ tasks:
     milestone: RATTLER-COMPILER
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Investigate the recorded paired slowdown with alternating order, controlled inputs and fresh controls.
       - Review the exact revision and link the evidence for the authorized scope.
@@ -172,7 +172,7 @@ tasks:
     milestone: RATTLER-COMPILER
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Trace the seven library dependencies before proposing new theorems. Record unchecked claims.
       - Review the exact revision and link the evidence for the authorized scope.
@@ -183,7 +183,7 @@ tasks:
     milestone: RATTLER-COMPILER
     priority: 3
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Record provenance, license, compatibility, negative controls and changes to trust assumptions per candidate.
       - Review the exact revision and link the evidence for the authorized scope.
@@ -195,7 +195,7 @@ tasks:
     milestone: RATTLER-CI
     priority: 2
     depends_on: []
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Scope any test grant to the audience, repository ID, trusted workflow and protected revision or environment.
       - Reject forks, wrong repositories, untrusted refs and expired credentials. Keep public checks independent of Vault.
@@ -209,7 +209,7 @@ tasks:
     milestone: RATTLER-MIGRATION
     priority: 0
     depends_on: [RATTLER-MOVE, RATTLER-GATES]
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Verify the repository ID, plan revision, source commit and distinct peer assignment. Repeating the preview must show no new tasks.
       - Check name conflicts and stop on a material conflict. Inventory consumers, redirects, workflows and imports before any rename.
@@ -225,7 +225,7 @@ tasks:
     milestone: RATTLER-MIGRATION
     priority: 0
     depends_on: [QEDRAN-01]
-    repositories: ["github.com/glebvmx/rattler#1520372976"]
+    repositories: ["github.com/glebvmx/qedran#1520372976"]
     acceptance:
       - Compare the saved inventory, redirects, CTX history and peer review after each rename. Never reuse retired names.
       - Follow the public repository names in ROADMAP.md. Preserve visibility, Go import paths, Bazel module names, asset filenames and digests.

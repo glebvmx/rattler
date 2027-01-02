@@ -2,10 +2,38 @@
 
 ## Qedran rename
 
-The standalone repository already exists. Rename it in place from
-`glebvmx/rattler` to `glebvmx/qedran` only after the following checks.
-Keep its ID **1520372976**. The archived fork and published assets stay
-at their original locations. Never reuse the former repository name.
+On 2 January 2027 the owner renamed the standalone repository in place
+from `glebvmx/rattler` to [glebvmx/qedran](https://github.com/glebvmx/qedran).
+GitHub retained ID **1520372976**, all 142 branch tips, both tag objects,
+the 34 issue and pull request records, and all three active rulesets.
+The old GitHub URL redirects to the new one. Never reuse the former name.
+The archived fork and published assets remain at their original locations.
+
+The owner scheduled the rename during candidate regression. The rename
+did not change the running inputs, switch history or establish a regression
+result. The default branch remained `main`. Pages still serves `/docs`
+from that branch, with the project URL now under `/qedran/`.
+
+### Independent history
+
+The owner authorized a separate switch of `main` and `develop` during
+regression. The [new root](../UPSTREAM.md#qedran-history) preserves
+the exact previous main tree. The original tips remain available at
+`archive/pre-qedran-main` (commit `f02b5b94df2cc488b106d8b60ede957c153b1c64`)
+and `archive/pre-qedran-develop` (commit `6abf1af613f512a4177f3b27f71c8fb25eac5e3b`).
+Keep these branches in full clones. Use a fresh checkout or save local
+work before porting changes. Merging the archived history back into
+either branch fails the single-root check.
+
+The switch includes the canonical links and Pages paths. It preserves
+the original tags, upstream authorship and the input documentation
+specific to `develop`. The candidate continues to use its original
+commits. Neither this switch nor the public input checks certify it.
+
+### Migration checklist
+
+The original sequence below records the planned checks. The timing
+exception above applies only to the repository name.
 
 1. Confirm the name checks, the CTX plan, independent review and the
    pre-change regression results. Record the current refs, open work,
